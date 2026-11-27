@@ -1,0 +1,574 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>{% block title %}کمال دانش | آموزش هوشمند{% endblock %}</title>
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+
+<div class="kd-app">
+
+    <aside class="kd-sidebar">
+
+        <a href="{% url 'dashboard' %}" class="kd-brand">
+            <div class="kd-brand-mark">
+                <img src="{% static 'img/download-kamal-lego.jpg' %}" alt="لوگوی کمال دانش">
+            </div>
+            <div>
+                <b>کمال دانش</b>
+                <small>سامانه آموزش هوشمند</small>
+            </div>
+        </a>
+
+        <div class="kd-side-caption">منوی اصلی</div>
+
+        <nav class="kd-nav">
+
+            {% if user.is_authenticated and user.role == 'teacher' %}
+
+                <a href="{% url 'dashboard' %}" class="kd-nav-link">
+                    <span class="kd-nav-ic">⌂</span>
+                    خانه
+                </a>
+
+                <a href="{% url 'teacher_panel' %}" class="kd-nav-link">
+                    <span class="kd-nav-ic">♙</span>
+                    پنل معلم
+                </a>
+
+                <a href="{% url 'create_quiz' %}" class="kd-nav-link">
+                    <span class="kd-nav-ic">✎</span>
+                    ایجاد آزمون
+                </a>
+
+                <a href="{% url 'teacher_grades' %}" class="kd-nav-link">
+                    <span class="kd-nav-ic">📊</span>
+                    مدیریت نمرات
+                </a>
+
+                <a href="{% url 'teacher_messages' %}" class="kd-nav-link">
+                    <span class="kd-nav-ic">✉</span>
+                    پیام‌ها
+                </a>
+
+                <a href="{% url 'teacher_attendance' %}" class="kd-nav-link">
+                    <span class="kd-nav-ic">📅</span>
+                    حضور و غیاب
+                </a>
+
+            {% elif user.is_authenticated and user.role == 'admin' %}
+
+                <a href="{% url 'admin_panel' %}" class="kd-nav-link">
+                    <span class="kd-nav-ic">⚙</span>
+                    پنل مدیریت
+                </a>
+
+                <div class="kd-side-caption">مدیریت آموزشی</div>
+
+                <a href="{% url 'admin_create_subject' %}" class="kd-nav-link">
+                    <span class="kd-nav-ic">＋</span>
+                    ایجاد درس
+                </a>
+
+                <a href="{% url 'admin_create_teacher' %}" class="kd-nav-link">
+                    <span class="kd-nav-ic">♙</span>
+                    اضافه کردن استاد
+                </a>
+
+                <a href="{% url 'admin_teachers' %}" class="kd-nav-link">
+                    <span class="kd-nav-ic">▤</span>
+                    لیست استادها
+                </a>
+
+                <a href="{% url 'admin_students' %}" class="kd-nav-link">
+                    <span class="kd-nav-ic">♧</span>
+                    لیست دانش‌آموزان
+                </a>
+
+                <a href="{% url 'admin_create_student' %}" class="kd-nav-link">
+                    <span class="kd-nav-ic">＋</span>
+                    ایجاد دانش‌آموز
+                </a>
+
+                <a href="{% url 'admin_subjects' %}" class="kd-nav-link">
+                    <span class="kd-nav-ic">📚</span>
+                    لیست درس‌ها
+                </a>
+
+                <a href="{% url 'admin_quizzes' %}" class="kd-nav-link">
+                    <span class="kd-nav-ic">📝</span>
+                    مدیریت آزمون‌ها
+                </a>
+
+                <a href="{% url 'admin_attendance' %}" class="kd-nav-link">
+                    <span class="kd-nav-ic">📅</span>
+                    مدیریت حضور و غیاب
+                </a>
+
+            {% else %}
+
+                <a href="{% url 'dashboard' %}" class="kd-nav-link">
+                    <span class="kd-nav-ic">⌂</span>
+                    خانه
+                </a>
+
+                <a href="{% url 'subjects' %}" class="kd-nav-link">
+                    <span class="kd-nav-ic">📚</span>
+                    درس‌ها
+                </a>
+
+                <a href="{% url 'student_quizzes' %}" class="kd-nav-link">
+                    <span class="kd-nav-ic">📝</span>
+                    آزمون‌ها
+                </a>
+
+                <a href="{% url 'timer' %}" class="kd-nav-link">
+                    <span class="kd-nav-ic">◷</span>
+                    تایمر مطالعاتی
+                </a>
+
+                <a href="{% url 'reports' %}" class="kd-nav-link">
+                    <span class="kd-nav-ic">▤</span>
+                    نمره‌های دانش‌آموز
+                </a>
+
+                <a href="{% url 'student_attendance' %}" class="kd-nav-link">
+                    <span class="kd-nav-ic">📅</span>
+                    حضور و غیاب من
+                </a>
+
+                <a href="{% url 'student_messages' %}" class="kd-nav-link">
+                    <span class="kd-nav-ic">💬</span>
+                    چت با استاد
+                </a>
+
+                <a href="{% url 'logout' %}" class="kd-nav-link">
+                    <span class="kd-nav-ic">↪</span>
+                    خروج از پنل
+                </a>
+
+            {% endif %}
+
+            {% if user.is_authenticated and user.role != 'student' %}
+
+                <a href="{% url 'teachers' %}" class="kd-nav-link">
+                    <span class="kd-nav-ic">♙</span>
+                    اساتید
+                </a>
+
+                <a href="{% url 'credits' %}" class="kd-nav-link">
+                    <span class="kd-nav-ic">♡</span>
+                    تیم سازنده
+                </a>
+
+            {% endif %}
+
+        </nav>
+
+        {% if user.is_authenticated and user.role != 'admin' %}
+
+            <div class="kd-side-caption kd-subject-cap">
+                درس‌های من
+            </div>
+
+            <nav class="kd-nav kd-subject-nav">
+
+                {% if user.role == 'teacher' %}
+
+                    {% for subject in user.teaching_subjects.all %}
+
+                        <a href="{% url 'subject_detail' subject.id %}" class="kd-nav-link">
+                            <span class="kd-nav-ic">{{ subject.icon }}</span>
+                            {{ subject.name }}
+                        </a>
+
+                    {% empty %}
+
+                        <div class="kd-nav-link">
+                            <small>هنوز درسی به شما اختصاص داده نشده است.</small>
+                        </div>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    {% for subject in sidebar_subjects %}
+
+                        <a href="{% url 'subject_detail' subject.id %}" class="kd-nav-link">
+                            <span class="kd-nav-ic">{{ subject.icon }}</span>
+                            {{ subject.name }}
+                        </a>
+
+                    {% empty %}
+
+                        <div class="kd-nav-link">
+                            <small>هنوز درسی ثبت نشده است.</small>
+                        </div>
+
+                    {% endfor %}
+
+                {% endif %}
+
+            </nav>
+
+        {% endif %}
+
+        <div class="kd-side-footer">
+            <b>کمال دانش</b>
+            <small>یادگیری، تمرین و پیشرفت</small>
+        </div>
+
+    </aside>
+
+    <main class="kd-main">
+
+        <header class="kd-topbar
+            {% if user.is_authenticated and user.role == 'admin' %}
+                kd-admin-topbar
+            {% elif user.is_authenticated and user.role == 'teacher' %}
+                kd-teacher-topbar
+            {% elif user.is_authenticated and user.role == 'student' %}
+                kd-student-topbar
+            {% endif %}
+        ">
+
+            <div class="kd-topbar-title">
+
+                <span class="kd-topbar-logo">
+                    <img src="{% static 'img/download-kamal-lego.jpg' %}" alt="لوگوی کمال دانش">
+                </span>
+
+                <div>
+                    <b>کمال دانش</b>
+                    <small>سامانه هوشمند یادگیری</small>
+                </div>
+
+            </div>
+
+            <div class="kd-top-actions">
+
+                <button class="kd-top-btn" id="themeToggle" type="button">
+                    ☼ تغییر پوسته
+                </button>
+
+                <div class="kd-profile">
+
+                    <span class="kd-profile-avatar">
+                        {% if user.is_authenticated %}
+                            {{ user.first_name|default:user.username|first }}
+                        {% else %}
+                            ک
+                        {% endif %}
+                    </span>
+
+                    <span>
+                        <b>
+                            {% if user.is_authenticated %}
+                                {{ user.get_full_name|default:user.username }}
+                            {% else %}
+                                مهمان
+                            {% endif %}
+                        </b>
+
+                        <small>
+                            {% if user.is_authenticated %}
+
+                                {% if user.role == 'teacher' %}
+                                    معلم
+                                {% elif user.role == 'admin' %}
+                                    مدیر
+                                {% else %}
+                                    دانش‌آموز
+                                {% endif %}
+
+                            {% else %}
+
+                                <a href="{% url 'login' %}">ورود به حساب</a>
+
+                            {% endif %}
+                        </small>
+                    </span>
+
+                </div>
+
+                {% if user.is_authenticated %}
+
+                    <a href="{% url 'logout' %}" class="kd-top-btn" style="text-decoration: none;">
+                        ↪ خروج از حساب
+                    </a>
+
+                {% endif %}
+
+            </div>
+
+        </header>
+
+        <section class="kd-content">
+
+            {% block content %}
+            {% endblock %}
+
+        </section>
+
+        <footer class="kd-footer">
+            <span>کمال دانش · یادگیری هوشمند</span>
+            <span>دبیرستان پسرانه کمال دانش · دوره دوم</span>
+        </footer>
+
+    </main>
+
+</div>
+
+<style>
+
+/* ==========================================
+   لوگوی هدر
+========================================== */
+
+.kd-topbar-logo {
+    width: 43px;
+    height: 43px;
+    border-radius: 12px;
+    background: #fff;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    flex: none;
+}
+
+.kd-topbar-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 3px;
+}
+
+
+/* ==========================================
+   هدر مدیریت
+========================================== */
+
+.kd-topbar.kd-admin-topbar {
+    background: linear-gradient(110deg, #a93642, #c75b65) !important;
+    border-color: #a93642 !important;
+    color: #ffffff !important;
+}
+
+.kd-topbar.kd-admin-topbar .kd-topbar-title,
+.kd-topbar.kd-admin-topbar .kd-topbar-title b,
+.kd-topbar.kd-admin-topbar .kd-topbar-title small,
+.kd-topbar.kd-admin-topbar .kd-profile,
+.kd-topbar.kd-admin-topbar .kd-profile b,
+.kd-topbar.kd-admin-topbar .kd-profile small {
+    color: #ffffff !important;
+}
+
+.kd-topbar.kd-admin-topbar .kd-topbar-logo,
+.kd-topbar.kd-admin-topbar .kd-profile-avatar {
+    background: rgba(255, 255, 255, 0.18) !important;
+    color: #ffffff !important;
+}
+
+.kd-topbar.kd-admin-topbar .kd-top-btn {
+    color: #ffffff !important;
+    border-color: rgba(255, 255, 255, 0.35) !important;
+    background: rgba(255, 255, 255, 0.12) !important;
+}
+
+.kd-topbar.kd-admin-topbar .kd-top-btn:hover {
+    background: rgba(255, 255, 255, 0.24) !important;
+}
+
+
+/* ==========================================
+   هدر استاد
+========================================== */
+
+.kd-topbar.kd-teacher-topbar {
+    background: linear-gradient(110deg, #b9e8cf, #d9f5e5) !important;
+    border-color: #a5d9bd !important;
+    color: #174b35 !important;
+}
+
+.kd-topbar.kd-teacher-topbar .kd-topbar-title,
+.kd-topbar.kd-teacher-topbar .kd-topbar-title b,
+.kd-topbar.kd-teacher-topbar .kd-topbar-title small,
+.kd-topbar.kd-teacher-topbar .kd-profile,
+.kd-topbar.kd-teacher-topbar .kd-profile b,
+.kd-topbar.kd-teacher-topbar .kd-profile small {
+    color: #174b35 !important;
+}
+
+.kd-topbar.kd-teacher-topbar .kd-topbar-logo,
+.kd-topbar.kd-teacher-topbar .kd-profile-avatar {
+    background: rgba(255, 255, 255, 0.55) !important;
+    color: #174b35 !important;
+}
+
+.kd-topbar.kd-teacher-topbar .kd-top-btn {
+    color: #174b35 !important;
+    border-color: rgba(23, 75, 53, 0.25) !important;
+    background: rgba(255, 255, 255, 0.4) !important;
+}
+
+.kd-topbar.kd-teacher-topbar .kd-top-btn:hover {
+    background: rgba(255, 255, 255, 0.7) !important;
+}
+
+
+/* ==========================================
+   هدر دانش‌آموز
+========================================== */
+
+.kd-topbar.kd-student-topbar {
+    background: linear-gradient(110deg, #d8ccf5, #eee8ff) !important;
+    border-color: #c9b9ee !important;
+    color: #514078 !important;
+}
+
+.kd-topbar.kd-student-topbar .kd-topbar-title,
+.kd-topbar.kd-student-topbar .kd-topbar-title b,
+.kd-topbar.kd-student-topbar .kd-topbar-title small,
+.kd-topbar.kd-student-topbar .kd-profile,
+.kd-topbar.kd-student-topbar .kd-profile b,
+.kd-topbar.kd-student-topbar .kd-profile small {
+    color: #514078 !important;
+}
+
+.kd-topbar.kd-student-topbar .kd-topbar-logo,
+.kd-topbar.kd-student-topbar .kd-profile-avatar {
+    background: rgba(255, 255, 255, 0.65) !important;
+    color: #65549d !important;
+}
+
+.kd-topbar.kd-student-topbar .kd-top-btn {
+    color: #514078 !important;
+    border-color: rgba(101, 84, 157, 0.25) !important;
+    background: rgba(255, 255, 255, 0.45) !important;
+}
+
+.kd-topbar.kd-student-topbar .kd-top-btn:hover {
+    background: rgba(255, 255, 255, 0.8) !important;
+}
+
+
+/* ==========================================
+   منوی دانش‌آموز
+========================================== */
+
+.kd-sidebar .kd-nav-link {
+    transition: background .2s, color .2s;
+}
+
+.kd-sidebar .kd-nav-link:hover {
+    background: rgba(169, 155, 232, 0.12);
+}
+
+
+/* ==========================================
+   اصلاح قطعی نمایشگر تایمر
+========================================== */
+
+#studyTimer #timerDisplay,
+#studyTimer #timerDisplay:hover,
+#studyTimer #timerDisplay:focus,
+#studyTimer #timerDisplay:active {
+    display: flex !important;
+
+    width: 430px !important;
+    max-width: 100% !important;
+
+    height: 105px !important;
+    min-height: 105px !important;
+    max-height: 105px !important;
+
+    flex: 0 0 105px !important;
+
+    align-items: center !important;
+    justify-content: center !important;
+
+    font-family: Consolas, "Courier New", monospace !important;
+    font-size: 68px !important;
+    font-weight: 700 !important;
+    line-height: 105px !important;
+
+    direction: ltr !important;
+    unicode-bidi: isolate !important;
+    font-variant-numeric: lining-nums tabular-nums !important;
+
+    color: #172544 !important;
+    background: transparent !important;
+
+    border: 0 !important;
+    border-radius: 0 !important;
+    outline: 0 !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+
+    padding: 0 !important;
+    margin: 10px auto !important;
+
+    transform: none !important;
+    animation: none !important;
+    transition: none !important;
+
+    filter: none !important;
+    zoom: 1 !important;
+
+    white-space: nowrap !important;
+    overflow: hidden !important;
+}
+
+#studyTimer #timerDisplay::before,
+#studyTimer #timerDisplay::after {
+    content: none !important;
+    display: none !important;
+}
+
+#studyTimer #timerDisplay *,
+#studyTimer #timerDisplay:hover *,
+#studyTimer #timerDisplay:focus * {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+    box-shadow: none !important;
+}
+
+#studyTimer .kd-timer-card,
+#studyTimer .kd-timer-status {
+    animation: none !important;
+    transform: none !important;
+}
+
+@media(max-width: 650px) {
+
+    #studyTimer #timerDisplay {
+        width: 100% !important;
+        height: 85px !important;
+        min-height: 85px !important;
+        max-height: 85px !important;
+        flex-basis: 85px !important;
+        font-size: 48px !important;
+        line-height: 85px !important;
+    }
+
+}
+
+</style>
+
+<script src="{% static 'js/main.js' %}"></script>
+
+{% block extra_js %}
+{% endblock %}
+
+</body>
+</html>

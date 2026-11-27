@@ -1,0 +1,246 @@
+
+{% extends "kamal/base.html" %}
+
+{% block title %}{{ quiz.title }} | پاسخ به سؤال{% endblock %}
+
+{% block content %}
+
+<style>
+.take-quiz-page {
+    direction: rtl;
+    max-width: 850px;
+    margin: 30px auto;
+    padding: 20px;
+    color: #f7f8fb;
+}
+
+.quiz-progress-card,
+.quiz-question-card {
+    background: #172544;
+    border: 1px solid rgba(212,168,63,.15);
+    border-radius: 20px;
+    padding: 25px;
+    margin-bottom: 20px;
+}
+
+.quiz-progress-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 15px;
+    flex-wrap: wrap;
+}
+
+.quiz-progress-top span {
+    color: #bdc7d9;
+    font-size: 14px;
+}
+
+.quiz-progress-top strong {
+    color: #f1d98d;
+}
+
+.quiz-progress-track {
+    width: 100%;
+    height: 9px;
+    background: #101b35;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.quiz-progress-fill {
+    height: 100%;
+    background: #d4a83f;
+    border-radius: 20px;
+    transition: width .3s ease;
+}
+
+.quiz-subject-name {
+    color: #d4a83f;
+    font-size: 13px;
+    margin-bottom: 12px;
+}
+
+.quiz-question-title {
+    font-size: 21px;
+    line-height: 2;
+    margin-bottom: 20px;
+}
+
+.quiz-question-image {
+    width: 100%;
+    max-height: 350px;
+    object-fit: contain;
+    background: #101b35;
+    border-radius: 14px;
+    margin-bottom: 22px;
+}
+
+.quiz-points {
+    display: inline-block;
+    color: #f1d98d;
+    background: rgba(212,168,63,.1);
+    padding: 7px 12px;
+    border-radius: 9px;
+    font-size: 13px;
+    margin-bottom: 20px;
+}
+
+.quiz-choices {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.quiz-choice {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    background: #101b35;
+    border: 1px solid rgba(255,255,255,.07);
+    padding: 16px;
+    border-radius: 13px;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.quiz-choice:hover {
+    border-color: #d4a83f;
+    background: rgba(212,168,63,.07);
+}
+
+.quiz-choice input {
+    width: 18px;
+    height: 18px;
+    accent-color: #d4a83f;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.quiz-choice span {
+    line-height: 1.8;
+}
+
+.quiz-submit-button {
+    width: 100%;
+    padding: 15px;
+    margin-top: 25px;
+    border: none;
+    border-radius: 12px;
+    background: #d4a83f;
+    color: #101b35;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.quiz-submit-button:hover {
+    background: #f1d98d;
+}
+
+.quiz-submit-button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+@media(max-width:600px) {
+    .quiz-progress-card,
+    .quiz-question-card {
+        padding: 18px;
+    }
+
+    .quiz-question-title {
+        font-size: 18px;
+    }
+}
+</style>
+
+<div class="take-quiz-page">
+
+    <div class="quiz-progress-card">
+
+        <div class="quiz-progress-top">
+            <span>{{ quiz.title }}</span>
+
+            <strong>
+                سؤال {{ question_number }} از {{ total_questions }}
+            </strong>
+        </div>
+
+        <div class="quiz-progress-track">
+            <div
+                class="quiz-progress-fill"
+                style="width: {{ progress_percent }}%;"
+            ></div>
+        </div>
+
+    </div>
+
+    <div class="quiz-question-card">
+
+        <div class="quiz-subject-name">
+            {{ quiz.subject.name }}
+        </div>
+
+        <div class="quiz-points">
+            امتیاز این سؤال: {{ question.points }}
+        </div>
+
+        <h2 class="quiz-question-title">
+            {{ question.text }}
+        </h2>
+
+        {% if question.image %}
+            <img
+                src="{{ question.image.url }}"
+                alt="تصویر سؤال"
+                class="quiz-question-image"
+            >
+        {% endif %}
+
+        <form method="post" id="quiz-answer-form">
+            {% csrf_token %}
+
+            <div class="quiz-choices">
+
+                {% for choice in choices %}
+
+                    <label class="quiz-choice">
+
+                        <input
+                            type="radio"
+                            name="choice"
+                            value="{{ choice.id }}"
+                            required
+                        >
+
+                        <span>{{ choice.text }}</span>
+
+                    </label>
+
+                {% empty %}
+
+                    <p>برای این سؤال گزینه‌ای ثبت نشده است.</p>
+
+                {% endfor %}
+
+            </div>
+
+            {% if choices %}
+                <button
+                    type="submit"
+                    class="quiz-submit-button"
+                    id="quiz-submit-button"
+                >
+                    ثبت پاسخ و ادامه
+                </button>
+            {% endif %}
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

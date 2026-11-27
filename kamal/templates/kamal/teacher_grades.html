@@ -1,0 +1,553 @@
+
+{% extends "kamal/base.html" %}
+
+{% block title %}مدیریت نمرات | کمال دانش{% endblock %}
+
+{% block content %}
+
+<div class="grades-page">
+
+    <div class="grades-heading">
+        <div>
+            <span class="grades-eyebrow">GRADE MANAGEMENT</span>
+            <h1>مدیریت نمرات دانش‌آموزان</h1>
+            <p>ثبت، مشاهده و ویرایش نمرات دانش‌آموزان درس‌های شما</p>
+        </div>
+
+        <a href="{% url 'teacher_panel' %}" class="grades-back-button">
+            بازگشت به پنل استاد
+        </a>
+    </div>
+
+    {% if messages %}
+        <div class="grades-messages">
+            {% for message in messages %}
+                <div class="grades-message {{ message.tags }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <section class="grades-stats">
+        <div class="grades-stat-card">
+            <span>تعداد نمرات ثبت‌شده</span>
+            <strong>{{ grades.count }}</strong>
+        </div>
+        <div class="grades-stat-card">
+            <span>تعداد درس‌های شما</span>
+            <strong>{{ subjects.count }}</strong>
+        </div>
+    </section>
+
+    <section class="grades-panel">
+
+        <div class="grades-panel-heading">
+            <div>
+                <span class="grades-eyebrow">
+                    {% if editing_grade %}EDIT GRADE{% else %}NEW GRADE{% endif %}
+                </span>
+                <h2>
+                    {% if editing_grade %}
+                        ویرایش نمره
+                    {% else %}
+                        ثبت نمره جدید
+                    {% endif %}
+                </h2>
+            </div>
+        </div>
+
+        <form
+            method="POST"
+            action="{% if editing_grade %}{% url 'teacher_edit_grade' editing_grade.id %}{% else %}{% url 'teacher_grades' %}{% endif %}"
+            class="grades-form"
+        >
+            {% csrf_token %}
+
+            <div class="grades-form-group">
+                <label for="grade-student">دانش‌آموز</label>
+                <select name="student_id" id="grade-student" required>
+                    <option value="">انتخاب دانش‌آموز</option>
+                    {% for student in students %}
+                        <option
+                            value="{{ student.id }}"
+                            {% if editing_grade and editing_grade.student_id == student.id %}selected{% endif %}
+                        >
+                            {{ student.get_full_name|default:student.username }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="grades-form-group">
+                <label for="grade-subject">درس</label>
+                <select name="subject_id" id="grade-subject" required>
+                    <option value="">انتخاب درس</option>
+                    {% for subject in subjects %}
+                        <option
+                            value="{{ subject.id }}"
+                            {% if editing_grade and editing_grade.subject_id == subject.id %}selected{% endif %}
+                        >
+                            {{ subject.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="grades-form-group">
+                <label for="grade-title">عنوان آزمون یا فعالیت</label>
+                <input
+                    type="text"
+                    name="title"
+                    id="grade-title"
+                    maxlength="150"
+                    placeholder="مثلاً آزمون فصل اول"
+                    value="{{ editing_grade.title|default:'' }}"
+                    required
+                >
+            </div>
+
+            <div class="grades-form-group">
+                <label for="grade-score">نمره از ۲۰</label>
+                <input
+                    type="number"
+                    name="score"
+                    id="grade-score"
+                    min="0"
+                    max="20"
+                    step="0.01"
+                    placeholder="مثلاً 18.5"
+                    value="{{ editing_grade.score|default:'' }}"
+                    required
+                >
+            </div>
+
+            <div class="grades-form-actions">
+                <button type="submit" class="grades-submit-button">
+                    {% if editing_grade %}
+                        ذخیره تغییرات
+                    {% else %}
+                        ثبت نمره
+                    {% endif %}
+                </button>
+
+                {% if editing_grade %}
+                    <a href="{% url 'teacher_grades' %}" class="grades-cancel-button">
+                        انصراف از ویرایش
+                    </a>
+                {% endif %}
+            </div>
+        </form>
+
+    </section>
+
+    <section class="grades-panel">
+
+        <div class="grades-panel-heading">
+            <div>
+                <span class="grades-eyebrow">STUDENT GRADES</span>
+                <h2>فهرست نمرات ثبت‌شده</h2>
+            </div>
+        </div>
+
+        <form method="GET" action="{% url 'teacher_grades' %}" class="grades-filter">
+            <div class="grades-form-group">
+                <label for="filter-subject">فیلتر بر اساس درس</label>
+                <select name="subject" id="filter-subject">
+                    <option value="">همه درس‌ها</option>
+                    {% for subject in subjects %}
+                        <option
+                            value="{{ subject.id }}"
+                            {% if selected_subject == subject.id|stringformat:"s" %}selected{% endif %}
+                        >
+                            {{ subject.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="grades-form-group">
+                <label for="grade-search">جست‌وجو</label>
+                <input
+                    type="text"
+                    name="q"
+                    id="grade-search"
+                    value="{{ search_query|default:'' }}"
+                    placeholder="نام دانش‌آموز یا عنوان آزمون"
+                >
+            </div>
+
+            <button type="submit" class="grades-filter-button">
+                اعمال فیلتر
+            </button>
+            <a href="{% url 'teacher_grades' %}" class="grades-reset-button">
+                پاک‌کردن فیلتر
+            </a>
+        </form>
+
+        <div class="grades-table-scroll">
+            <table class="grades-table">
+                <thead>
+                    <tr>
+                        <th>ردیف</th>
+                        <th>دانش‌آموز</th>
+                        <th>درس</th>
+                        <th>عنوان آزمون</th>
+                        <th>نمره</th>
+                        <th>تاریخ ثبت</th>
+                        <th>عملیات</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for grade in grades %}
+                        <tr>
+                            <td>{{ forloop.counter }}</td>
+                            <td>
+                                <strong>
+                                    {{ grade.student.get_full_name|default:grade.student.username }}
+                                </strong>
+                            </td>
+                            <td>{{ grade.subject.name }}</td>
+                            <td>{{ grade.title }}</td>
+                            <td>
+                                <span class="grades-score">
+                                    {{ grade.score }} از ۲۰
+                                </span>
+                            </td>
+                            <td>{{ grade.date|date:"Y/m/d" }}</td>
+                            <td>
+                                <div class="grades-row-actions">
+                                    <a
+                                        href="{% url 'teacher_edit_grade' grade.id %}"
+                                        class="grades-edit-button"
+                                    >
+                                        ویرایش
+                                    </a>
+
+                                    <form
+                                        method="POST"
+                                        action="{% url 'teacher_delete_grade' grade.id %}"
+                                        onsubmit="return confirm('از حذف این نمره مطمئن هستید؟');"
+                                    >
+                                        {% csrf_token %}
+                                        <button type="submit" class="grades-delete-button">
+                                            حذف
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="7" class="grades-empty">
+                                هنوز نمره‌ای ثبت نشده است.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+
+</div>
+
+<style>
+.grades-page {
+    direction: rtl;
+    color: var(--text, #263650);
+    padding: 10px 0 45px;
+}
+
+.grades-page * {
+    box-sizing: border-box;
+}
+
+.grades-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 23px;
+}
+
+.grades-eyebrow {
+    display: block;
+    color: #31946a;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+}
+
+.grades-heading h1 {
+    margin: 0 0 8px;
+    font-size: 24px;
+}
+
+.grades-heading p {
+    margin: 0;
+    color: var(--muted, #788397);
+    font-size: 13px;
+}
+
+.grades-back-button,
+.grades-cancel-button,
+.grades-reset-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 14px;
+    border-radius: 9px;
+    border: 1px solid var(--border, #e1e7ed);
+    color: var(--text, #263650);
+    text-decoration: none;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.grades-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.grades-stat-card,
+.grades-panel {
+    background: var(--surface, #fff);
+    border: 1px solid var(--border, #e6eaf0);
+    border-radius: 15px;
+    padding: 21px;
+    box-shadow: 0 5px 18px rgba(20, 40, 65, .03);
+}
+
+.grades-stat-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.grades-stat-card span {
+    color: var(--muted, #788397);
+    font-size: 12px;
+}
+
+.grades-stat-card strong {
+    color: #258354;
+    font-size: 25px;
+}
+
+.grades-panel {
+    margin-bottom: 22px;
+}
+
+.grades-panel-heading {
+    margin-bottom: 20px;
+}
+
+.grades-panel-heading h2 {
+    margin: 0;
+    font-size: 18px;
+}
+
+.grades-form,
+.grades-filter {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    align-items: end;
+}
+
+.grades-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.grades-form-group label {
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.grades-form-group input,
+.grades-form-group select {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 1px solid var(--border, #dfe4eb);
+    border-radius: 8px;
+    background: var(--surface, #fff);
+    color: var(--text, #263650);
+    font-family: inherit;
+    font-size: 12px;
+}
+
+.grades-form-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.grades-submit-button,
+.grades-filter-button {
+    min-height: 43px;
+    padding: 10px 18px;
+    border: none;
+    border-radius: 9px;
+    background: #258354;
+    color: #fff;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.grades-submit-button:hover,
+.grades-filter-button:hover {
+    background: #1c6d44;
+}
+
+.grades-filter {
+    grid-template-columns: 1fr 1.5fr auto auto;
+    margin-bottom: 20px;
+}
+
+.grades-reset-button {
+    min-height: 43px;
+}
+
+.grades-table-scroll {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.grades-table {
+    width: 100%;
+    min-width: 760px;
+    border-collapse: collapse;
+    text-align: right;
+}
+
+.grades-table thead th {
+    padding: 14px 12px;
+    background: #edf6f0;
+    color: #245b40;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.grades-table tbody td {
+    padding: 14px 12px;
+    border-bottom: 1px solid var(--border, #e9edf2);
+    font-size: 12px;
+    vertical-align: middle;
+}
+
+.grades-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.grades-score {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: #e5f5ec;
+    color: #21834f;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.grades-row-actions {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.grades-edit-button,
+.grades-delete-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 7px 11px;
+    border-radius: 7px;
+    font-family: inherit;
+    font-size: 11px;
+    text-decoration: none;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.grades-edit-button {
+    border: 1px solid #cce8d8;
+    background: #eaf7ef;
+    color: #21834f;
+}
+
+.grades-delete-button {
+    border: 1px solid #f0c7cd;
+    background: #fff0f0;
+    color: #b52b40;
+}
+
+.grades-row-actions form {
+    margin: 0;
+}
+
+.grades-empty {
+    padding: 28px !important;
+    text-align: center;
+    color: var(--muted, #8992a1);
+}
+
+.grades-messages {
+    margin-bottom: 18px;
+}
+
+.grades-message {
+    padding: 12px 15px;
+    border-radius: 9px;
+    margin-bottom: 8px;
+    font-size: 12px;
+    background: #eaf7ef;
+    color: #21834f;
+}
+
+.grades-message.error {
+    background: #fff0f0;
+    color: #b52b40;
+}
+
+@media (max-width: 850px) {
+    .grades-filter {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .grades-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .grades-heading h1 {
+        font-size: 21px;
+    }
+
+    .grades-stats,
+    .grades-form,
+    .grades-filter {
+        grid-template-columns: 1fr;
+    }
+
+    .grades-panel,
+    .grades-stat-card {
+        padding: 15px;
+    }
+}
+</style>
+
+{% endblock %}

@@ -1,0 +1,368 @@
+
+{% extends "kamal/base.html" %}
+
+{% block title %}ایجاد درس جدید | کمال دانش{% endblock %}
+
+{% block content %}
+
+<style>
+.create-subject-page {
+    direction: rtl;
+    color: #f7f8fb;
+    padding: 25px 12px 50px;
+}
+
+.create-subject-page * {
+    box-sizing: border-box;
+}
+
+.csub-header {
+    margin-bottom: 25px;
+}
+
+.csub-header h1 {
+    font-size: 25px;
+    margin: 0 0 9px;
+}
+
+.csub-header p {
+    color: #aab3c5;
+    font-size: 13px;
+    margin: 0;
+}
+
+.csub-card {
+    background: #172544;
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 16px;
+    padding: 25px;
+    max-width: 900px;
+}
+
+.csub-section {
+    margin-bottom: 28px;
+}
+
+.csub-section-title {
+    color: #f1d98d;
+    font-size: 16px;
+    font-weight: bold;
+    padding-bottom: 13px;
+    border-bottom: 1px solid rgba(255,255,255,.1);
+    margin-bottom: 20px;
+}
+
+.csub-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.csub-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.csub-field.full {
+    grid-column: 1 / -1;
+}
+
+.csub-field label {
+    font-size: 13px;
+    color: #dce3ef;
+    font-weight: bold;
+}
+
+.csub-field input,
+.csub-field select,
+.csub-field textarea {
+    width: 100%;
+    background: #101b35;
+    color: white;
+    border: 1px solid #344563;
+    border-radius: 9px;
+    padding: 12px 13px;
+    outline: none;
+    font-family: inherit;
+    font-size: 13px;
+    transition: .2s;
+}
+
+.csub-field textarea {
+    min-height: 120px;
+    resize: vertical;
+    line-height: 1.9;
+}
+
+.csub-field input:focus,
+.csub-field select:focus,
+.csub-field textarea:focus {
+    border-color: #d4a83f;
+    box-shadow: 0 0 0 3px rgba(212,168,63,.1);
+}
+
+.csub-field input::placeholder,
+.csub-field textarea::placeholder {
+    color: #8190a9;
+}
+
+.csub-help {
+    color: #9daac0;
+    font-size: 11px;
+    line-height: 1.8;
+}
+
+.csub-alert {
+    padding: 12px 15px;
+    border-radius: 9px;
+    margin-bottom: 17px;
+    font-size: 13px;
+    background: rgba(181,43,64,.15);
+    color: #ffabb5;
+}
+
+.csub-preview {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #101b35;
+    border: 1px solid #344563;
+    border-radius: 10px;
+    padding: 13px;
+    margin-top: 10px;
+}
+
+.csub-preview-icon {
+    width: 45px;
+    height: 45px;
+    border-radius: 10px;
+    background: rgba(212,168,63,.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 23px;
+}
+
+.csub-preview-name {
+    font-weight: bold;
+    color: #f1d98d;
+    font-size: 14px;
+}
+
+.csub-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding-top: 20px;
+    border-top: 1px solid rgba(255,255,255,.1);
+}
+
+.csub-btn {
+    border: 0;
+    border-radius: 9px;
+    padding: 12px 22px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: bold;
+    text-decoration: none;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.csub-btn:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.1);
+}
+
+.csub-submit {
+    background: #d4a83f;
+    color: #101b35;
+}
+
+.csub-cancel {
+    background: #344563;
+    color: white;
+}
+
+@media(max-width: 650px) {
+    .csub-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .csub-card {
+        padding: 17px;
+    }
+
+    .csub-header h1 {
+        font-size: 21px;
+    }
+
+    .csub-actions .csub-btn {
+        width: 100%;
+        text-align: center;
+    }
+}
+</style>
+
+<div class="create-subject-page">
+
+    <div class="csub-header">
+        <h1>ایجاد درس جدید</h1>
+        <p>
+            اطلاعات درس را وارد کنید و در صورت نیاز استاد مسئول آن را مشخص کنید.
+        </p>
+    </div>
+
+    <div class="csub-card">
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="csub-alert">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="post" action="{% url 'admin_create_subject' %}">
+            {% csrf_token %}
+
+            <div class="csub-section">
+
+                <div class="csub-section-title">
+                    📚 مشخصات درس
+                </div>
+
+                <div class="csub-grid">
+
+                    <div class="csub-field full">
+                        <label for="name">نام درس</label>
+                        <input
+                            type="text"
+                            id="name"
+                            name="name"
+                            required
+                            placeholder="مثلاً ریاضی، فیزیک یا شیمی"
+                            value="{{ request.POST.name|default:'' }}"
+                        >
+                    </div>
+
+                    <div class="csub-field">
+                        <label for="icon">آیکون درس</label>
+                        <input
+                            type="text"
+                            id="icon"
+                            name="icon"
+                            placeholder="مثلاً 📘"
+                            value="{{ request.POST.icon|default:'📚' }}"
+                        >
+                        <span class="csub-help">
+                            می‌توانی از ایموجی برای نمایش درس استفاده کنی.
+                        </span>
+                    </div>
+
+                    <div class="csub-field">
+                        <label for="color">رنگ اختصاصی</label>
+                        <input
+                            type="color"
+                            id="color"
+                            name="color"
+                            value="{{ request.POST.color|default:'#d4a83f' }}"
+                            style="height:45px;padding:5px;"
+                        >
+                    </div>
+
+                    <div class="csub-field full">
+                        <label for="description">توضیحات درس</label>
+                        <textarea
+                            id="description"
+                            name="description"
+                            placeholder="توضیح مختصری درباره این درس بنویسید..."
+                        >{{ request.POST.description|default:'' }}</textarea>
+                    </div>
+
+                </div>
+
+                <div class="csub-preview">
+                    <div class="csub-preview-icon" id="previewIcon">📚</div>
+                    <div>
+                        <div class="csub-preview-name" id="previewName">
+                            نام درس
+                        </div>
+                        <span class="csub-help">
+                            پیش‌نمایش درس
+                        </span>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="csub-section">
+
+                <div class="csub-section-title">
+                    👨‍🏫 تعیین استاد مسئول
+                </div>
+
+                <div class="csub-grid">
+
+                    <div class="csub-field full">
+                        <label for="teacher">استاد درس</label>
+
+                        <select id="teacher" name="teacher">
+                            <option value="">بدون استاد (بعداً انتخاب می‌شود)</option>
+
+                            {% for teacher in teachers %}
+                                <option
+                                    value="{{ teacher.id }}"
+                                    {% if request.POST.teacher == teacher.id|stringformat:"s" %}selected{% endif %}
+                                >
+                                    {{ teacher.get_full_name|default:teacher.username }}
+                                </option>
+                            {% endfor %}
+
+                        </select>
+
+                        <span class="csub-help">
+                            هر درس در حال حاضر می‌تواند یک استاد مسئول داشته باشد.
+                        </span>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="csub-actions">
+
+                <button type="submit" class="csub-btn csub-submit">
+                    ایجاد و ثبت درس
+                </button>
+
+                <a href="{% url 'admin_subjects' %}"
+                   class="csub-btn csub-cancel">
+                    بازگشت به فهرست درس‌ها
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+<script>
+const nameInput = document.getElementById('name');
+const iconInput = document.getElementById('icon');
+const previewName = document.getElementById('previewName');
+const previewIcon = document.getElementById('previewIcon');
+
+nameInput.addEventListener('input', function () {
+    previewName.textContent = this.value || 'نام درس';
+});
+
+iconInput.addEventListener('input', function () {
+    previewIcon.textContent = this.value || '📚';
+});
+</script>
+
+{% endblock %}

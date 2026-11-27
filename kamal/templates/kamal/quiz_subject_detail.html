@@ -1,0 +1,327 @@
+
+{% extends "kamal/base.html" %}
+
+{% block title %}آزمون‌های {{ subject.name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .quiz-detail-page {
+        direction: rtl;
+        padding: 25px;
+    }
+
+    .page-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+    .page-top h2 {
+        color: #172544;
+        margin: 0;
+        font-size: 23px;
+    }
+
+    .page-top p {
+        color: #777;
+        margin-top: 8px;
+    }
+
+    .back-btn {
+        background: #f0e8f8;
+        color: #704295;
+        text-decoration: none;
+        padding: 10px 17px;
+        border-radius: 10px;
+        font-size: 13px;
+    }
+
+    .table-container {
+        background: white;
+        border-radius: 15px;
+        overflow-x: auto;
+        box-shadow: 0 4px 18px rgba(0,0,0,.05);
+        margin-bottom: 25px;
+    }
+
+    .quiz-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 900px;
+    }
+
+    .quiz-table th {
+        background: #f0e8f8;
+        color: #704295;
+        padding: 16px 12px;
+        font-size: 13px;
+        white-space: nowrap;
+    }
+
+    .quiz-table td {
+        padding: 15px 12px;
+        text-align: center;
+        border-bottom: 1px solid #eee;
+        color: #444;
+        font-size: 13px;
+    }
+
+    .quiz-table tr:last-child td {
+        border-bottom: none;
+    }
+
+    .status {
+        display: inline-block;
+        padding: 6px 11px;
+        border-radius: 20px;
+        font-size: 11px;
+        white-space: nowrap;
+    }
+
+    .status-not-started {
+        color: #9a6b16;
+        background: #fff3d6;
+    }
+
+    .status-completed {
+        color: #218653;
+        background: #e2f7eb;
+    }
+
+    .status-progress {
+        color: #3974bd;
+        background: #e5efff;
+    }
+
+    .start-btn {
+        display: inline-block;
+        padding: 8px 13px;
+        background: #704295;
+        color: white;
+        border-radius: 8px;
+        text-decoration: none;
+        font-size: 12px;
+        transition: .2s;
+        white-space: nowrap;
+    }
+
+    .start-btn:hover {
+        background: #593278;
+        color: white;
+    }
+
+    .completed-btn {
+        background: #e2f7eb;
+        color: #218653;
+        cursor: default;
+    }
+
+    .teacher-contact {
+        background: #fff;
+        border-radius: 15px;
+        padding: 22px;
+        box-shadow: 0 4px 18px rgba(0,0,0,.05);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .teacher-contact-info {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .teacher-contact-icon {
+        width: 48px;
+        height: 48px;
+        background: #f0e8f8;
+        color: #704295;
+        border-radius: 13px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 23px;
+        flex-shrink: 0;
+    }
+
+    .teacher-contact h3 {
+        margin: 0 0 7px;
+        color: #172544;
+        font-size: 16px;
+    }
+
+    .teacher-contact p {
+        margin: 0;
+        color: #888;
+        font-size: 13px;
+    }
+
+    .teacher-chat-btn {
+        display: inline-block;
+        background: #704295;
+        color: white;
+        text-decoration: none;
+        padding: 10px 16px;
+        border-radius: 9px;
+        font-size: 13px;
+        transition: .2s;
+        white-space: nowrap;
+    }
+
+    .teacher-chat-btn:hover {
+        background: #593278;
+        color: white;
+    }
+
+    .teacher-unavailable {
+        color: #999;
+        font-size: 13px;
+    }
+
+    .empty-state {
+        background: white;
+        padding: 40px 20px;
+        border-radius: 15px;
+        text-align: center;
+        color: #777;
+    }
+
+    @media(max-width:600px) {
+        .quiz-detail-page {
+            padding: 15px;
+        }
+
+        .teacher-contact {
+            align-items: flex-start;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="quiz-detail-page">
+
+    <div class="page-top">
+        <div>
+            <h2>آزمون‌های {{ subject.name }}</h2>
+            <p>فهرست آزمون‌های منتشرشده این درس</p>
+        </div>
+
+        <a href="{% url 'student_quizzes' %}" class="back-btn">
+            بازگشت به درس‌ها
+        </a>
+    </div>
+
+    {% if quizzes %}
+        <div class="table-container">
+            <table class="quiz-table">
+                <thead>
+                    <tr>
+                        <th>شماره</th>
+                        <th>نام آزمون</th>
+                        <th>تعداد سؤال</th>
+                        <th>مجموع امتیاز آزمون</th>
+                        <th>وضعیت شرکت</th>
+                        <th>نمره دانش‌آموز از ۲۰</th>
+                        <th>عملیات</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for quiz in quizzes %}
+                        <tr>
+                            <td>{{ forloop.counter }}</td>
+
+                            <td>{{ quiz.title }}</td>
+
+                            <td>{{ quiz.question_count }}</td>
+
+                            <td>{{ quiz.total_points }}</td>
+
+                            <td>
+                                {% if quiz.student_attempt %}
+                                    {% if quiz.student_attempt.is_completed %}
+                                        <span class="status status-completed">
+                                            شرکت کرده
+                                        </span>
+                                    {% else %}
+                                        <span class="status status-progress">
+                                            در حال انجام
+                                        </span>
+                                    {% endif %}
+                                {% else %}
+                                    <span class="status status-not-started">
+                                        شرکت نکرده
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if quiz.student_attempt and quiz.student_attempt.is_completed %}
+                                    {{ quiz.normalized_score|floatformat:2 }} از ۲۰
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if quiz.student_attempt and quiz.student_attempt.is_completed %}
+                                    <span class="start-btn completed-btn">
+                                        آزمون تکمیل شده
+                                    </span>
+                                {% else %}
+                                    <a href="{% url 'student_quiz_start' quiz.id %}"
+                                       class="start-btn">
+                                        {% if quiz.student_attempt %}
+                                            ادامه آزمون
+                                        {% else %}
+                                            شرکت در آزمون
+                                        {% endif %}
+                                    </a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <div style="font-size:45px;margin-bottom:15px;">📝</div>
+            <h3>آزمونی برای این درس وجود ندارد</h3>
+            <p>هنوز آزمونی برای این درس منتشر نشده است.</p>
+        </div>
+    {% endif %}
+
+    <div class="teacher-contact">
+
+        <div class="teacher-contact-info">
+            <div class="teacher-contact-icon">👨‍🏫</div>
+
+            <div>
+                <h3>ارتباط با استاد</h3>
+                <p>برای ارتباط و دریافت راهنمایی از استاد این درس</p>
+            </div>
+        </div>
+
+        {% if subject.teacher %}
+            <a href="{% url 'student_chat' subject.teacher.id %}"
+               class="teacher-chat-btn">
+                💬 چت با استاد
+            </a>
+        {% else %}
+            <span class="teacher-unavailable">
+                استاد برای این درس در دسترس نیست
+            </span>
+        {% endif %}
+
+    </div>
+
+</div>
+{% endblock %}

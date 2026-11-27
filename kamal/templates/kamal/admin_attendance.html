@@ -1,0 +1,949 @@
+
+{% extends "kamal/base.html" %}
+
+{% block title %}مدیریت حضور و غیاب | کمال دانش{% endblock %}
+
+{% block content %}
+
+<div class="kd-attendance-page">
+
+    <!-- سربرگ -->
+    <div class="kd-attendance-header">
+        <div>
+            <span class="kd-attendance-eyebrow">ATTENDANCE MANAGEMENT</span>
+            <h2>مدیریت حضور و غیاب</h2>
+            <p>ثبت و بررسی وضعیت حضور دانش‌آموزان در جلسات آموزشی</p>
+        </div>
+
+        <a href="{% url 'admin_panel' %}" class="kd-back-btn">
+            بازگشت به پنل مدیریت
+        </a>
+    </div>
+
+    <!-- آمار -->
+    <div class="kd-attendance-stats">
+
+        <div class="kd-attendance-stat stat-total">
+            <span>📋 کل سوابق</span>
+            <strong>{{ total_count }}</strong>
+        </div>
+
+        <div class="kd-attendance-stat stat-present">
+            <span>✅ حاضر</span>
+            <strong>{{ present_count }}</strong>
+        </div>
+
+        <div class="kd-attendance-stat stat-absent">
+            <span>❌ غایب</span>
+            <strong>{{ absent_count }}</strong>
+        </div>
+
+        <div class="kd-attendance-stat stat-late">
+            <span>⏰ تأخیردار</span>
+            <strong>{{ late_count }}</strong>
+        </div>
+
+    </div>
+
+    <!-- فرم ثبت حضور و غیاب -->
+    <section class="kd-attendance-card">
+
+        <div class="kd-card-heading">
+            <div>
+                <h3>＋ ثبت حضور و غیاب جدید</h3>
+                <p>ابتدا اطلاعات جلسه را وارد کنید و سپس وضعیت هر دانش‌آموز را مشخص کنید.</p>
+            </div>
+        </div>
+
+        <form method="POST" class="kd-attendance-form">
+            {% csrf_token %}
+
+            <div class="kd-form-grid">
+
+                <div class="kd-form-group">
+                    <label for="subject_id">درس</label>
+                    <select name="subject_id" id="subject_id" required>
+                        <option value="">انتخاب درس</option>
+
+                        {% for subject in subjects %}
+                            <option value="{{ subject.id }}"
+                                {% if selected_subject_id|stringformat:"s" == subject.id|stringformat:"s" %}
+                                    selected
+                                {% endif %}>
+                                {{ subject.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="kd-form-group">
+                    <label for="session_title">عنوان جلسه</label>
+                    <input
+                        type="text"
+                        name="session_title"
+                        id="session_title"
+                        placeholder="مثلاً جلسه اول ریاضی"
+                        maxlength="120"
+                        required
+                    >
+                </div>
+
+                <div class="kd-form-group">
+                    <label for="attendance_date">تاریخ جلسه</label>
+                    <input
+                        type="date"
+                        name="date"
+                        id="attendance_date"
+                        required
+                    >
+                </div>
+
+                <div class="kd-form-group">
+                    <label for="attendance_time">ساعت جلسه</label>
+                    <input
+                        type="time"
+                        name="time"
+                        id="attendance_time"
+                    >
+                </div>
+
+                <div class="kd-form-group full-width">
+                    <label for="attendance_description">توضیحات جلسه</label>
+                    <textarea
+                        name="description"
+                        id="attendance_description"
+                        rows="3"
+                        placeholder="توضیحات اختیاری درباره جلسه..."
+                    ></textarea>
+                </div>
+
+            </div>
+
+            <div class="kd-students-heading">
+                <div>
+                    <h4>وضعیت حضور دانش‌آموزان</h4>
+                    <p>برای هر دانش‌آموز یکی از وضعیت‌ها را انتخاب کنید.</p>
+                </div>
+
+                <span class="kd-student-count">
+                    {{ students|length }} دانش‌آموز
+                </span>
+            </div>
+
+            <div class="kd-student-attendance-list">
+
+                {% for student in students %}
+
+                    <div class="kd-student-attendance-row">
+
+                        <div class="kd-student-info">
+                            <div class="kd-student-avatar">
+                                {{ student.first_name|default:student.username|first }}
+                            </div>
+
+                            <div>
+                                <strong>
+                                    {{ student.get_full_name|default:student.username }}
+                                </strong>
+                                <small>
+                                    {{ student.username }}
+                                    {% if student.grade %}
+                                        | پایه {{ student.grade }}
+                                    {% endif %}
+                                </small>
+                            </div>
+                        </div>
+
+                        <div class="kd-status-options">
+
+                            <label class="kd-status-option present-option">
+                                <input
+                                    type="radio"
+                                    name="status_{{ student.id }}"
+                                    value="present"
+                                    required
+                                >
+                                <span>حاضر</span>
+                            </label>
+
+                            <label class="kd-status-option absent-option">
+                                <input
+                                    type="radio"
+                                    name="status_{{ student.id }}"
+                                    value="absent"
+                                    required
+                                >
+                                <span>غایب</span>
+                            </label>
+
+                            <label class="kd-status-option late-option">
+                                <input
+                                    type="radio"
+                                    name="status_{{ student.id }}"
+                                    value="late"
+                                    required
+                                >
+                                <span>تأخیر</span>
+                            </label>
+
+                        </div>
+
+                    </div>
+
+                {% empty %}
+
+                    <div class="kd-empty-state">
+                        هنوز دانش‌آموزی در سامانه ثبت نشده است.
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+            {% if students %}
+                <div class="kd-form-footer">
+                    <button type="submit" class="kd-submit-btn">
+                        ثبت حضور و غیاب دانش‌آموزان
+                    </button>
+                </div>
+            {% endif %}
+
+        </form>
+
+    </section>
+
+    <!-- فیلتر سوابق -->
+    <section class="kd-attendance-card">
+
+        <div class="kd-card-heading">
+            <div>
+                <h3>🔎 جستجو و فیلتر سوابق</h3>
+                <p>سوابق حضور و غیاب را بر اساس درس، تاریخ یا وضعیت پیدا کنید.</p>
+            </div>
+        </div>
+
+        <form method="GET" class="kd-filter-form">
+
+            <div class="kd-filter-grid">
+
+                <div class="kd-form-group">
+                    <label for="filter_subject">درس</label>
+                    <select name="subject" id="filter_subject">
+                        <option value="">همه درس‌ها</option>
+
+                        {% for subject in subjects %}
+                            <option value="{{ subject.id }}"
+                                {% if filter_subject|stringformat:"s" == subject.id|stringformat:"s" %}
+                                    selected
+                                {% endif %}>
+                                {{ subject.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="kd-form-group">
+                    <label for="filter_date">تاریخ</label>
+                    <input
+                        type="date"
+                        name="date"
+                        id="filter_date"
+                        value="{{ filter_date }}"
+                    >
+                </div>
+
+                <div class="kd-form-group">
+                    <label for="filter_status">وضعیت</label>
+                    <select name="status" id="filter_status">
+                        <option value="">همه وضعیت‌ها</option>
+                        <option value="present" {% if filter_status == "present" %}selected{% endif %}>
+                            حاضر
+                        </option>
+                        <option value="absent" {% if filter_status == "absent" %}selected{% endif %}>
+                            غایب
+                        </option>
+                        <option value="late" {% if filter_status == "late" %}selected{% endif %}>
+                            تأخیر
+                        </option>
+                    </select>
+                </div>
+
+                <div class="kd-form-group">
+                    <label for="filter_search">نام دانش‌آموز</label>
+                    <input
+                        type="text"
+                        name="q"
+                        id="filter_search"
+                        value="{{ search_query }}"
+                        placeholder="جستجوی نام یا نام کاربری..."
+                    >
+                </div>
+
+            </div>
+
+            <div class="kd-filter-actions">
+                <button type="submit" class="kd-filter-btn">
+                    اعمال فیلتر
+                </button>
+
+                <a href="{% url 'admin_attendance' %}" class="kd-reset-btn">
+                    پاک کردن فیلترها
+                </a>
+            </div>
+
+        </form>
+
+    </section>
+
+    <!-- جدول سوابق -->
+    <section class="kd-attendance-card">
+
+        <div class="kd-card-heading">
+            <div>
+                <h3>📊 سوابق حضور و غیاب</h3>
+                <p>فهرست رکوردهای ثبت‌شده در سامانه</p>
+            </div>
+
+            <span class="kd-record-count">
+                {{ attendances|length }} رکورد نمایش داده شده
+            </span>
+        </div>
+
+        <div class="kd-table-wrap">
+
+            <table class="kd-attendance-table">
+
+                <thead>
+                    <tr>
+                        <th>ردیف</th>
+                        <th>دانش‌آموز</th>
+                        <th>درس</th>
+                        <th>استاد</th>
+                        <th>عنوان جلسه</th>
+                        <th>تاریخ</th>
+                        <th>ساعت</th>
+                        <th>وضعیت</th>
+                        <th>ثبت‌کننده</th>
+                        <th>توضیحات</th>
+                        <th>عملیات</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for attendance in attendances %}
+
+                        <tr>
+
+                            <td>{{ forloop.counter }}</td>
+
+                            <td>
+                                <strong class="kd-table-student">
+                                    {{ attendance.student.get_full_name|default:attendance.student.username }}
+                                </strong>
+                            </td>
+
+                            <td>{{ attendance.subject.name }}</td>
+
+                            <td>
+                                {% if attendance.teacher %}
+                                    {{ attendance.teacher.get_full_name|default:attendance.teacher.username }}
+                                {% else %}
+                                    <span class="kd-muted">—</span>
+                                {% endif %}
+                            </td>
+
+                            <td>{{ attendance.session_title }}</td>
+
+                            <td>{{ attendance.date|date:"Y/m/d" }}</td>
+
+                            <td>
+                                {% if attendance.time %}
+                                    {{ attendance.time|time:"H:i" }}
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if attendance.status == "present" %}
+                                    <span class="kd-attendance-status status-present">
+                                        حاضر
+                                    </span>
+                                {% elif attendance.status == "absent" %}
+                                    <span class="kd-attendance-status status-absent">
+                                        غایب
+                                    </span>
+                                {% elif attendance.status == "late" %}
+                                    <span class="kd-attendance-status status-late">
+                                        تأخیر
+                                    </span>
+                                {% else %}
+                                    <span class="kd-attendance-status">
+                                        {{ attendance.get_status_display }}
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if attendance.recorded_by %}
+                                    {{ attendance.recorded_by.get_full_name|default:attendance.recorded_by.username }}
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if attendance.description %}
+                                    <span class="kd-description">
+                                        {{ attendance.description }}
+                                    </span>
+                                {% else %}
+                                    <span class="kd-muted">—</span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <form
+                                    method="POST"
+                                    action="{% url 'admin_delete_attendance' attendance.id %}"
+                                    onsubmit="return confirm('آیا از حذف این رکورد حضور و غیاب مطمئن هستید؟');"
+                                >
+                                    {% csrf_token %}
+                                    <button type="submit" class="kd-delete-btn">
+                                        حذف
+                                    </button>
+                                </form>
+                            </td>
+
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+                            <td colspan="11" class="kd-empty-state">
+                                هیچ سابقه‌ای برای نمایش وجود ندارد.
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+</div>
+
+<style>
+
+.kd-attendance-page {
+    direction: rtl;
+    color: var(--text, #172544);
+}
+
+/* سربرگ */
+
+.kd-attendance-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 23px;
+}
+
+.kd-attendance-eyebrow {
+    color: #b94b57;
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+.kd-attendance-header h2 {
+    margin: 8px 0;
+    font-size: 21px;
+}
+
+.kd-attendance-header p {
+    margin: 0;
+    color: var(--muted, #7b8496);
+    font-size: 13px;
+}
+
+.kd-back-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    padding: 10px 15px;
+    border-radius: 9px;
+    border: 1px solid #e6b9bd;
+    color: #b94b57;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+/* آمار */
+
+.kd-attendance-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 13px;
+    margin-bottom: 23px;
+}
+
+.kd-attendance-stat {
+    padding: 17px;
+    border-radius: 13px;
+    border: 1px solid transparent;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.kd-attendance-stat span {
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.kd-attendance-stat strong {
+    font-size: 27px;
+}
+
+.stat-total {
+    background: #edf2ff;
+    border-color: #d3defa;
+    color: #4264a9;
+}
+
+.stat-present {
+    background: #e8f7ef;
+    border-color: #c7ead5;
+    color: #26865a;
+}
+
+.stat-absent {
+    background: #ffebed;
+    border-color: #f3cbd0;
+    color: #b52b40;
+}
+
+.stat-late {
+    background: #fff5df;
+    border-color: #f1e1ad;
+    color: #a47b20;
+}
+
+/* کارت‌ها */
+
+.kd-attendance-card {
+    background: var(--surface, #fff);
+    border: 1px solid var(--border, #e8ebf2);
+    border-radius: 15px;
+    padding: 20px;
+    margin-bottom: 22px;
+    min-width: 0;
+}
+
+.kd-card-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding-bottom: 16px;
+    margin-bottom: 17px;
+    border-bottom: 1px solid var(--border, #e8ebf2);
+}
+
+.kd-card-heading h3 {
+    margin: 0;
+    font-size: 16px;
+}
+
+.kd-card-heading p {
+    margin: 7px 0 0;
+    color: var(--muted, #7b8496);
+    font-size: 12px;
+}
+
+/* فرم */
+
+.kd-form-grid,
+.kd-filter-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.kd-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.kd-form-group.full-width {
+    grid-column: 1 / -1;
+}
+
+.kd-form-group label {
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.kd-form-group input,
+.kd-form-group select,
+.kd-form-group textarea {
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid var(--border, #e2e5ed);
+    border-radius: 9px;
+    background: var(--background, #fff);
+    color: var(--text, #172544);
+    padding: 11px 12px;
+    font-family: inherit;
+    font-size: 12px;
+    outline: none;
+    transition: .2s;
+}
+
+.kd-form-group input:focus,
+.kd-form-group select:focus,
+.kd-form-group textarea:focus {
+    border-color: #c45b66;
+    box-shadow: 0 0 0 3px rgba(185, 75, 87, .08);
+}
+
+.kd-form-group textarea {
+    resize: vertical;
+}
+
+/* فهرست دانش‌آموزان */
+
+.kd-students-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 25px 0 13px;
+}
+
+.kd-students-heading h4 {
+    margin: 0;
+    font-size: 14px;
+}
+
+.kd-students-heading p {
+    margin: 6px 0 0;
+    color: var(--muted, #7b8496);
+    font-size: 11px;
+}
+
+.kd-student-count,
+.kd-record-count {
+    color: #a94450;
+    background: #fff0f1;
+    border-radius: 20px;
+    padding: 7px 11px;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.kd-student-attendance-list {
+    border: 1px solid var(--border, #e8ebf2);
+    border-radius: 11px;
+    overflow: hidden;
+}
+
+.kd-student-attendance-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 13px 15px;
+    border-bottom: 1px solid var(--border, #e8ebf2);
+}
+
+.kd-student-attendance-row:last-child {
+    border-bottom: none;
+}
+
+.kd-student-info {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 0;
+}
+
+.kd-student-avatar {
+    width: 37px;
+    height: 37px;
+    border-radius: 10px;
+    background: #f9e8ea;
+    color: #a94450;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: bold;
+    flex-shrink: 0;
+}
+
+.kd-student-info strong {
+    display: block;
+    font-size: 12px;
+}
+
+.kd-student-info small {
+    display: block;
+    margin-top: 5px;
+    color: var(--muted, #7b8496);
+    font-size: 10px;
+}
+
+.kd-status-options {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+}
+
+.kd-status-option {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 9px;
+    border-radius: 8px;
+    font-size: 11px;
+    cursor: pointer;
+}
+
+.kd-status-option input {
+    margin: 0;
+    accent-color: #b94b57;
+}
+
+.present-option {
+    color: #218653;
+    background: #e8f7ef;
+}
+
+.absent-option {
+    color: #b52b40;
+    background: #ffebed;
+}
+
+.late-option {
+    color: #a47b20;
+    background: #fff5df;
+}
+
+.kd-form-footer {
+    display: flex;
+    justify-content: flex-start;
+    margin-top: 20px;
+}
+
+.kd-submit-btn,
+.kd-filter-btn {
+    border: none;
+    border-radius: 9px;
+    padding: 12px 19px;
+    background: #b94b57;
+    color: #fff;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.kd-submit-btn:hover,
+.kd-filter-btn:hover {
+    background: #963540;
+}
+
+/* فیلترها */
+
+.kd-filter-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.kd-filter-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 17px;
+    flex-wrap: wrap;
+}
+
+.kd-reset-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    padding: 11px 16px;
+    border-radius: 9px;
+    border: 1px solid #e6b9bd;
+    color: #b94b57;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+/* جدول */
+
+.kd-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.kd-attendance-table {
+    width: 100%;
+    min-width: 1150px;
+    border-collapse: collapse;
+    text-align: right;
+}
+
+.kd-attendance-table th {
+    padding: 13px 11px;
+    background: rgba(180, 75, 87, .07);
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.kd-attendance-table td {
+    padding: 13px 11px;
+    font-size: 11px;
+    border-bottom: 1px solid var(--border, #e8ebf2);
+    vertical-align: middle;
+}
+
+.kd-attendance-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.kd-attendance-table tbody tr:hover {
+    background: rgba(180, 75, 87, .035);
+}
+
+.kd-table-student {
+    color: var(--text, #172544);
+    white-space: nowrap;
+}
+
+.kd-attendance-status {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.status-present {
+    color: #218653;
+    background: #e5f7ed;
+}
+
+.status-absent {
+    color: #b52b40;
+    background: #ffebed;
+}
+
+.status-late {
+    color: #a47b20;
+    background: #fff5df;
+}
+
+.kd-description {
+    display: inline-block;
+    max-width: 160px;
+    white-space: normal;
+    line-height: 1.8;
+}
+
+.kd-muted {
+    color: var(--muted, #7b8496);
+}
+
+.kd-delete-btn {
+    border: none;
+    background: #ffebed;
+    color: #b52b40;
+    border-radius: 7px;
+    padding: 7px 11px;
+    font-family: inherit;
+    font-size: 11px;
+    cursor: pointer;
+}
+
+.kd-delete-btn:hover {
+    background: #f7d5d9;
+}
+
+.kd-empty-state {
+    padding: 25px !important;
+    text-align: center;
+    color: var(--muted, #7b8496);
+    font-size: 12px;
+}
+
+/* واکنش‌گرا */
+
+@media (max-width: 950px) {
+    .kd-attendance-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .kd-filter-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .kd-attendance-card {
+        padding: 13px;
+    }
+
+    .kd-attendance-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .kd-student-attendance-row {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .kd-status-options {
+        width: 100%;
+    }
+
+    .kd-status-option {
+        flex: 1;
+        justify-content: center;
+    }
+
+    .kd-form-grid,
+    .kd-filter-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .kd-form-group.full-width {
+        grid-column: auto;
+    }
+
+    .kd-submit-btn {
+        width: 100%;
+    }
+}
+
+</style>
+
+{% endblock %}

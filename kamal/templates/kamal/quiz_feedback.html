@@ -1,0 +1,255 @@
+
+{% extends "kamal/base.html" %}
+
+{% block title %}بازخورد پاسخ | کمال دانش{% endblock %}
+
+{% block content %}
+
+<style>
+.quiz-feedback-page {
+    direction: rtl;
+    max-width: 750px;
+    margin: 35px auto;
+    padding: 20px;
+    color: #f7f8fb;
+}
+
+.feedback-card {
+    background: #172544;
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 22px;
+    padding: 35px;
+    text-align: center;
+}
+
+.feedback-icon {
+    width: 85px;
+    height: 85px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 42px;
+    margin: 0 auto 22px;
+}
+
+.feedback-correct .feedback-icon {
+    background: rgba(46,204,113,.12);
+    color: #2ecc71;
+}
+
+.feedback-wrong .feedback-icon {
+    background: rgba(181,43,64,.15);
+    color: #ff6578;
+}
+
+.feedback-title {
+    font-size: 25px;
+    margin-bottom: 12px;
+}
+
+.feedback-correct .feedback-title {
+    color: #2ecc71;
+}
+
+.feedback-wrong .feedback-title {
+    color: #ff6578;
+}
+
+.feedback-description {
+    color: #bdc7d9;
+    line-height: 2;
+    margin-bottom: 25px;
+}
+
+.feedback-question {
+    background: #101b35;
+    border-radius: 14px;
+    padding: 18px;
+    text-align: right;
+    margin: 20px 0;
+    line-height: 2;
+}
+
+.feedback-answer {
+    padding: 15px;
+    border-radius: 12px;
+    margin-top: 12px;
+    text-align: right;
+    line-height: 1.9;
+}
+
+.feedback-answer.correct-answer {
+    background: rgba(46,204,113,.1);
+    border: 1px solid rgba(46,204,113,.25);
+}
+
+.feedback-answer.wrong-answer {
+    background: rgba(181,43,64,.1);
+    border: 1px solid rgba(181,43,64,.25);
+}
+
+.feedback-answer strong {
+    display: block;
+    margin-bottom: 7px;
+}
+
+.feedback-score {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin: 25px 0;
+}
+
+.score-box {
+    background: #101b35;
+    padding: 18px;
+    border-radius: 13px;
+}
+
+.score-box span {
+    display: block;
+    color: #aab6ca;
+    font-size: 13px;
+    margin-bottom: 8px;
+}
+
+.score-box strong {
+    color: #f1d98d;
+    font-size: 23px;
+}
+
+.feedback-button {
+    display: block;
+    width: 100%;
+    padding: 15px;
+    background: #d4a83f;
+    color: #101b35;
+    border-radius: 12px;
+    text-decoration: none;
+    font-weight: bold;
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+    margin-top: 15px;
+}
+
+.feedback-button:hover {
+    background: #f1d98d;
+}
+
+@media(max-width:500px) {
+    .feedback-card {
+        padding: 22px;
+    }
+
+    .feedback-score {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+<div class="quiz-feedback-page">
+
+    <div class="feedback-card
+        {% if is_correct %}
+            feedback-correct
+        {% else %}
+            feedback-wrong
+        {% endif %}
+    ">
+
+        {% if is_correct %}
+
+            <div class="feedback-icon">✓</div>
+
+            <h1 class="feedback-title">
+                آفرین! پاسخ صحیح است
+            </h1>
+
+            <p class="feedback-description">
+                پاسخ شما درست بود و امتیاز این سؤال برای شما ثبت شد.
+            </p>
+
+        {% else %}
+
+            <div class="feedback-icon">✕</div>
+
+            <h1 class="feedback-title">
+                پاسخ اشتباه است
+            </h1>
+
+            <p class="feedback-description">
+                پاسخ شما صحیح نبود. جواب درست را بررسی کنید و برای سؤال بعدی آماده شوید.
+            </p>
+
+        {% endif %}
+
+        <div class="feedback-question">
+            <strong>سؤال:</strong>
+            <div>{{ question.text }}</div>
+        </div>
+
+        <div class="feedback-answer
+            {% if is_correct %}
+                correct-answer
+            {% else %}
+                wrong-answer
+            {% endif %}
+        ">
+            <strong>پاسخ انتخاب‌شده شما:</strong>
+            {{ selected_choice.text }}
+        </div>
+
+        {% if not is_correct %}
+            <div class="feedback-answer correct-answer">
+                <strong>پاسخ صحیح:</strong>
+                {{ correct_choice.text }}
+            </div>
+        {% endif %}
+
+        <div class="feedback-score">
+
+            <div class="score-box">
+                <span>امتیاز این سؤال</span>
+                <strong>
+                    {% if is_correct %}
+                        +{{ earned_points }}
+                    {% else %}
+                        ۰
+                    {% endif %}
+                </strong>
+            </div>
+
+            <div class="score-box">
+                <span>امتیاز کل شما</span>
+                <strong>{{ current_score }}</strong>
+            </div>
+
+        </div>
+
+        {% if is_last_question %}
+
+            <a
+                href="{% url 'quiz_result' quiz.id %}"
+                class="feedback-button"
+            >
+                مشاهده نتیجه نهایی
+            </a>
+
+        {% else %}
+
+            <a
+                href="{% url 'take_quiz' quiz.id next_question_index %}"
+                class="feedback-button"
+            >
+                رفتن به سؤال بعدی
+            </a>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

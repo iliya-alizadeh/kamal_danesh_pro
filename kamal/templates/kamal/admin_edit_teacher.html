@@ -1,0 +1,378 @@
+
+{% extends "kamal/base.html" %}
+
+{% block title %}ویرایش استاد | کمال دانش{% endblock %}
+
+{% block content %}
+
+<style>
+.edit-teacher-page {
+    direction: rtl;
+    color: #f7f8fb;
+    padding: 25px 12px 50px;
+}
+
+.edit-teacher-page * {
+    box-sizing: border-box;
+}
+
+.et-header {
+    margin-bottom: 25px;
+}
+
+.et-header h1 {
+    font-size: 25px;
+    margin: 0 0 9px;
+}
+
+.et-header p {
+    color: #aab3c5;
+    font-size: 13px;
+    margin: 0;
+}
+
+.et-card {
+    background: #172544;
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 16px;
+    padding: 25px;
+    max-width: 950px;
+}
+
+.et-section {
+    margin-bottom: 28px;
+}
+
+.et-section-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #f1d98d;
+    font-size: 16px;
+    font-weight: bold;
+    padding-bottom: 13px;
+    border-bottom: 1px solid rgba(255,255,255,.1);
+    margin-bottom: 20px;
+}
+
+.et-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.et-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.et-field.full {
+    grid-column: 1 / -1;
+}
+
+.et-field label {
+    font-size: 13px;
+    color: #dce3ef;
+    font-weight: bold;
+}
+
+.et-field input,
+.et-field select {
+    width: 100%;
+    background: #101b35;
+    color: white;
+    border: 1px solid #344563;
+    border-radius: 9px;
+    padding: 12px 13px;
+    outline: none;
+    font-family: inherit;
+    font-size: 13px;
+    transition: .2s;
+}
+
+.et-field input:focus,
+.et-field select:focus {
+    border-color: #d4a83f;
+    box-shadow: 0 0 0 3px rgba(212,168,63,.1);
+}
+
+.et-field select[multiple] {
+    min-height: 190px;
+    padding: 10px;
+}
+
+.et-help {
+    color: #9daac0;
+    font-size: 11px;
+    line-height: 1.8;
+}
+
+.et-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #101b35;
+    border: 1px solid #344563;
+    padding: 14px;
+    border-radius: 9px;
+}
+
+.et-checkbox input {
+    width: 18px;
+    height: 18px;
+    accent-color: #d4a83f;
+}
+
+.et-checkbox label {
+    cursor: pointer;
+    color: #f1d98d;
+    font-size: 13px;
+}
+
+.et-alert {
+    padding: 12px 15px;
+    border-radius: 9px;
+    margin-bottom: 17px;
+    font-size: 13px;
+    background: rgba(212,168,63,.13);
+    color: #f1d98d;
+}
+
+.et-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding-top: 20px;
+    border-top: 1px solid rgba(255,255,255,.1);
+}
+
+.et-btn {
+    border: 0;
+    border-radius: 9px;
+    padding: 12px 22px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: bold;
+    text-decoration: none;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.et-btn:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.1);
+}
+
+.et-submit {
+    background: #d4a83f;
+    color: #101b35;
+}
+
+.et-cancel {
+    background: #344563;
+    color: white;
+}
+
+@media(max-width: 650px) {
+    .et-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .et-card {
+        padding: 17px;
+    }
+
+    .et-header h1 {
+        font-size: 21px;
+    }
+
+    .et-actions .et-btn {
+        width: 100%;
+        text-align: center;
+    }
+}
+</style>
+
+<div class="edit-teacher-page">
+
+    <div class="et-header">
+        <h1>ویرایش اطلاعات استاد</h1>
+        <p>
+            اطلاعات حساب کاربری و درس‌های اختصاص‌یافته به استاد را مدیریت کنید.
+        </p>
+    </div>
+
+    <div class="et-card">
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="et-alert">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="et-section">
+
+                <div class="et-section-title">
+                    👤 اطلاعات شخصی
+                </div>
+
+                <div class="et-grid">
+
+                    <div class="et-field">
+                        <label for="first_name">نام</label>
+                        <input
+                            type="text"
+                            id="first_name"
+                            name="first_name"
+                            value="{{ teacher.first_name }}"
+                        >
+                    </div>
+
+                    <div class="et-field">
+                        <label for="last_name">نام خانوادگی</label>
+                        <input
+                            type="text"
+                            id="last_name"
+                            name="last_name"
+                            value="{{ teacher.last_name }}"
+                        >
+                    </div>
+
+                    <div class="et-field">
+                        <label for="email">ایمیل</label>
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            value="{{ teacher.email }}"
+                            dir="ltr"
+                        >
+                    </div>
+
+                    <div class="et-field">
+                        <label for="phone">شماره تلفن</label>
+                        <input
+                            type="text"
+                            id="phone"
+                            name="phone"
+                            value="{{ teacher.phone|default:'' }}"
+                        >
+                    </div>
+
+                    <div class="et-field full">
+                        <label for="school">مدرسه یا مؤسسه</label>
+                        <input
+                            type="text"
+                            id="school"
+                            name="school"
+                            value="{{ teacher.school|default:'' }}"
+                        >
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="et-section">
+
+                <div class="et-section-title">
+                    🔐 اطلاعات حساب کاربری
+                </div>
+
+                <div class="et-grid">
+
+                    <div class="et-field full">
+                        <label for="username">نام کاربری</label>
+                        <input
+                            type="text"
+                            id="username"
+                            name="username"
+                            required
+                            dir="ltr"
+                            value="{{ teacher.username }}"
+                        >
+                    </div>
+
+                    <div class="et-field full">
+                        <div class="et-checkbox">
+                            <input
+                                type="checkbox"
+                                id="is_active"
+                                name="is_active"
+                                {% if teacher.is_active %}checked{% endif %}
+                            >
+
+                            <label for="is_active">
+                                حساب کاربری استاد فعال باشد
+                            </label>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="et-section">
+
+                <div class="et-section-title">
+                    📚 مدیریت درس‌های استاد
+                </div>
+
+                <div class="et-grid">
+
+                    <div class="et-field full">
+
+                        <label for="subject_ids">
+                            انتخاب درس‌های اختصاص‌یافته
+                        </label>
+
+                        <select
+                            name="subject_ids"
+                            id="subject_ids"
+                            multiple
+                        >
+                            {% for subject in subjects %}
+                                <option
+                                    value="{{ subject.id }}"
+                                    {% if subject.id in selected_subject_ids %}selected{% endif %}
+                                >
+                                    {{ subject.icon }} {{ subject.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+
+                        <span class="et-help">
+                            می‌توانی چند درس را هم‌زمان انتخاب کنی.
+                            برای انتخاب چند مورد، کلید Ctrl را نگه دار.
+                            با برداشتن انتخاب یک درس، آن درس از استاد گرفته می‌شود.
+                        </span>
+
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="et-actions">
+
+                <button type="submit" class="et-btn et-submit">
+                    ذخیره تغییرات
+                </button>
+
+                <a href="{% url 'admin_teachers' %}"
+                   class="et-btn et-cancel">
+                    بازگشت به فهرست استادان
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

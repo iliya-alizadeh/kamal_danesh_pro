@@ -1,0 +1,1449 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>حضور و غیاب | پنل استاد</title>
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #23845b;
+            --primary-dark: #176443;
+            --primary-light: #e8f5ee;
+            --background: #f5f8f6;
+            --surface: #ffffff;
+            --text: #20352b;
+            --muted: #829087;
+            --border: #e5eee8;
+            --green: #23845b;
+            --red: #d94b55;
+            --orange: #e99a36;
+            --shadow: 0 5px 25px rgba(27, 73, 49, .06);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Vazirmatn', sans-serif;
+            background: var(--background);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        button, input, select, textarea {
+            font-family: inherit;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .topbar {
+            background: white;
+            border-bottom: 1px solid var(--border);
+            padding: 17px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            position: sticky;
+            top: 0;
+            z-index: 20;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 800;
+            font-size: 17px;
+        }
+
+        .brand-icon {
+            width: 43px;
+            height: 43px;
+            background: var(--primary-light);
+            color: var(--primary);
+            border-radius: 13px;
+            display: grid;
+            place-items: center;
+            font-size: 19px;
+        }
+
+        .back-link {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            background: var(--primary-light);
+            color: var(--primary-dark);
+            padding: 10px 17px;
+            border-radius: 11px;
+            font-size: 13px;
+            font-weight: 700;
+            transition: .2s;
+        }
+
+        .back-link:hover {
+            background: #d9eee2;
+        }
+
+        .container {
+            width: min(1450px, 92%);
+            margin: 30px auto;
+        }
+
+        .page-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .page-heading h1 {
+            font-size: 25px;
+            font-weight: 800;
+            margin-bottom: 7px;
+        }
+
+        .page-heading p {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .heading-icon {
+            width: 55px;
+            height: 55px;
+            display: grid;
+            place-items: center;
+            background: var(--primary-light);
+            color: var(--primary);
+            border-radius: 17px;
+            font-size: 23px;
+        }
+
+        .heading-title {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        /* پیام‌ها */
+
+        .messages {
+            margin-bottom: 20px;
+        }
+
+        .message {
+            padding: 13px 17px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            font-size: 13px;
+            border: 1px solid transparent;
+        }
+
+        .message.success {
+            color: #176443;
+            background: #e8f5ee;
+            border-color: #c9e8d5;
+        }
+
+        .message.error {
+            color: #a52e38;
+            background: #fff0f0;
+            border-color: #f4cccc;
+        }
+
+        .message.warning {
+            color: #98651d;
+            background: #fff8e9;
+            border-color: #f3e2bd;
+        }
+
+        /* آمار */
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 17px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 17px;
+            padding: 21px;
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            display: grid;
+            place-items: center;
+            font-size: 19px;
+        }
+
+        .stat-icon.total {
+            background: #eaf0ff;
+            color: #526dc5;
+        }
+
+        .stat-icon.present {
+            background: #e8f5ee;
+            color: var(--green);
+        }
+
+        .stat-icon.absent {
+            background: #fff0f0;
+            color: var(--red);
+        }
+
+        .stat-icon.late {
+            background: #fff5e7;
+            color: var(--orange);
+        }
+
+        .stat-info span {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .stat-info h2 {
+            font-size: 25px;
+            margin-top: 3px;
+            font-weight: 800;
+        }
+
+        /* کارت عمومی */
+
+        .panel {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+            margin-bottom: 25px;
+        }
+
+        .panel-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 22px;
+            flex-wrap: wrap;
+        }
+
+        .panel-heading h2 {
+            font-size: 17px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .panel-heading h2 i {
+            color: var(--primary);
+        }
+
+        .panel-heading p {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 5px;
+        }
+
+        /* فرم */
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 17px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-group label {
+            font-size: 12px;
+            font-weight: 700;
+            color: #53665b;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            border: 1px solid var(--border);
+            background: #fbfdfb;
+            padding: 12px 13px;
+            border-radius: 10px;
+            outline: none;
+            color: var(--text);
+            font-size: 13px;
+            transition: .2s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(35, 132, 91, .09);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 85px;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        /* فهرست دانش آموزان */
+
+        .students-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 25px 0 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .students-heading h3 {
+            font-size: 15px;
+            font-weight: 800;
+        }
+
+        .student-count {
+            background: var(--primary-light);
+            color: var(--primary-dark);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .student-list {
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            overflow: hidden;
+        }
+
+        .student-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border);
+            flex-wrap: wrap;
+        }
+
+        .student-row:last-child {
+            border-bottom: none;
+        }
+
+        .student-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .student-avatar {
+            width: 39px;
+            height: 39px;
+            border-radius: 12px;
+            background: var(--primary-light);
+            color: var(--primary);
+            display: grid;
+            place-items: center;
+            font-weight: 800;
+        }
+
+        .student-name {
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .student-username {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 3px;
+            direction: ltr;
+            text-align: right;
+        }
+
+        .status-options {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .status-option {
+            position: relative;
+        }
+
+        .status-option input {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .status-option label {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 8px 13px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            cursor: pointer;
+            font-size: 11px;
+            color: #69776f;
+            transition: .2s;
+            white-space: nowrap;
+        }
+
+        .status-option.present input:checked + label {
+            background: #e8f5ee;
+            color: #176443;
+            border-color: #83c9a0;
+        }
+
+        .status-option.absent input:checked + label {
+            background: #fff0f0;
+            color: #bd3842;
+            border-color: #f0a3a8;
+        }
+
+        .status-option.late input:checked + label {
+            background: #fff5e7;
+            color: #b9781e;
+            border-color: #e9c27e;
+        }
+
+        .empty-students {
+            text-align: center;
+            padding: 35px 15px;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .empty-students i {
+            display: block;
+            font-size: 30px;
+            margin-bottom: 12px;
+            color: #a9b8af;
+        }
+
+        /* دکمه ها */
+
+        .submit-btn {
+            border: none;
+            background: var(--primary);
+            color: white;
+            padding: 13px 23px;
+            border-radius: 11px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            transition: .2s;
+            margin-top: 20px;
+        }
+
+        .submit-btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .submit-btn:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* فیلترها */
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr 1fr 1.4fr auto auto;
+            gap: 11px;
+            align-items: end;
+        }
+
+        .filter-grid .form-group input,
+        .filter-grid .form-group select {
+            padding: 10px;
+        }
+
+        .filter-btn,
+        .reset-btn {
+            height: 42px;
+            border-radius: 10px;
+            padding: 0 17px;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            gap: 7px;
+            border: none;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .filter-btn {
+            color: white;
+            background: var(--primary);
+        }
+
+        .reset-btn {
+            background: #f0f3f1;
+            color: #66746b;
+        }
+
+        /* جدول */
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 900px;
+        }
+
+        th {
+            background: #f5f9f6;
+            color: #64746a;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 14px 12px;
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 14px 12px;
+            border-bottom: 1px solid var(--border);
+            font-size: 12px;
+            color: #4b5c51;
+            vertical-align: middle;
+        }
+
+        tbody tr:hover {
+            background: #fbfdfb;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 11px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .status-badge.present {
+            background: #e8f5ee;
+            color: #176443;
+        }
+
+        .status-badge.absent {
+            background: #fff0f0;
+            color: #bd3842;
+        }
+
+        .status-badge.late {
+            background: #fff5e7;
+            color: #b9781e;
+        }
+
+        .delete-btn {
+            width: 34px;
+            height: 34px;
+            border: none;
+            border-radius: 9px;
+            background: #fff0f0;
+            color: #d94b55;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .delete-btn:hover {
+            background: #d94b55;
+            color: white;
+        }
+
+        .empty-table {
+            text-align: center;
+            padding: 45px 15px;
+            color: var(--muted);
+        }
+
+        .empty-table i {
+            display: block;
+            font-size: 32px;
+            margin-bottom: 12px;
+        }
+
+        .footer {
+            text-align: center;
+            color: #98a69d;
+            font-size: 11px;
+            padding: 15px 0 30px;
+        }
+
+        @media (max-width: 1050px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .filter-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 700px) {
+            .container {
+                width: 94%;
+                margin-top: 20px;
+            }
+
+            .topbar {
+                padding: 13px 4%;
+            }
+
+            .brand {
+                font-size: 14px;
+            }
+
+            .page-heading h1 {
+                font-size: 20px;
+            }
+
+            .stats-grid {
+                gap: 10px;
+            }
+
+            .stat-card {
+                padding: 14px;
+                gap: 9px;
+            }
+
+            .stat-icon {
+                width: 39px;
+                height: 39px;
+                font-size: 16px;
+            }
+
+            .stat-info h2 {
+                font-size: 21px;
+            }
+
+            .panel {
+                padding: 17px 13px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .full-width {
+                grid-column: auto;
+            }
+
+            .filter-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .student-row {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .status-options {
+                width: 100%;
+            }
+
+            .status-option {
+                flex: 1;
+            }
+
+            .status-option label {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .back-link {
+                padding: 9px 11px;
+                font-size: 11px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="topbar">
+
+    <div class="brand">
+        <div class="brand-icon">
+            <i class="fa-solid fa-calendar-check"></i>
+        </div>
+
+        <span>کمال دانش | پنل استاد</span>
+    </div>
+
+    <a href="{% url 'teacher_panel' %}" class="back-link">
+        <i class="fa-solid fa-arrow-right"></i>
+        بازگشت به پنل استاد
+    </a>
+
+</header>
+
+
+<main class="container">
+
+    <!-- عنوان صفحه -->
+
+    <div class="page-heading">
+
+        <div class="heading-title">
+
+            <div class="heading-icon">
+                <i class="fa-solid fa-clipboard-user"></i>
+            </div>
+
+            <div>
+                <h1>مدیریت حضور و غیاب</h1>
+                <p>ثبت و بررسی وضعیت حضور دانش‌آموزان در جلسات آموزشی</p>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- پیام‌ها -->
+
+    {% if messages %}
+        <div class="messages">
+
+            {% for message in messages %}
+                <div class="message {{ message.tags }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+
+        </div>
+    {% endif %}
+
+
+    <!-- آمار -->
+
+    <section class="stats-grid">
+
+        <div class="stat-card">
+
+            <div class="stat-icon total">
+                <i class="fa-solid fa-users"></i>
+            </div>
+
+            <div class="stat-info">
+                <span>کل رکوردهای فیلترشده</span>
+                <h2>{{ total_count }}</h2>
+            </div>
+
+        </div>
+
+
+        <div class="stat-card">
+
+            <div class="stat-icon present">
+                <i class="fa-solid fa-user-check"></i>
+            </div>
+
+            <div class="stat-info">
+                <span>حاضر</span>
+                <h2>{{ present_count }}</h2>
+            </div>
+
+        </div>
+
+
+        <div class="stat-card">
+
+            <div class="stat-icon absent">
+                <i class="fa-solid fa-user-xmark"></i>
+            </div>
+
+            <div class="stat-info">
+                <span>غایب</span>
+                <h2>{{ absent_count }}</h2>
+            </div>
+
+        </div>
+
+
+        <div class="stat-card">
+
+            <div class="stat-icon late">
+                <i class="fa-solid fa-clock"></i>
+            </div>
+
+            <div class="stat-info">
+                <span>با تأخیر</span>
+                <h2>{{ late_count }}</h2>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- فرم ثبت حضور و غیاب -->
+
+    <section class="panel">
+
+        <div class="panel-heading">
+
+            <div>
+                <h2>
+                    <i class="fa-solid fa-user-plus"></i>
+                    ثبت حضور و غیاب جدید
+                </h2>
+
+                <p>
+                    اطلاعات جلسه را وارد کنید و وضعیت هر دانش‌آموز را مشخص کنید.
+                </p>
+            </div>
+
+        </div>
+
+
+        <form method="POST" id="attendanceForm">
+
+            {% csrf_token %}
+
+            <div class="form-grid">
+
+                <div class="form-group">
+
+                    <label for="subject_id">
+                        انتخاب درس *
+                    </label>
+
+                    <select name="subject_id" id="subject_id" required>
+
+                        <option value="">
+                            انتخاب درس
+                        </option>
+
+                        {% for subject in subjects %}
+
+                            <option value="{{ subject.id }}"
+                                {% if selected_subject_id == subject.id|stringformat:"s" %}selected{% endif %}>
+
+                                {{ subject.name }}
+
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="session_title">
+                        عنوان جلسه *
+                    </label>
+
+                    <input
+                        type="text"
+                        name="session_title"
+                        id="session_title"
+                        maxlength="120"
+                        placeholder="مثلاً جلسه اول فصل دوم"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="date">
+                        تاریخ جلسه *
+                    </label>
+
+                    <input
+                        type="date"
+                        name="date"
+                        id="date"
+                        value="{{ today|date:'Y-m-d' }}"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="time">
+                        ساعت جلسه
+                    </label>
+
+                    <input
+                        type="time"
+                        name="time"
+                        id="time"
+                    >
+
+                </div>
+
+
+                <div class="form-group full-width">
+
+                    <label for="description">
+                        توضیحات جلسه
+                    </label>
+
+                    <textarea
+                        name="description"
+                        id="description"
+                        maxlength="1000"
+                        placeholder="توضیحات اختیاری درباره جلسه..."
+                    ></textarea>
+
+                </div>
+
+            </div>
+
+
+            <div class="students-heading">
+
+                <h3>
+                    <i class="fa-solid fa-users"></i>
+                    فهرست دانش‌آموزان
+                </h3>
+
+                <span class="student-count">
+                    {{ students|length }} دانش‌آموز
+                </span>
+
+            </div>
+
+
+            {% if students %}
+
+                <div class="student-list">
+
+                    {% for student in students %}
+
+                        <div class="student-row">
+
+                            <div class="student-info">
+
+                                <div class="student-avatar">
+
+                                    {% if student.first_name %}
+                                        {{ student.first_name|slice:":1" }}
+                                    {% else %}
+                                        {{ student.username|slice:":1" }}
+                                    {% endif %}
+
+                                </div>
+
+                                <div>
+
+                                    <div class="student-name">
+                                        {{ student.get_full_name|default:student.username }}
+                                    </div>
+
+                                    <div class="student-username">
+                                        @{{ student.username }}
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+
+                            <div class="status-options">
+
+                                <div class="status-option present">
+
+                                    <input
+                                        type="radio"
+                                        id="present_{{ student.id }}"
+                                        name="status_{{ student.id }}"
+                                        value="present"
+                                        required
+                                    >
+
+                                    <label for="present_{{ student.id }}">
+                                        <i class="fa-solid fa-check"></i>
+                                        حاضر
+                                    </label>
+
+                                </div>
+
+
+                                <div class="status-option absent">
+
+                                    <input
+                                        type="radio"
+                                        id="absent_{{ student.id }}"
+                                        name="status_{{ student.id }}"
+                                        value="absent"
+                                        required
+                                    >
+
+                                    <label for="absent_{{ student.id }}">
+                                        <i class="fa-solid fa-xmark"></i>
+                                        غایب
+                                    </label>
+
+                                </div>
+
+
+                                <div class="status-option late">
+
+                                    <input
+                                        type="radio"
+                                        id="late_{{ student.id }}"
+                                        name="status_{{ student.id }}"
+                                        value="late"
+                                        required
+                                    >
+
+                                    <label for="late_{{ student.id }}">
+                                        <i class="fa-solid fa-clock"></i>
+                                        تأخیر
+                                    </label>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+
+                <button type="submit" class="submit-btn" id="submitBtn">
+
+                    <i class="fa-solid fa-floppy-disk"></i>
+
+                    ثبت حضور و غیاب همه دانش‌آموزان
+
+                </button>
+
+            {% else %}
+
+                <div class="empty-students">
+
+                    <i class="fa-solid fa-user-slash"></i>
+
+                    در حال حاضر دانش‌آموز فعالی برای ثبت حضور و غیاب وجود ندارد.
+
+                </div>
+
+            {% endif %}
+
+        </form>
+
+    </section>
+
+
+    <!-- فیلتر سوابق -->
+
+    <section class="panel">
+
+        <div class="panel-heading">
+
+            <div>
+                <h2>
+                    <i class="fa-solid fa-filter"></i>
+                    فیلتر سوابق حضور و غیاب
+                </h2>
+
+                <p>
+                    سوابق را بر اساس درس، تاریخ، وضعیت یا نام دانش‌آموز جستجو کنید.
+                </p>
+            </div>
+
+        </div>
+
+
+        <form method="GET">
+
+            <div class="filter-grid">
+
+                <div class="form-group">
+
+                    <label>درس</label>
+
+                    <select name="subject">
+
+                        <option value="">همه درس‌ها</option>
+
+                        {% for subject in subjects %}
+
+                            <option value="{{ subject.id }}"
+                                {% if filter_subject == subject.id|stringformat:"s" %}selected{% endif %}>
+
+                                {{ subject.name }}
+
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>تاریخ</label>
+
+                    <input
+                        type="date"
+                        name="date"
+                        value="{{ filter_date }}"
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>وضعیت</label>
+
+                    <select name="status">
+
+                        <option value="">همه وضعیت‌ها</option>
+
+                        <option value="present"
+                            {% if filter_status == 'present' %}selected{% endif %}>
+                            حاضر
+                        </option>
+
+                        <option value="absent"
+                            {% if filter_status == 'absent' %}selected{% endif %}>
+                            غایب
+                        </option>
+
+                        <option value="late"
+                            {% if filter_status == 'late' %}selected{% endif %}>
+                            تأخیر
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>نام دانش‌آموز</label>
+
+                    <input
+                        type="text"
+                        name="q"
+                        value="{{ search_query }}"
+                        placeholder="جستجوی دانش‌آموز..."
+                    >
+
+                </div>
+
+
+                <button type="submit" class="filter-btn">
+
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    جستجو
+
+                </button>
+
+
+                <a href="{% url 'teacher_attendance' %}" class="reset-btn">
+
+                    <i class="fa-solid fa-rotate-right"></i>
+                    پاک کردن
+
+                </a>
+
+            </div>
+
+        </form>
+
+    </section>
+
+
+    <!-- جدول سوابق -->
+
+    <section class="panel">
+
+        <div class="panel-heading">
+
+            <div>
+                <h2>
+                    <i class="fa-solid fa-list-check"></i>
+                    سوابق حضور و غیاب
+                </h2>
+
+                <p>
+                    آخرین ۲۰۰ رکورد مطابق فیلترهای انتخاب‌شده
+                </p>
+            </div>
+
+        </div>
+
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+                        <th>دانش‌آموز</th>
+                        <th>درس</th>
+                        <th>عنوان جلسه</th>
+                        <th>تاریخ</th>
+                        <th>ساعت</th>
+                        <th>وضعیت</th>
+                        <th>توضیحات</th>
+                        <th>عملیات</th>
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    {% for attendance in attendances %}
+
+                        <tr>
+
+                            <td>
+                                <strong>
+                                    {{ attendance.student.get_full_name|default:attendance.student.username }}
+                                </strong>
+                            </td>
+
+                            <td>
+                                {{ attendance.subject.name }}
+                            </td>
+
+                            <td>
+                                {{ attendance.session_title }}
+                            </td>
+
+                            <td>
+                                {{ attendance.date|date:"Y/m/d" }}
+                            </td>
+
+                            <td>
+                                {% if attendance.time %}
+                                    {{ attendance.time|time:"H:i" }}
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+
+                            <td>
+
+                                {% if attendance.status == 'present' %}
+
+                                    <span class="status-badge present">
+                                        <i class="fa-solid fa-check"></i>
+                                        حاضر
+                                    </span>
+
+                                {% elif attendance.status == 'absent' %}
+
+                                    <span class="status-badge absent">
+                                        <i class="fa-solid fa-xmark"></i>
+                                        غایب
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="status-badge late">
+                                        <i class="fa-solid fa-clock"></i>
+                                        تأخیر
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                            <td>
+                                {{ attendance.description|default:"—"|truncatechars:45 }}
+                            </td>
+
+                            <td>
+
+                                <form
+                                    method="POST"
+                                    action="{% url 'teacher_delete_attendance' attendance.id %}"
+                                    onsubmit="return confirm('آیا از حذف این رکورد مطمئن هستید؟');"
+                                >
+
+                                    {% csrf_token %}
+
+                                    <button
+                                        type="submit"
+                                        class="delete-btn"
+                                        title="حذف رکورد"
+                                    >
+
+                                        <i class="fa-solid fa-trash"></i>
+
+                                    </button>
+
+                                </form>
+
+                            </td>
+
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+
+                            <td colspan="8">
+
+                                <div class="empty-table">
+
+                                    <i class="fa-solid fa-folder-open"></i>
+
+                                    هیچ رکوردی برای نمایش وجود ندارد.
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+
+    <footer class="footer">
+        کمال دانش | سامانه مدیریت آموزشی
+    </footer>
+
+</main>
+
+
+<script>
+    const attendanceForm = document.getElementById('attendanceForm');
+    const submitBtn = document.getElementById('submitBtn');
+
+    if (attendanceForm && submitBtn) {
+
+        attendanceForm.addEventListener('submit', function (event) {
+
+            const studentRows = document.querySelectorAll('.student-row');
+
+            let allSelected = true;
+
+            studentRows.forEach(function (row) {
+
+                const selected = row.querySelector(
+                    'input[type="radio"]:checked'
+                );
+
+                if (!selected) {
+                    allSelected = false;
+                }
+
+            });
+
+            if (!allSelected) {
+
+                event.preventDefault();
+
+                alert('لطفاً وضعیت حضور تمام دانش‌آموزان را مشخص کنید.');
+
+                return;
+            }
+
+            if (!confirm('آیا از ثبت حضور و غیاب این جلسه مطمئن هستید؟')) {
+
+                event.preventDefault();
+
+                return;
+            }
+
+            submitBtn.disabled = true;
+
+            submitBtn.innerHTML =
+                '<i class="fa-solid fa-spinner fa-spin"></i> در حال ثبت...';
+
+        });
+
+    }
+</script>
+
+</body>
+</html>

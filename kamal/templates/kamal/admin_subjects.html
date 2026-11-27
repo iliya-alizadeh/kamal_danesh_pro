@@ -1,0 +1,442 @@
+
+{% extends "kamal/base.html" %}
+
+{% block title %}مدیریت درس‌ها | کمال دانش{% endblock %}
+
+{% block content %}
+
+<style>
+.subjects-page {
+    direction: rtl;
+    color: #f7f8fb;
+    padding: 24px 12px 45px;
+}
+
+.subjects-page * {
+    box-sizing: border-box;
+}
+
+.sub-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.sub-heading h1 {
+    margin: 0 0 8px;
+    font-size: 25px;
+}
+
+.sub-heading p {
+    margin: 0;
+    color: #aab3c5;
+    font-size: 13px;
+}
+
+.sub-btn {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    border: 0;
+    border-radius: 9px;
+    padding: 10px 14px;
+    text-decoration: none;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: bold;
+    transition: .2s;
+}
+
+.sub-btn:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.1);
+}
+
+.sub-btn-create {
+    background: #d4a83f;
+    color: #101b35;
+    padding: 12px 18px;
+}
+
+.sub-btn-edit {
+    background: #294c80;
+    color: white;
+}
+
+.sub-btn-delete {
+    background: #b52b40;
+    color: white;
+}
+
+.sub-stat {
+    background: #172544;
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 25px;
+    max-width: 260px;
+}
+
+.sub-stat span {
+    display: block;
+    color: #b8c2d4;
+    font-size: 13px;
+    margin-bottom: 10px;
+}
+
+.sub-stat strong {
+    font-size: 27px;
+    color: #f1d98d;
+}
+
+.sub-table-card {
+    background: #172544;
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 15px;
+    overflow: hidden;
+}
+
+.sub-table-title {
+    padding: 18px 20px;
+    border-bottom: 1px solid rgba(255,255,255,.08);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.sub-table-title h2 {
+    margin: 0;
+    font-size: 17px;
+}
+
+.sub-search {
+    background: #101b35;
+    color: white;
+    border: 1px solid #344563;
+    border-radius: 9px;
+    padding: 10px 13px;
+    outline: none;
+    font-family: inherit;
+    font-size: 12px;
+    width: 240px;
+    max-width: 100%;
+}
+
+.sub-search:focus {
+    border-color: #d4a83f;
+}
+
+.sub-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.sub-table {
+    width: 100%;
+    min-width: 750px;
+    border-collapse: collapse;
+}
+
+.sub-table th,
+.sub-table td {
+    padding: 15px 12px;
+    text-align: right;
+    border-bottom: 1px solid rgba(255,255,255,.07);
+    font-size: 13px;
+    vertical-align: middle;
+}
+
+.sub-table th {
+    background: rgba(255,255,255,.035);
+    color: #f1d98d;
+    font-weight: bold;
+}
+
+.sub-table td {
+    color: #e2e8f0;
+}
+
+.sub-table tr:last-child td {
+    border-bottom: 0;
+}
+
+.sub-name {
+    color: white;
+    font-weight: bold;
+}
+
+.sub-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 35px;
+    height: 35px;
+    border-radius: 9px;
+    background: rgba(212,168,63,.13);
+    margin-left: 7px;
+    font-size: 17px;
+}
+
+.sub-teacher {
+    color: #f1d98d;
+}
+
+.sub-no-teacher {
+    color: #aab3c5;
+}
+
+.sub-count {
+    display: inline-block;
+    background: rgba(112,66,149,.2);
+    color: #d5b6f2;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+}
+
+.sub-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.sub-actions form {
+    display: inline;
+    margin: 0;
+}
+
+.sub-actions .sub-btn {
+    padding: 8px 10px;
+    font-size: 11px;
+}
+
+.sub-messages {
+    margin-bottom: 18px;
+}
+
+.sub-message {
+    padding: 12px 15px;
+    border-radius: 9px;
+    margin-bottom: 8px;
+    background: rgba(212,168,63,.13);
+    color: #f1d98d;
+    font-size: 13px;
+}
+
+.sub-empty {
+    text-align: center !important;
+    padding: 45px 15px !important;
+    color: #aab3c5 !important;
+}
+
+.sub-no-result {
+    display: none;
+    text-align: center;
+    padding: 30px;
+    color: #aab3c5;
+    font-size: 13px;
+}
+
+@media(max-width: 700px) {
+    .sub-heading h1 {
+        font-size: 21px;
+    }
+
+    .sub-heading .sub-btn {
+        width: 100%;
+    }
+
+    .sub-search {
+        width: 100%;
+    }
+
+    .sub-table-title {
+        align-items: stretch;
+        flex-direction: column;
+    }
+}
+</style>
+
+<div class="subjects-page">
+
+    <div class="sub-heading">
+        <div>
+            <h1>مدیریت درس‌ها</h1>
+            <p>
+                ایجاد، ویرایش و مدیریت درس‌های آموزشی کمال دانش
+            </p>
+        </div>
+
+        <a href="{% url 'admin_create_subject' %}"
+           class="sub-btn sub-btn-create">
+            ＋ ایجاد درس جدید
+        </a>
+    </div>
+
+    {% if messages %}
+    <div class="sub-messages">
+        {% for message in messages %}
+            <div class="sub-message">
+                {{ message }}
+            </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="sub-stat">
+        <span>تعداد کل درس‌ها</span>
+        <strong>{{ subjects|length }}</strong>
+    </div>
+
+    <div class="sub-table-card">
+
+        <div class="sub-table-title">
+            <h2>فهرست درس‌های ثبت‌شده</h2>
+
+            <input
+                type="text"
+                id="subjectSearch"
+                class="sub-search"
+                placeholder="جست‌وجوی نام درس یا استاد..."
+                autocomplete="off"
+            >
+        </div>
+
+        <div class="sub-table-wrap">
+
+            <table class="sub-table">
+
+                <thead>
+                    <tr>
+                        <th>ردیف</th>
+                        <th>نام درس</th>
+                        <th>استاد مسئول</th>
+                        <th>تعداد بخش‌ها</th>
+                        <th>عملیات</th>
+                    </tr>
+                </thead>
+
+                <tbody id="subjectsTableBody">
+
+                    {% for subject in subjects %}
+
+                    <tr class="subject-row">
+
+                        <td>{{ forloop.counter }}</td>
+
+                        <td>
+                            <span class="sub-name">
+                                <span class="sub-icon">
+                                    {{ subject.icon|default:"📚" }}
+                                </span>
+                                {{ subject.name }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {% if subject.teacher %}
+                                <span class="sub-teacher">
+                                    {{ subject.teacher.get_full_name|default:subject.teacher.username }}
+                                </span>
+                            {% else %}
+                                <span class="sub-no-teacher">
+                                    بدون استاد
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <span class="sub-count">
+                                {{ subject.sections.count }} بخش
+                            </span>
+                        </td>
+
+                        <td>
+                            <div class="sub-actions">
+
+                                <a href="{% url 'admin_edit_subject' subject.id %}"
+                                   class="sub-btn sub-btn-edit">
+                                    ویرایش
+                                </a>
+
+                                <form method="post"
+                                      action="{% url 'admin_delete_subject' subject.id %}"
+                                      onsubmit="return confirm('آیا از حذف این درس اطمینان دارید؟ این عملیات ممکن است روی بخش‌های آموزشی وابسته تأثیر بگذارد.');">
+
+                                    {% csrf_token %}
+
+                                    <input type="hidden"
+                                           name="confirmation"
+                                           value="DELETE">
+
+                                    <button type="submit"
+                                            class="sub-btn sub-btn-delete">
+                                        حذف
+                                    </button>
+
+                                </form>
+
+                            </div>
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="5" class="sub-empty">
+                            هنوز هیچ درسی ثبت نشده است.
+                            <br><br>
+                            برای شروع روی دکمه ایجاد درس جدید کلیک کنید.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+            <div id="subjectNoResult" class="sub-no-result">
+                هیچ درسی با این عبارت پیدا نشد.
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+<script>
+const subjectSearch = document.getElementById('subjectSearch');
+const subjectRows = document.querySelectorAll('.subject-row');
+const subjectNoResult = document.getElementById('subjectNoResult');
+
+subjectSearch.addEventListener('input', function () {
+
+    const searchValue = this.value.trim().toLowerCase();
+    let visibleCount = 0;
+
+    subjectRows.forEach(function (row) {
+
+        const rowText = row.textContent.toLowerCase();
+        const matched = rowText.includes(searchValue);
+
+        row.style.display = matched ? '' : 'none';
+
+        if (matched) {
+            visibleCount++;
+        }
+    });
+
+    subjectNoResult.style.display =
+        visibleCount === 0 && subjectRows.length > 0 ? 'block' : 'none';
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,919 @@
+
+{% extends "kamal/base.html" %}
+
+{% block title %}تایمر مطالعه | کمال دانش{% endblock %}
+
+{% block content %}
+
+<style>
+    /* جلوگیری از تأثیر استایل‌های عمومی سایت */
+    .kd-timer-page,
+    .kd-timer-page * {
+        box-sizing: border-box;
+    }
+
+    .kd-timer-page {
+        direction: rtl;
+        padding: 20px 0;
+        width: 100%;
+        min-width: 0;
+    }
+
+    .kd-timer-heading {
+        margin-bottom: 25px;
+    }
+
+    .kd-timer-heading h1 {
+        font-size: 28px;
+        font-weight: 800;
+        color: #172544;
+        margin: 8px 0;
+    }
+
+    .kd-timer-heading p {
+        color: #64748b;
+        margin: 0;
+    }
+
+    .kd-timer-eyebrow {
+        color: #704295;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    /* کارت تایمر */
+
+    .kd-timer-card {
+        width: 100%;
+        height: 360px;
+        min-height: 360px;
+        max-height: 360px;
+        flex: 0 0 360px;
+
+        background: linear-gradient(135deg, #edf3ff, #f4edff);
+        border: 1px solid #e2e8f5;
+        border-radius: 24px;
+        padding: 25px;
+        margin-bottom: 25px;
+
+        text-align: center;
+
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+
+        overflow: hidden;
+
+        animation: none !important;
+        transform: none !important;
+        transition: none !important;
+    }
+
+    .kd-timer-status {
+        width: 100%;
+        height: 30px;
+        min-height: 30px;
+        flex: 0 0 30px;
+
+        color: #64748b;
+        font-size: 14px;
+        line-height: 30px;
+
+        margin: 0;
+        white-space: nowrap;
+        overflow: hidden;
+
+        animation: none !important;
+        transform: none !important;
+    }
+
+    /* نمایشگر اعداد کاملاً ثابت */
+
+    .kd-timer-display {
+        direction: ltr !important;
+        unicode-bidi: isolate !important;
+        writing-mode: horizontal-tb !important;
+        text-align: center !important;
+
+        width: 430px !important;
+        max-width: 100% !important;
+
+        height: 105px !important;
+        min-height: 105px !important;
+        max-height: 105px !important;
+
+        flex: 0 0 105px !important;
+
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+
+        margin: 10px auto !important;
+        padding: 0 !important;
+
+        color: #172544 !important;
+
+        font-family: Consolas, "Courier New", monospace !important;
+        font-size: 68px !important;
+        font-weight: 700 !important;
+        font-style: normal !important;
+
+        line-height: 105px !important;
+        letter-spacing: 0 !important;
+
+        font-variant-numeric: lining-nums tabular-nums !important;
+        font-feature-settings: "lnum" 1, "tnum" 1 !important;
+
+        white-space: nowrap !important;
+
+        background: transparent !important;
+        border: none !important;
+        border-radius: 0 !important;
+        outline: none !important;
+        box-shadow: none !important;
+
+        animation: none !important;
+        transition: none !important;
+        transform: none !important;
+
+        overflow: hidden !important;
+        appearance: none !important;
+        -webkit-appearance: none !important;
+        text-shadow: none !important;
+    }
+
+    .kd-timer-display::before,
+    .kd-timer-display::after {
+        content: none !important;
+        display: none !important;
+    }
+
+    .kd-timer-display:focus,
+    .kd-timer-display:active,
+    .kd-timer-display:hover {
+        outline: none !important;
+        border: none !important;
+        box-shadow: none !important;
+        background: transparent !important;
+        transform: none !important;
+        animation: none !important;
+    }
+
+    /* نوار پیشرفت */
+
+    .kd-timer-progress {
+        width: 100%;
+        max-width: 500px;
+        height: 9px;
+        min-height: 9px;
+        flex: 0 0 9px;
+
+        background: #dce4f5;
+        border-radius: 20px;
+        overflow: hidden;
+        margin: 15px auto;
+    }
+
+    .kd-timer-progress-fill {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, #704295, #6489e8);
+        border-radius: 20px;
+        transition: width .3s;
+    }
+
+    /* دکمه‌ها */
+
+    .kd-timer-buttons {
+        width: 100%;
+        height: 48px;
+        min-height: 48px;
+        flex: 0 0 48px;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: nowrap;
+        gap: 12px;
+
+        margin-top: 15px;
+    }
+
+    .kd-timer-btn {
+        width: 150px !important;
+        min-width: 150px !important;
+        max-width: 150px !important;
+
+        height: 46px !important;
+        min-height: 46px !important;
+        max-height: 46px !important;
+
+        flex: 0 0 150px !important;
+
+        border: none;
+        border-radius: 12px;
+        padding: 10px 12px;
+
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 700;
+
+        cursor: pointer;
+        white-space: nowrap;
+
+        animation: none !important;
+        transform: none !important;
+        transition: background .2s, opacity .2s !important;
+    }
+
+    .kd-timer-btn:hover {
+        opacity: .9;
+        transform: none !important;
+    }
+
+    .kd-timer-btn:disabled {
+        opacity: .6;
+        cursor: not-allowed;
+    }
+
+    .kd-btn-start {
+        background: #704295;
+        color: white;
+    }
+
+    .kd-btn-reset {
+        background: #e8edf7;
+        color: #172544;
+    }
+
+    .kd-btn-save {
+        background: #172544;
+        color: white;
+    }
+
+    /* فرم و تاریخچه */
+
+    .kd-timer-form-card,
+    .kd-timer-history-card {
+        background: white;
+        border: 1px solid #e8edf5;
+        border-radius: 20px;
+        padding: 25px;
+        margin-bottom: 25px;
+    }
+
+    .kd-timer-section-title {
+        color: #172544;
+        font-size: 19px;
+        font-weight: 800;
+        margin: 0 0 20px;
+    }
+
+    .kd-timer-form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .kd-timer-field {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .kd-timer-field label {
+        color: #334155;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .kd-timer-field input,
+    .kd-timer-field select {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 13px;
+        border: 1px solid #dce3ef;
+        border-radius: 11px;
+        background: #f8faff;
+        color: #172544;
+        font-family: inherit;
+        outline: none;
+    }
+
+    .kd-timer-field input:focus,
+    .kd-timer-field select:focus {
+        border-color: #704295;
+    }
+
+    .kd-timer-message {
+        margin-top: 15px;
+        padding: 12px;
+        border-radius: 10px;
+        display: none;
+        font-size: 13px;
+    }
+
+    .kd-timer-message.success {
+        display: block;
+        background: #e9f8ef;
+        color: #187341;
+    }
+
+    .kd-timer-message.error {
+        display: block;
+        background: #fff0f0;
+        color: #b42318;
+    }
+
+    .kd-timer-table-wrapper {
+        overflow-x: auto;
+    }
+
+    .kd-timer-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 750px;
+    }
+
+    .kd-timer-table th,
+    .kd-timer-table td {
+        padding: 14px 12px;
+        text-align: right;
+        border-bottom: 1px solid #edf0f5;
+        font-size: 13px;
+    }
+
+    .kd-timer-table th {
+        background: #f3f5fb;
+        color: #172544;
+        font-weight: 800;
+    }
+
+    .kd-timer-table td {
+        color: #475569;
+    }
+
+    .kd-timer-comment {
+        color: #704295;
+        font-weight: 600;
+        max-width: 250px;
+        white-space: normal;
+    }
+
+    .kd-timer-empty {
+        text-align: center !important;
+        padding: 30px !important;
+        color: #94a3b8 !important;
+    }
+
+    /* موبایل */
+
+    @media(max-width: 650px) {
+
+        .kd-timer-form-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .kd-timer-card {
+            height: 330px;
+            min-height: 330px;
+            max-height: 330px;
+            flex-basis: 330px;
+            padding: 20px 10px;
+        }
+
+        .kd-timer-display {
+            width: 100% !important;
+
+            height: 85px !important;
+            min-height: 85px !important;
+            max-height: 85px !important;
+
+            flex: 0 0 85px !important;
+
+            font-size: 48px !important;
+            line-height: 85px !important;
+        }
+
+        .kd-timer-buttons {
+            gap: 7px;
+        }
+
+        .kd-timer-btn {
+            width: 31% !important;
+            min-width: 0 !important;
+            max-width: 150px !important;
+            flex: 1 1 0 !important;
+            padding: 9px 5px;
+            font-size: 11px;
+        }
+
+        .kd-timer-form-card,
+        .kd-timer-history-card {
+            padding: 17px;
+        }
+    }
+</style>
+
+<div class="kd-timer-page">
+
+    <div class="kd-timer-heading">
+        <div class="kd-timer-eyebrow">مدیریت زمان</div>
+        <h1>تایمر مطالعه ⏱️</h1>
+        <p>با تمرکز درس بخوان و زمان مطالعه‌ات را ثبت کن.</p>
+    </div>
+
+    <section
+        class="kd-timer-card"
+        id="studyTimer"
+        data-save-url="{% url 'save_study_session' %}"
+    >
+
+        <div class="kd-timer-status" id="timerStatus">
+            آماده شروع مطالعه هستی؟
+        </div>
+
+        <div
+            class="kd-timer-display"
+            id="timerDisplay"
+            dir="ltr"
+            lang="en"
+        >00:00:00</div>
+
+        <div class="kd-timer-progress">
+            <div
+                class="kd-timer-progress-fill"
+                id="timerProgress"
+            ></div>
+        </div>
+
+        <div class="kd-timer-buttons">
+
+            <button
+                type="button"
+                class="kd-timer-btn kd-btn-start"
+                id="timerStart"
+            >
+                شروع مطالعه
+            </button>
+
+            <button
+                type="button"
+                class="kd-timer-btn kd-btn-reset"
+                id="timerReset"
+            >
+                بازنشانی
+            </button>
+
+            <button
+                type="button"
+                class="kd-timer-btn kd-btn-save"
+                id="timerSave"
+            >
+                ثبت مطالعه
+            </button>
+
+        </div>
+
+    </section>
+
+    <section class="kd-timer-form-card">
+
+        <h2 class="kd-timer-section-title">
+            اطلاعات جلسه مطالعه
+        </h2>
+
+        <div class="kd-timer-form-grid">
+
+            <div class="kd-timer-field">
+                <label for="studySubject">درس مورد مطالعه</label>
+
+                <select id="studySubject">
+                    <option value="">انتخاب درس</option>
+
+                    {% for subject in subjects %}
+                        <option value="{{ subject.id }}">
+                            {{ subject.name }}
+                        </option>
+                    {% endfor %}
+
+                </select>
+            </div>
+
+            <div class="kd-timer-field">
+                <label for="studyTopic">موضوع مطالعه</label>
+
+                <input
+                    type="text"
+                    id="studyTopic"
+                    placeholder="مثلاً فصل دوم، معادلات..."
+                    maxlength="200"
+                >
+            </div>
+
+            <div class="kd-timer-field">
+                <label for="studyTestCount">تعداد تست‌های حل‌شده</label>
+
+                <input
+                    type="number"
+                    id="studyTestCount"
+                    min="0"
+                    step="1"
+                    value="0"
+                    placeholder="تعداد تست"
+                >
+            </div>
+
+        </div>
+
+        <div id="timerMessage" class="kd-timer-message"></div>
+
+    </section>
+
+    <section class="kd-timer-history-card">
+
+        <h2 class="kd-timer-section-title">
+            تاریخچه مطالعه من 📚
+        </h2>
+
+        <div class="kd-timer-table-wrapper">
+
+            <table class="kd-timer-table">
+
+                <thead>
+                    <tr>
+                        <th>تاریخ</th>
+                        <th>درس</th>
+                        <th>موضوع</th>
+                        <th>مدت مطالعه</th>
+                        <th>تعداد تست</th>
+                        <th>نظر استاد</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for session in study_sessions %}
+
+                        <tr>
+                            <td>{{ session.date|date:"Y/m/d" }}</td>
+
+                            <td>
+                                {% if session.subject %}
+                                    {{ session.subject.name }}
+                                {% else %}
+                                    نامشخص
+                                {% endif %}
+                            </td>
+
+                            <td>{{ session.description|default:"-" }}</td>
+
+                            <td>{{ session.duration_minutes }} دقیقه</td>
+
+                            <td>{{ session.test_count }}</td>
+
+                            <td class="kd-timer-comment">
+
+                                {% if session.teacher_comment %}
+                                    {{ session.teacher_comment }}
+
+                                    {% if session.teacher_reviewed_at %}
+                                        <br>
+                                        <small>
+                                            بررسی‌شده در:
+                                            {{ session.teacher_reviewed_at|date:"Y/m/d H:i" }}
+                                        </small>
+                                    {% endif %}
+
+                                {% else %}
+                                    هنوز نظری ثبت نشده
+                                {% endif %}
+
+                            </td>
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+                            <td colspan="6" class="kd-timer-empty">
+                                هنوز جلسه مطالعه‌ای ثبت نکرده‌ای.
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+</div>
+
+<form id="timerCsrfForm" style="display:none;">
+    {% csrf_token %}
+</form>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const timerSection = document.getElementById("studyTimer");
+
+    const display = document.getElementById("timerDisplay");
+    const status = document.getElementById("timerStatus");
+    const progress = document.getElementById("timerProgress");
+
+    const startButton = document.getElementById("timerStart");
+    const resetButton = document.getElementById("timerReset");
+    const saveButton = document.getElementById("timerSave");
+
+    const subjectInput = document.getElementById("studySubject");
+    const topicInput = document.getElementById("studyTopic");
+    const testCountInput = document.getElementById("studyTestCount");
+
+    const messageBox = document.getElementById("timerMessage");
+
+    const saveUrl = timerSection.dataset.saveUrl;
+
+    let elapsedSeconds = 0;
+    let interval = null;
+    let isRunning = false;
+    let startedAt = null;
+    let isSaving = false;
+
+    // تضمین نمایش اعداد انگلیسی
+    function toEnglishDigits(value) {
+        return String(value).replace(/[۰-۹٠-٩]/g, function (digit) {
+            const persian = "۰۱۲۳۴۵۶۷۸۹";
+            const arabic = "٠١٢٣٤٥٦٧٨٩";
+
+            if (persian.includes(digit)) {
+                return String(persian.indexOf(digit));
+            }
+
+            return String(arabic.indexOf(digit));
+        });
+    }
+
+    function formatTime(seconds) {
+
+        const safeSeconds = Math.max(0, Math.floor(seconds));
+
+        const hours = Math.floor(safeSeconds / 3600);
+        const minutes = Math.floor((safeSeconds % 3600) / 60);
+        const remainingSeconds = safeSeconds % 60;
+
+        function pad(value) {
+            return toEnglishDigits(String(value).padStart(2, "0"));
+        }
+
+        return (
+            pad(hours) + ":" +
+            pad(minutes) + ":" +
+            pad(remainingSeconds)
+        );
+    }
+
+    function updateDisplay() {
+
+        display.textContent = formatTime(elapsedSeconds);
+
+        const percentage = Math.min(
+            (elapsedSeconds / 3600) * 100,
+            100
+        );
+
+        progress.style.width = percentage + "%";
+    }
+
+    function showMessage(text, type) {
+
+        messageBox.textContent = text;
+        messageBox.className = "kd-timer-message " + type;
+    }
+
+    function clearMessage() {
+
+        messageBox.textContent = "";
+        messageBox.className = "kd-timer-message";
+    }
+
+    function startTimer() {
+
+        if (isRunning || isSaving) {
+            return;
+        }
+
+        isRunning = true;
+        startedAt = Date.now() - (elapsedSeconds * 1000);
+
+        status.textContent = "در حال مطالعه هستی... 💪";
+        startButton.textContent = "توقف مطالعه";
+
+        interval = setInterval(function () {
+
+            elapsedSeconds = Math.floor(
+                (Date.now() - startedAt) / 1000
+            );
+
+            updateDisplay();
+
+        }, 250);
+    }
+
+    function stopTimer() {
+
+        if (!isRunning) {
+            return;
+        }
+
+        elapsedSeconds = Math.floor(
+            (Date.now() - startedAt) / 1000
+        );
+
+        clearInterval(interval);
+
+        interval = null;
+        isRunning = false;
+        startedAt = null;
+
+        updateDisplay();
+
+        status.textContent = "مطالعه متوقف شده است.";
+        startButton.textContent = "ادامه مطالعه";
+    }
+
+    function resetTimer() {
+
+        if (isSaving) {
+            return;
+        }
+
+        clearInterval(interval);
+
+        interval = null;
+        elapsedSeconds = 0;
+        isRunning = false;
+        startedAt = null;
+
+        updateDisplay();
+
+        status.textContent = "تایمر آماده شروع است.";
+        startButton.textContent = "شروع مطالعه";
+
+        clearMessage();
+    }
+
+    function getCsrfToken() {
+
+        const csrfInput = document.querySelector(
+            "#timerCsrfForm input[name=csrfmiddlewaretoken]"
+        );
+
+        return csrfInput ? csrfInput.value : "";
+    }
+
+    async function saveStudy() {
+
+        if (isSaving) {
+            return;
+        }
+
+        if (isRunning) {
+            stopTimer();
+        }
+
+        if (elapsedSeconds < 1) {
+
+            showMessage(
+                "ابتدا تایمر را شروع کن و مقداری مطالعه انجام بده.",
+                "error"
+            );
+
+            return;
+        }
+
+        const testCount = Number(testCountInput.value);
+
+        if (
+            !Number.isInteger(testCount) ||
+            testCount < 0
+        ) {
+
+            showMessage(
+                "تعداد تست باید یک عدد صحیح و صفر یا بیشتر باشد.",
+                "error"
+            );
+
+            return;
+        }
+
+        const durationMinutes = Math.floor(
+            elapsedSeconds / 60
+        );
+
+        if (durationMinutes < 1) {
+
+            showMessage(
+                "برای ثبت مطالعه باید حداقل یک دقیقه زمان سپری شده باشد.",
+                "error"
+            );
+
+            return;
+        }
+
+        const formData = new FormData();
+
+        formData.append("duration_minutes", durationMinutes);
+        formData.append("subject", subjectInput.value);
+        formData.append("topic", topicInput.value.trim());
+        formData.append("test_count", testCount);
+
+        isSaving = true;
+
+        saveButton.disabled = true;
+        startButton.disabled = true;
+        resetButton.disabled = true;
+
+        saveButton.textContent = "در حال ثبت...";
+
+        try {
+
+            const response = await fetch(saveUrl, {
+
+                method: "POST",
+
+                headers: {
+                    "X-CSRFToken": getCsrfToken(),
+                    "X-Requested-With": "XMLHttpRequest"
+                },
+
+                body: formData
+
+            });
+
+            const data = await response.json();
+
+            if (!response.ok || data.success === false) {
+
+                throw new Error(
+                    data.message || "ثبت اطلاعات با خطا مواجه شد."
+                );
+            }
+
+            showMessage(
+                "جلسه مطالعه با موفقیت ثبت شد.",
+                "success"
+            );
+
+            status.textContent = "مطالعه ثبت شد.";
+
+            setTimeout(function () {
+                window.location.reload();
+            }, 1000);
+
+        } catch (error) {
+
+            showMessage(
+                error.message || "ارتباط با سرور برقرار نشد.",
+                "error"
+            );
+
+        } finally {
+
+            isSaving = false;
+
+            saveButton.disabled = false;
+            startButton.disabled = false;
+            resetButton.disabled = false;
+
+            saveButton.textContent = "ثبت مطالعه";
+
+        }
+    }
+
+    startButton.addEventListener("click", function () {
+
+        clearMessage();
+
+        if (isRunning) {
+            stopTimer();
+        } else {
+            startTimer();
+        }
+
+    });
+
+    resetButton.addEventListener("click", resetTimer);
+
+    saveButton.addEventListener("click", saveStudy);
+
+    updateDisplay();
+
+});
+</script>
+
+{% endblock %}

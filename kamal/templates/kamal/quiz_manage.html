@@ -1,0 +1,383 @@
+
+{% extends 'kamal/base.html' %}
+
+{% block title %}مدیریت آزمون | کمال دانش{% endblock %}
+
+{% block content %}
+<style>
+.quiz-page {
+    direction: rtl;
+    color: #263650;
+    padding: 25px 15px 50px;
+}
+.quiz-page * { box-sizing: border-box; }
+
+.quiz-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+.quiz-header h2 {
+    font-size: 25px;
+    font-weight: 800;
+    color: #172544;
+    margin-bottom: 8px;
+}
+.quiz-header p { color: #718096; margin: 0; }
+
+.quiz-card {
+    background: #fff;
+    border: 1px solid #e4eaf2;
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 22px;
+    box-shadow: 0 8px 25px rgba(30,50,80,.06);
+}
+.quiz-card h4, .quiz-card h5 {
+    color: #172544;
+    font-weight: 800;
+    margin-bottom: 18px;
+}
+.quiz-info {
+    background: #f3f6fb;
+    border: 1px solid #e7edf5;
+    border-radius: 12px;
+    padding: 20px;
+}
+.quiz-info h3 {
+    color: #172544;
+    font-size: 21px;
+    margin-bottom: 15px;
+}
+.quiz-info p { color: #596b83; line-height: 1.9; }
+
+.quiz-status {
+    display: inline-block;
+    padding: 6px 13px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+}
+.quiz-status.active { background: #e4f7ed; color: #16834f; }
+.quiz-status.inactive { background: #fff4dc; color: #a87317; }
+
+.quiz-page label {
+    display: block;
+    color: #34445d;
+    margin-bottom: 9px;
+    font-weight: 600;
+}
+.quiz-page input,
+.quiz-page textarea,
+.quiz-page select {
+    width: 100%;
+    background: #f8fafd;
+    color: #263650;
+    border: 1px solid #dce4ef;
+    border-radius: 10px;
+    padding: 13px;
+    outline: none;
+    font-family: inherit;
+    font-size: 14px;
+    margin-bottom: 18px;
+}
+.quiz-page input:focus,
+.quiz-page textarea:focus,
+.quiz-page select:focus {
+    border-color: #d4a83f;
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(212,168,63,.12);
+}
+.quiz-page select option { background: #fff; color: #263650; }
+.quiz-page textarea { resize: vertical; min-height: 100px; }
+
+.quiz-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 0 18px;
+}
+
+.quiz-btn {
+    display: inline-block;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 22px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    transition: .2s;
+}
+.quiz-btn:hover { transform: translateY(-2px); filter: brightness(1.05); }
+.quiz-btn-primary { background: #d4a83f; color: #172544; }
+.quiz-btn-secondary { background: #eaf0f8; color: #263c5d; }
+.quiz-btn-success { background: #168b5b; color: #fff; }
+.quiz-btn-warning { background: #bd8730; color: #fff; }
+.quiz-btn-danger { background: #b52b40; color: #fff; }
+
+.question-item {
+    background: #f7f9fc;
+    border: 1px solid #e3eaf3;
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 15px;
+}
+.question-item h6 {
+    color: #172544;
+    font-weight: 700;
+    font-size: 15px;
+    line-height: 1.9;
+}
+.choice-item {
+    color: #40516b;
+    background: #edf2f8;
+    padding: 11px 13px;
+    border-radius: 8px;
+    margin: 6px 0;
+    font-size: 13px;
+}
+.choice-item.correct {
+    color: #16834f;
+    border: 1px solid #bce8ce;
+    background: #e9f8ef;
+}
+.question-points { color: #718096; font-size: 12px; margin-top: 12px; }
+.quiz-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.quiz-empty { text-align: center; color: #8492a6; padding: 35px 10px; }
+
+.image-preview {
+    max-width: 250px;
+    max-height: 200px;
+    display: block;
+    margin: 10px 0;
+    border-radius: 10px;
+    object-fit: contain;
+}
+
+@media(max-width:650px) {
+    .quiz-form-grid { grid-template-columns: 1fr; }
+    .quiz-card { padding: 17px; }
+    .quiz-header h2 { font-size: 21px; }
+}
+</style>
+
+<div class="quiz-page">
+
+    <div class="quiz-header">
+        <div>
+            <h2>مدیریت آزمون</h2>
+            <p>ساخت سؤال و مدیریت آزمون آموزشی</p>
+        </div>
+        <a href="{% url 'teacher_panel' %}" class="quiz-btn quiz-btn-secondary">
+            بازگشت به پنل استاد
+        </a>
+    </div>
+
+    <div class="quiz-card">
+        <div class="quiz-info">
+            <h3>{{ quiz.title }}</h3>
+            <p><strong>درس:</strong> {{ quiz.subject.name }}</p>
+
+            {% if quiz.description %}
+                <p>{{ quiz.description }}</p>
+            {% endif %}
+
+            {% if quiz.is_active %}
+                <span class="quiz-status active">آزمون منتشر شده</span>
+            {% else %}
+                <span class="quiz-status inactive">پیش‌نویس</span>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="quiz-card">
+        <h4>＋ افزودن سؤال جدید</h4>
+
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="add_question">
+
+            <label>متن سؤال</label>
+            <textarea name="question_text"
+                      placeholder="سؤال خود را وارد کنید..."
+                      required></textarea>
+
+            <label>تصویر سؤال (اختیاری)</label>
+            <input type="file"
+                   name="question_image"
+                   accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+
+            <label>تعداد گزینه‌ها</label>
+            <select name="option_count" id="optionCount">
+                <option value="2">۲ گزینه</option>
+                <option value="3">۳ گزینه</option>
+                <option value="4" selected>۴ گزینه</option>
+                <option value="5">۵ گزینه</option>
+                <option value="6">۶ گزینه</option>
+            </select>
+
+            <div class="quiz-form-grid" id="choicesContainer">
+                <div class="choice-field" data-number="1">
+                    <label>گزینه ۱</label>
+                    <input type="text" name="choice_1"
+                           placeholder="متن گزینه اول" required>
+                </div>
+                <div class="choice-field" data-number="2">
+                    <label>گزینه ۲</label>
+                    <input type="text" name="choice_2"
+                           placeholder="متن گزینه دوم" required>
+                </div>
+                <div class="choice-field" data-number="3">
+                    <label>گزینه ۳</label>
+                    <input type="text" name="choice_3"
+                           placeholder="متن گزینه سوم" required>
+                </div>
+                <div class="choice-field" data-number="4">
+                    <label>گزینه ۴</label>
+                    <input type="text" name="choice_4"
+                           placeholder="متن گزینه چهارم" required>
+                </div>
+                <div class="choice-field" data-number="5" hidden>
+                    <label>گزینه ۵</label>
+                    <input type="text" name="choice_5"
+                           placeholder="متن گزینه پنجم">
+                </div>
+                <div class="choice-field" data-number="6" hidden>
+                    <label>گزینه ۶</label>
+                    <input type="text" name="choice_6"
+                           placeholder="متن گزینه ششم">
+                </div>
+            </div>
+
+            <label>پاسخ صحیح</label>
+            <select name="correct_option" id="correctOption" required>
+                <option value="1">گزینه ۱</option>
+                <option value="2">گزینه ۲</option>
+                <option value="3">گزینه ۳</option>
+                <option value="4">گزینه ۴</option>
+                <option value="5">گزینه ۵</option>
+                <option value="6">گزینه ۶</option>
+            </select>
+
+            <label>امتیاز سؤال</label>
+            <input type="number" name="points" value="1" min="1" max="1000" required>
+
+            <button type="submit" class="quiz-btn quiz-btn-primary">
+                ثبت سؤال
+            </button>
+        </form>
+    </div>
+
+    <div class="quiz-card">
+        <h4>سؤالات ثبت‌شده</h4>
+
+        {% for question in questions %}
+            <div class="question-item">
+                <h6>
+                    سؤال {{ forloop.counter }}:
+                    {{ question.text }}
+                </h6>
+
+                {% if question.image %}
+                    <img src="{{ question.image.url }}"
+                         alt="تصویر سؤال"
+                         class="image-preview">
+                {% endif %}
+
+                {% for choice in question.choices.all %}
+                    <div class="choice-item {% if choice.is_correct %}correct{% endif %}">
+                        {% if choice.is_correct %}✓{% else %}○{% endif %}
+                        {{ choice.text }}
+                        {% if choice.is_correct %} ـ پاسخ صحیح{% endif %}
+                    </div>
+                {% endfor %}
+
+                <div class="question-points">
+                    امتیاز: {{ question.points }}
+                </div>
+            </div>
+        {% empty %}
+            <div class="quiz-empty">
+                هنوز سؤالی برای این آزمون ثبت نشده است.
+            </div>
+        {% endfor %}
+    </div>
+
+    <div class="quiz-card">
+        <h4>تنظیمات آزمون</h4>
+
+        <div class="quiz-actions">
+            <form method="POST">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="toggle_active">
+
+                {% if quiz.is_active %}
+                    <button type="submit" class="quiz-btn quiz-btn-warning">
+                        لغو انتشار آزمون
+                    </button>
+                {% else %}
+                    <button type="submit" class="quiz-btn quiz-btn-success">
+                        انتشار آزمون
+                    </button>
+                {% endif %}
+            </form>
+
+            <form method="POST"
+                  action="{% url 'delete_quiz' quiz.id %}"
+                  onsubmit="return confirm('از حذف آزمون مطمئن هستید؟');">
+                {% csrf_token %}
+                <button type="submit" class="quiz-btn quiz-btn-danger">
+                    حذف آزمون
+                </button>
+            </form>
+        </div>
+    </div>
+
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const optionCount = document.getElementById('optionCount');
+    const correctOption = document.getElementById('correctOption');
+    const choiceFields = document.querySelectorAll('.choice-field');
+
+    function updateOptions() {
+        const count = parseInt(optionCount.value);
+
+        choiceFields.forEach(function (field) {
+            const number = parseInt(field.dataset.number);
+            const input = field.querySelector('input');
+
+            if (number <= count) {
+                field.hidden = false;
+                input.required = true;
+                input.disabled = false;
+            } else {
+                field.hidden = true;
+                input.required = false;
+                input.disabled = true;
+                input.value = '';
+            }
+        });
+
+        Array.from(correctOption.options).forEach(function (option) {
+            const number = parseInt(option.value);
+            option.hidden = number > count;
+            option.disabled = number > count;
+        });
+
+        if (parseInt(correctOption.value) > count) {
+            correctOption.value = '1';
+        }
+    }
+
+    optionCount.addEventListener('change', updateOptions);
+    updateOptions();
+});
+</script>
+
+{% endblock %}

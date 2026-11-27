@@ -1,0 +1,503 @@
+
+{% extends "kamal/base.html" %}
+
+{% block title %}مدیریت استادان | کمال دانش{% endblock %}
+
+{% block content %}
+<style>
+.teacher-page {
+    direction: rtl;
+    color: var(--text, #f7f8fb);
+    padding: 24px 12px 45px;
+}
+
+.teacher-page * {
+    box-sizing: border-box;
+}
+
+.teacher-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.teacher-heading h1 {
+    margin: 0 0 8px;
+    font-size: 25px;
+}
+
+.teacher-heading p {
+    margin: 0;
+    color: var(--muted, #aab3c5);
+    font-size: 13px;
+}
+
+.teacher-btn {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 7px;
+    border: 0;
+    border-radius: 10px;
+    padding: 11px 17px;
+    text-decoration: none;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: bold;
+    transition: .2s;
+}
+
+.teacher-btn:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.1);
+}
+
+.teacher-btn-primary {
+    background: #d4a83f;
+    color: #101b35;
+}
+
+.teacher-btn-edit {
+    background: #294c80;
+    color: white;
+}
+
+.teacher-btn-password {
+    background: #704295;
+    color: white;
+}
+
+.teacher-btn-status {
+    background: #176c53;
+    color: white;
+}
+
+.teacher-btn-delete {
+    background: #b52b40;
+    color: white;
+}
+
+.teacher-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.teacher-stat {
+    background: #172544;
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 14px;
+    padding: 18px;
+}
+
+.teacher-stat span {
+    display: block;
+    color: #b8c2d4;
+    font-size: 13px;
+    margin-bottom: 10px;
+}
+
+.teacher-stat strong {
+    font-size: 25px;
+    color: #f1d98d;
+}
+
+.teacher-table-card {
+    background: #172544;
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 15px;
+    overflow: hidden;
+}
+
+.teacher-table-title {
+    padding: 18px 20px;
+    border-bottom: 1px solid rgba(255,255,255,.08);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.teacher-table-title h2 {
+    margin: 0;
+    font-size: 17px;
+}
+
+.teacher-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.teacher-table {
+    width: 100%;
+    min-width: 850px;
+    border-collapse: collapse;
+}
+
+.teacher-table th,
+.teacher-table td {
+    padding: 15px 12px;
+    text-align: right;
+    border-bottom: 1px solid rgba(255,255,255,.07);
+    font-size: 13px;
+    vertical-align: middle;
+}
+
+.teacher-table th {
+    background: rgba(255,255,255,.035);
+    color: #f1d98d;
+    font-weight: bold;
+}
+
+.teacher-table td {
+    color: #e2e8f0;
+}
+
+.teacher-table tr:last-child td {
+    border-bottom: 0;
+}
+
+.teacher-name {
+    font-weight: bold;
+    color: white;
+}
+
+.teacher-username {
+    display: block;
+    color: #9daac0;
+    font-size: 11px;
+    margin-top: 5px;
+    direction: ltr;
+    text-align: right;
+}
+
+.teacher-subjects {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.teacher-subject-tag {
+    background: rgba(212,168,63,.13);
+    color: #f1d98d;
+    border: 1px solid rgba(212,168,63,.25);
+    padding: 5px 9px;
+    border-radius: 7px;
+    font-size: 11px;
+}
+
+.teacher-status {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.teacher-status-active {
+    background: rgba(22,163,74,.15);
+    color: #6ee7a0;
+}
+
+.teacher-status-inactive {
+    background: rgba(220,38,38,.15);
+    color: #ff9292;
+}
+
+.teacher-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.teacher-actions .teacher-btn {
+    padding: 8px 10px;
+    font-size: 11px;
+}
+
+.teacher-inline-form {
+    display: inline;
+}
+
+.teacher-empty {
+    text-align: center !important;
+    padding: 45px 15px !important;
+    color: #aab3c5 !important;
+}
+
+.teacher-messages {
+    margin-bottom: 18px;
+}
+
+.teacher-message {
+    padding: 12px 15px;
+    border-radius: 9px;
+    margin-bottom: 8px;
+    background: rgba(212,168,63,.13);
+    color: #f1d98d;
+    font-size: 13px;
+}
+
+.teacher-message.error {
+    background: rgba(181,43,64,.15);
+    color: #ff9eaa;
+}
+
+@media (max-width: 700px) {
+    .teacher-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .teacher-heading h1 {
+        font-size: 21px;
+    }
+
+    .teacher-heading .teacher-btn {
+        width: 100%;
+    }
+}
+</style>
+
+<div class="teacher-page">
+
+    <div class="teacher-heading">
+        <div>
+            <h1>مدیریت استادان</h1>
+            <p>مدیریت حساب‌ها، اطلاعات و درس‌های اختصاص‌یافته به استادان</p>
+        </div>
+
+        <a href="{% url 'admin_create_teacher' %}"
+           class="teacher-btn teacher-btn-primary">
+            ＋ ایجاد استاد جدید
+        </a>
+    </div>
+
+    {% if messages %}
+    <div class="teacher-messages">
+        {% for message in messages %}
+        <div class="teacher-message {% if message.tags == 'error' %}error{% endif %}">
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="teacher-stats">
+
+        <div class="teacher-stat">
+            <span>تعداد کل استادان</span>
+            <strong>{{ teacher_count }}</strong>
+        </div>
+
+        <div class="teacher-stat">
+            <span>استادان فعال</span>
+            <strong>
+                {% with active_count=teachers|length %}
+                    {{ active_count }}
+                {% endwith %}
+            </strong>
+        </div>
+
+        <div class="teacher-stat">
+            <span>تعداد درس‌های ثبت‌شده</span>
+            <strong>{{ sidebar_subjects.count }}</strong>
+        </div>
+
+    </div>
+
+    <div class="teacher-table-card">
+
+        <div class="teacher-table-title">
+            <h2>فهرست استادان</h2>
+            <span style="color:#aab3c5;font-size:12px;">
+                {{ teacher_count }} استاد
+            </span>
+        </div>
+
+        <div class="teacher-table-wrap">
+            <table class="teacher-table">
+
+                <thead>
+                    <tr>
+                        <th>ردیف</th>
+                        <th>استاد</th>
+                        <th>نام کاربری</th>
+                        <th>درس‌های اختصاص‌یافته</th>
+                        <th>وضعیت</th>
+                        <th>عملیات</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for teacher in teachers %}
+
+                    <tr>
+
+                        <td>{{ forloop.counter }}</td>
+
+                        <td>
+                            <span class="teacher-name">
+                                {{ teacher.get_full_name|default:teacher.username }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span dir="ltr">
+                                {{ teacher.username }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <div class="teacher-subjects">
+                                {% for subject in teacher.teaching_subjects.all %}
+                                    <span class="teacher-subject-tag">
+                                        {{ subject.icon }} {{ subject.name }}
+                                    </span>
+                                {% empty %}
+                                    <span style="color:#9daac0;">
+                                        درسی اختصاص داده نشده
+                                    </span>
+                                {% endfor %}
+                            </div>
+                        </td>
+
+                        <td>
+                            {% if teacher.is_active %}
+                                <span class="teacher-status teacher-status-active">
+                                    فعال
+                                </span>
+                            {% else %}
+                                <span class="teacher-status teacher-status-inactive">
+                                    غیرفعال
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <div class="teacher-actions">
+
+                                <a href="{% url 'admin_edit_teacher' teacher.id %}"
+                                   class="teacher-btn teacher-btn-edit">
+                                    ویرایش
+                                </a>
+
+                                <form method="post"
+                                      action="{% url 'admin_change_password' teacher.id %}"
+                                      class="teacher-inline-form"
+                                      onsubmit="return changeTeacherPassword(this);">
+
+                                    {% csrf_token %}
+
+                                    <input type="hidden"
+                                           name="new_password"
+                                           class="new-password">
+
+                                    <input type="hidden"
+                                           name="confirm_password"
+                                           class="confirm-password">
+
+                                    <button type="submit"
+                                            class="teacher-btn teacher-btn-password">
+                                        تغییر رمز
+                                    </button>
+                                </form>
+
+                                <form method="post"
+                                      action="{% url 'admin_toggle_user_status' teacher.id %}"
+                                      class="teacher-inline-form">
+
+                                    {% csrf_token %}
+
+                                    <button type="submit"
+                                            class="teacher-btn teacher-btn-status">
+                                        {% if teacher.is_active %}
+                                            غیرفعال‌سازی
+                                        {% else %}
+                                            فعال‌سازی
+                                        {% endif %}
+                                    </button>
+                                </form>
+
+                                <form method="post"
+                                      action="{% url 'admin_delete_user' teacher.id %}"
+                                      class="teacher-inline-form"
+                                      onsubmit="return confirmTeacherDelete(this);">
+
+                                    {% csrf_token %}
+
+                                    <input type="hidden"
+                                           name="confirmation"
+                                           value="DELETE">
+
+                                    <button type="submit"
+                                            class="teacher-btn teacher-btn-delete">
+                                        حذف
+                                    </button>
+                                </form>
+
+                            </div>
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="6" class="teacher-empty">
+                            هنوز هیچ استادی ثبت نشده است.
+                            <br><br>
+                            از دکمه «ایجاد استاد جدید» استفاده کنید.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<script>
+function changeTeacherPassword(form) {
+
+    const password = prompt('رمز عبور جدید استاد را وارد کنید:');
+
+    if (password === null) return false;
+
+    if (password.length < 8) {
+        alert('رمز عبور باید حداقل ۸ کاراکتر باشد.');
+        return false;
+    }
+
+    const confirmation = prompt('رمز عبور جدید را دوباره وارد کنید:');
+
+    if (confirmation === null) return false;
+
+    if (password !== confirmation) {
+        alert('رمزهای عبور با یکدیگر مطابقت ندارند.');
+        return false;
+    }
+
+    form.querySelector('.new-password').value = password;
+    form.querySelector('.confirm-password').value = confirmation;
+
+    return true;
+}
+
+function confirmTeacherDelete(form) {
+    return confirm(
+        'آیا از حذف این استاد اطمینان دارید؟ این عملیات قابل بازگشت نیست.'
+    );
+}
+</script>
+
+{% endblock %}

@@ -1,0 +1,192 @@
+
+{% extends "kamal/base.html" %}
+
+{% block title %}{{ quiz.title }} | کمال دانش{% endblock %}
+
+{% block content %}
+<style>
+.quiz-start-page {
+    direction: rtl;
+    color: #f7f8fb;
+    max-width: 850px;
+    margin: 35px auto;
+    padding: 20px;
+}
+
+.quiz-start-card {
+    background: #172544;
+    border: 1px solid rgba(212,168,63,.2);
+    border-radius: 22px;
+    padding: 35px;
+}
+
+.quiz-start-icon {
+    width: 70px;
+    height: 70px;
+    border-radius: 20px;
+    background: rgba(212,168,63,.12);
+    color: #d4a83f;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    margin-bottom: 22px;
+}
+
+.quiz-start-card h1 {
+    font-size: 25px;
+    margin-bottom: 12px;
+}
+
+.quiz-description {
+    color: #bdc7d9;
+    line-height: 2;
+    margin-bottom: 25px;
+}
+
+.quiz-info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+    margin: 25px 0;
+}
+
+.quiz-info-item {
+    background: #101b35;
+    padding: 18px;
+    border-radius: 14px;
+}
+
+.quiz-info-item span {
+    display: block;
+    color: #aab6ca;
+    font-size: 13px;
+    margin-bottom: 8px;
+}
+
+.quiz-info-item strong {
+    color: #f1d98d;
+    font-size: 18px;
+}
+
+.quiz-start-button {
+    display: block;
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 12px;
+    background: #d4a83f;
+    color: #101b35;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    text-align: center;
+    text-decoration: none;
+}
+
+.quiz-start-button:hover {
+    background: #f1d98d;
+}
+
+.quiz-back-link {
+    display: inline-block;
+    color: #d4a83f;
+    text-decoration: none;
+    margin-bottom: 20px;
+}
+
+.quiz-warning {
+    color: #f1d98d;
+    background: rgba(212,168,63,.1);
+    padding: 15px;
+    border-radius: 12px;
+    line-height: 1.9;
+    margin: 20px 0;
+}
+
+@media(max-width:600px) {
+    .quiz-start-card {
+        padding: 22px;
+    }
+
+    .quiz-info-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+<div class="quiz-start-page">
+
+    <a href="{% url 'subject_detail' quiz.subject.id %}" class="quiz-back-link">
+        ← بازگشت به درس
+    </a>
+
+    <div class="quiz-start-card">
+
+        <div class="quiz-start-icon">✎</div>
+
+        <h1>{{ quiz.title }}</h1>
+
+        <div class="quiz-description">
+            {{ quiz.description|default:"برای این آزمون توضیحی ثبت نشده است." }}
+        </div>
+
+        <div class="quiz-info-grid">
+
+            <div class="quiz-info-item">
+                <span>درس</span>
+                <strong>{{ quiz.subject.name }}</strong>
+            </div>
+
+            <div class="quiz-info-item">
+                <span>تعداد سؤال‌ها</span>
+                <strong>{{ question_count }} سؤال</strong>
+            </div>
+
+        </div>
+
+        <div class="quiz-warning">
+            توجه: هر دانش‌آموز فقط یک بار می‌تواند در این آزمون شرکت کند.
+            پس از ثبت پاسخ هر سؤال، امکان تغییر آن وجود ندارد.
+        </div>
+
+        {% if attempt and attempt.is_completed %}
+
+            <div class="quiz-warning">
+                شما قبلاً در این آزمون شرکت کرده‌اید.
+                برای مشاهده نتیجه روی دکمه زیر بزنید.
+            </div>
+
+            <a href="{% url 'quiz_result' quiz.id %}" class="quiz-start-button">
+                مشاهده نتیجه آزمون
+            </a>
+
+        {% elif attempt %}
+
+            <div class="quiz-warning">
+                شما قبلاً این آزمون را شروع کرده‌اید.
+                می‌توانید از همان‌جایی که متوقف شده‌اید ادامه دهید.
+            </div>
+
+            <form method="post" action="{% url 'start_quiz' quiz.id %}">
+                {% csrf_token %}
+                <button type="submit" class="quiz-start-button">
+                    ادامه آزمون
+                </button>
+            </form>
+
+        {% else %}
+
+            <form method="post" action="{% url 'start_quiz' quiz.id %}">
+                {% csrf_token %}
+                <button type="submit" class="quiz-start-button">
+                    شروع آزمون
+                </button>
+            </form>
+
+        {% endif %}
+
+    </div>
+
+</div>
+{% endblock %}

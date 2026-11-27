@@ -1,0 +1,198 @@
+
+{% extends "kamal/base.html" %}
+
+{% block title %}{{ section.title }} | کمال دانش{% endblock %}
+
+{% block content %}
+
+<a href="{% url 'subject_detail' section.subject.id %}" class="kd-back">
+    ← بازگشت به درس
+</a>
+
+<section class="kd-subject-hero">
+
+    <div class="kd-subject-hero-icon">📖</div>
+
+    <div>
+        <span class="kd-eyebrow">محتوای آموزشی</span>
+        <h1>{{ section.title }}</h1>
+        <p>{{ section.description }}</p>
+    </div>
+
+</section>
+
+<section class="kd-content-panel">
+
+    <div class="kd-section-head">
+        <h3>محتوای این بخش</h3>
+    </div>
+
+    <div class="kd-lesson-content">
+        {{ section.content|safe }}
+    </div>
+
+</section>
+
+
+<!-- جزوه های آموزشی -->
+
+<section class="kd-content-panel kd-notes-panel">
+
+    <div class="kd-section-head">
+        <h3>📚 جزوه‌ها و فایل‌های آموزشی</h3>
+    </div>
+
+    {% if notes %}
+
+        <div class="kd-notes-list">
+
+            {% for note in notes %}
+
+                <div class="kd-note-item">
+
+                    <div class="kd-note-info">
+
+                        <div class="kd-note-icon">📄</div>
+
+                        <div>
+                            <h4>{{ note.title }}</h4>
+
+                            <span>
+                                {{ note.uploaded_at|date:"Y/m/d" }}
+                            </span>
+                        </div>
+
+                    </div>
+
+                    <a
+                        href="{{ note.file.url }}"
+                        class="kd-note-download"
+                        download
+                    >
+                        <span>⬇</span>
+                        دانلود جزوه
+                    </a>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="kd-notes-empty">
+            <div>📂</div>
+            <h4>هنوز جزوه‌ای بارگذاری نشده است</h4>
+            <p>جزوه‌های این بخش پس از بارگذاری توسط معلم، اینجا نمایش داده می‌شوند.</p>
+        </div>
+
+    {% endif %}
+
+</section>
+
+
+<style>
+
+.kd-notes-panel {
+    margin-top: 25px;
+}
+
+.kd-notes-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.kd-note-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 17px;
+    border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 14px;
+    background: rgba(255,255,255,0.025);
+}
+
+.kd-note-info {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.kd-note-icon {
+    width: 45px;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background: rgba(212,168,63,0.12);
+    font-size: 22px;
+}
+
+.kd-note-info h4 {
+    margin: 0 0 6px;
+}
+
+.kd-note-info span {
+    font-size: 12px;
+    opacity: 0.65;
+}
+
+.kd-note-download {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 10px 16px;
+    border-radius: 9px;
+    background: #d4a83f;
+    color: #101b35;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.kd-note-download:hover {
+    opacity: 0.85;
+}
+
+.kd-notes-empty {
+    text-align: center;
+    padding: 30px 15px;
+    opacity: 0.75;
+}
+
+.kd-notes-empty div {
+    font-size: 35px;
+    margin-bottom: 10px;
+}
+
+.kd-notes-empty h4 {
+    margin-bottom: 8px;
+}
+
+.kd-notes-empty p {
+    font-size: 13px;
+}
+
+@media (max-width: 600px) {
+
+    .kd-note-item {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .kd-note-download {
+        width: 100%;
+        justify-content: center;
+        box-sizing: border-box;
+    }
+
+}
+
+</style>
+
+{% endblock %}

@@ -1,0 +1,416 @@
+
+{% extends "kamal/base.html" %}
+
+{% block title %}ایجاد استاد جدید | کمال دانش{% endblock %}
+
+{% block content %}
+
+<style>
+.create-teacher-page {
+    direction: rtl;
+    color: #f7f8fb;
+    padding: 25px 12px 50px;
+}
+
+.create-teacher-page * {
+    box-sizing: border-box;
+}
+
+.ct-header {
+    margin-bottom: 25px;
+}
+
+.ct-header h1 {
+    font-size: 25px;
+    margin: 0 0 9px;
+}
+
+.ct-header p {
+    color: #aab3c5;
+    font-size: 13px;
+    margin: 0;
+}
+
+.ct-card {
+    background: #172544;
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 16px;
+    padding: 25px;
+    max-width: 950px;
+}
+
+.ct-section {
+    margin-bottom: 28px;
+}
+
+.ct-section-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #f1d98d;
+    font-size: 16px;
+    font-weight: bold;
+    padding-bottom: 13px;
+    border-bottom: 1px solid rgba(255,255,255,.1);
+    margin-bottom: 20px;
+}
+
+.ct-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.ct-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.ct-field.full {
+    grid-column: 1 / -1;
+}
+
+.ct-field label {
+    font-size: 13px;
+    color: #dce3ef;
+    font-weight: bold;
+}
+
+.ct-field input,
+.ct-field select,
+.ct-field textarea {
+    width: 100%;
+    background: #101b35;
+    color: white;
+    border: 1px solid #344563;
+    border-radius: 9px;
+    padding: 12px 13px;
+    outline: none;
+    font-family: inherit;
+    font-size: 13px;
+    transition: .2s;
+}
+
+.ct-field input:focus,
+.ct-field select:focus,
+.ct-field textarea:focus {
+    border-color: #d4a83f;
+    box-shadow: 0 0 0 3px rgba(212,168,63,.1);
+}
+
+.ct-field input::placeholder {
+    color: #8190a9;
+}
+
+.ct-field select[multiple] {
+    min-height: 180px;
+    padding: 10px;
+}
+
+.ct-help {
+    color: #9daac0;
+    font-size: 11px;
+    line-height: 1.8;
+}
+
+.ct-alert {
+    padding: 12px 15px;
+    border-radius: 9px;
+    margin-bottom: 17px;
+    font-size: 13px;
+    background: rgba(181,43,64,.15);
+    color: #ffabb5;
+}
+
+.ct-subject-empty {
+    color: #f1d98d;
+    font-size: 12px;
+    padding: 12px;
+    background: rgba(212,168,63,.1);
+    border-radius: 9px;
+}
+
+.ct-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding-top: 20px;
+    border-top: 1px solid rgba(255,255,255,.1);
+}
+
+.ct-btn {
+    border: 0;
+    border-radius: 9px;
+    padding: 12px 22px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: bold;
+    text-decoration: none;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.ct-btn:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.1);
+}
+
+.ct-submit {
+    background: #d4a83f;
+    color: #101b35;
+}
+
+.ct-cancel {
+    background: #344563;
+    color: white;
+}
+
+.ct-required {
+    color: #ff9292;
+}
+
+@media(max-width: 650px) {
+    .ct-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .ct-card {
+        padding: 17px;
+    }
+
+    .ct-header h1 {
+        font-size: 21px;
+    }
+
+    .ct-actions .ct-btn {
+        width: 100%;
+        text-align: center;
+    }
+}
+</style>
+
+<div class="create-teacher-page">
+
+    <div class="ct-header">
+        <h1>ایجاد استاد جدید</h1>
+        <p>اطلاعات استاد را وارد کنید تا حساب کاربری او در کمال دانش ایجاد شود.</p>
+    </div>
+
+    <div class="ct-card">
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="ct-alert">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        {% if form_errors %}
+            <div class="ct-alert">
+                {% for error in form_errors %}
+                    <div>{{ error }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <form method="post" action="{% url 'admin_create_teacher' %}">
+            {% csrf_token %}
+
+            <!-- اطلاعات شخصی -->
+            <div class="ct-section">
+
+                <div class="ct-section-title">
+                    <span>👤</span>
+                    اطلاعات شخصی استاد
+                </div>
+
+                <div class="ct-grid">
+
+                    <div class="ct-field">
+                        <label for="first_name">نام</label>
+                        <input
+                            type="text"
+                            id="first_name"
+                            name="first_name"
+                            placeholder="نام استاد"
+                            value="{{ request.POST.first_name|default:'' }}"
+                        >
+                    </div>
+
+                    <div class="ct-field">
+                        <label for="last_name">نام خانوادگی</label>
+                        <input
+                            type="text"
+                            id="last_name"
+                            name="last_name"
+                            placeholder="نام خانوادگی استاد"
+                            value="{{ request.POST.last_name|default:'' }}"
+                        >
+                    </div>
+
+                    <div class="ct-field">
+                        <label for="email">ایمیل</label>
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            placeholder="example@gmail.com"
+                            dir="ltr"
+                            value="{{ request.POST.email|default:'' }}"
+                        >
+                    </div>
+
+                    <div class="ct-field">
+                        <label for="phone">شماره تلفن</label>
+                        <input
+                            type="text"
+                            id="phone"
+                            name="phone"
+                            placeholder="شماره تماس استاد"
+                            value="{{ request.POST.phone|default:'' }}"
+                        >
+                    </div>
+
+                    <div class="ct-field full">
+                        <label for="school">نام مدرسه یا مؤسسه</label>
+                        <input
+                            type="text"
+                            id="school"
+                            name="school"
+                            placeholder="نام مدرسه یا مؤسسه"
+                            value="{{ request.POST.school|default:'' }}"
+                        >
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- اطلاعات حساب -->
+            <div class="ct-section">
+
+                <div class="ct-section-title">
+                    <span>🔐</span>
+                    اطلاعات حساب کاربری
+                </div>
+
+                <div class="ct-grid">
+
+                    <div class="ct-field">
+                        <label for="username">
+                            نام کاربری <span class="ct-required">*</span>
+                        </label>
+                        <input
+                            type="text"
+                            id="username"
+                            name="username"
+                            required
+                            placeholder="نام کاربری ورود"
+                            dir="ltr"
+                            value="{{ request.POST.username|default:'' }}"
+                        >
+                    </div>
+
+                    <div class="ct-field">
+                        <label for="password">
+                            رمز عبور <span class="ct-required">*</span>
+                        </label>
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            required
+                            placeholder="حداقل ۸ کاراکتر"
+                            dir="ltr"
+                        >
+                    </div>
+
+                    <div class="ct-field full">
+                        <label for="password_confirm">
+                            تکرار رمز عبور <span class="ct-required">*</span>
+                        </label>
+                        <input
+                            type="password"
+                            id="password_confirm"
+                            name="password_confirm"
+                            required
+                            placeholder="رمز عبور را دوباره وارد کنید"
+                            dir="ltr"
+                        >
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- درس ها -->
+            <div class="ct-section">
+
+                <div class="ct-section-title">
+                    <span>📚</span>
+                    اختصاص درس به استاد
+                </div>
+
+                <div class="ct-grid">
+
+                    <div class="ct-field full">
+
+                        <label for="subject_ids">
+                            انتخاب درس‌ها
+                        </label>
+
+                        {% if subjects %}
+
+                            <select
+                                id="subject_ids"
+                                name="subject_ids"
+                                multiple
+                            >
+                                {% for subject in subjects %}
+                                    <option
+                                        value="{{ subject.id }}"
+                                        {% if subject.id|stringformat:"s" in request.POST.getlist.subject_ids %}
+                                            selected
+                                        {% endif %}
+                                    >
+                                        {{ subject.icon }} {{ subject.name }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+
+                            <span class="ct-help">
+                                برای انتخاب چند درس، کلید Ctrl را نگه دارید و روی درس‌های موردنظر کلیک کنید.
+                            </span>
+
+                        {% else %}
+
+                            <div class="ct-subject-empty">
+                                در حال حاضر درس آزاد و بدون استاد برای اختصاص دادن وجود ندارد.
+                                ابتدا یک درس جدید ایجاد کنید یا وضعیت درس‌های موجود را بررسی کنید.
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="ct-actions">
+
+                <button type="submit" class="ct-btn ct-submit">
+                    ثبت و ایجاد حساب استاد
+                </button>
+
+                <a href="{% url 'admin_teachers' %}" class="ct-btn ct-cancel">
+                    بازگشت به فهرست استادان
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+{% endblock %}

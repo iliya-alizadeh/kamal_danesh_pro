@@ -1,0 +1,86 @@
+
+{% extends "kamal/base.html" %}
+
+{% block title %}چالش‌ها | کمال دانش{% endblock %}
+
+{% block content %}
+
+<div class="kd-welcome-row">
+    <div>
+        <div class="kd-eyebrow">انگیزه و پیشرفت</div>
+        <h1>چالش‌های من 🎯</h1>
+        <p>با انجام فعالیت‌های آموزشی امتیاز کسب کن.</p>
+    </div>
+</div>
+
+
+<div class="kd-stats">
+
+    <div class="kd-stat">
+        <span class="kd-stat-icon amber">⭐</span>
+        <div>
+            <small>امتیاز من</small>
+            <b>{{ xp|default:0 }}</b>
+        </div>
+    </div>
+
+    <div class="kd-stat">
+        <span class="kd-stat-icon mint">✓</span>
+        <div>
+            <small>چالش‌های تکمیل‌شده</small>
+            <b>{{ completed_count|default:0 }}</b>
+        </div>
+    </div>
+
+</div>
+
+
+<div class="kd-challenge-grid">
+
+    {% for item in challenges %}
+
+    <article class="kd-challenge-card">
+
+        <div class="kd-challenge-icon">
+            🎯
+        </div>
+
+        <h3>{{ item.challenge.title }}</h3>
+
+        <p>{{ item.challenge.description }}</p>
+
+        {% if item.challenge.subject %}
+            <small>{{ item.challenge.subject.name }}</small>
+        {% endif %}
+
+        <div class="kd-progress-track">
+            <i style="width: {{ item.progress_percent }}%;"></i>
+        </div>
+
+        <small>
+            {{ item.progress_percent }}٪ پیشرفت
+        </small>
+
+        <span class="kd-section-note">
+            {{ item.challenge.xp_reward }} امتیاز
+        </span>
+
+        {% if item.is_completed %}
+            <span>✓ تکمیل شده</span>
+        {% else %}
+            <span>در حال انجام</span>
+        {% endif %}
+
+    </article>
+
+    {% empty %}
+
+    <div class="kd-empty">
+        فعلاً چالشی برای نمایش وجود ندارد.
+    </div>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

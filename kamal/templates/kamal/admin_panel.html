@@ -1,0 +1,714 @@
+
+{% extends "kamal/base.html" %}
+
+{% block title %}خانه مدیریت | کمال دانش{% endblock %}
+
+{% block content %}
+
+<div class="kd-admin-home">
+
+    <!-- خوش‌آمدگویی -->
+    <div class="kd-admin-welcome">
+        <div>
+            <span class="kd-admin-eyebrow">ADMIN DASHBOARD</span>
+            <h2>
+                خوش آمدید،
+                {{ admin_user.get_full_name|default:admin_user.username }}
+            </h2>
+            <p>از این قسمت می‌توانید بخش‌های مختلف سامانه را مدیریت کنید.</p>
+        </div>
+    </div>
+
+    <!-- آمار -->
+    <div class="kd-admin-stats">
+
+        <div class="kd-admin-stat stat-blue">
+            <span>👨‍🎓 دانش‌آموزان</span>
+            <strong>{{ student_count }}</strong>
+            <small>حساب‌های دانش‌آموزی</small>
+        </div>
+
+        <div class="kd-admin-stat stat-purple">
+            <span>🎓 استادها</span>
+            <strong>{{ teacher_count }}</strong>
+            <small>استادهای ثبت‌شده</small>
+        </div>
+
+        <div class="kd-admin-stat stat-green">
+            <span>📚 درس‌ها</span>
+            <strong>{{ subject_count }}</strong>
+            <small>درس‌های سامانه</small>
+        </div>
+
+        <div class="kd-admin-stat stat-gold">
+            <span>📁 جزوه‌ها</span>
+            <strong>{{ note_count }}</strong>
+            <small>فایل‌های آموزشی</small>
+        </div>
+
+    </div>
+
+    <!-- مدیریت حضور و غیاب -->
+    <section class="kd-admin-section kd-attendance-section">
+
+        <div class="kd-admin-section-heading">
+            <div>
+                <h3>📋 مدیریت حضور و غیاب</h3>
+                <p>ثبت وضعیت حضور دانش‌آموزان در جلسات درسی و مشاهده سوابق</p>
+            </div>
+
+            <a href="{% url 'admin_attendance' %}" class="kd-admin-btn">
+                ورود به حضور و غیاب
+            </a>
+        </div>
+
+        <div class="kd-attendance-info">
+            <div class="kd-attendance-info-item">
+                <span class="attendance-icon">✅</span>
+                <div>
+                    <strong>ثبت حضور</strong>
+                    <small>ثبت دانش‌آموزان حاضر در هر جلسه</small>
+                </div>
+            </div>
+
+            <div class="kd-attendance-info-item">
+                <span class="attendance-icon">❌</span>
+                <div>
+                    <strong>ثبت غیبت</strong>
+                    <small>مشخص کردن دانش‌آموزان غایب</small>
+                </div>
+            </div>
+
+            <div class="kd-attendance-info-item">
+                <span class="attendance-icon">⏰</span>
+                <div>
+                    <strong>ثبت تأخیر</strong>
+                    <small>ثبت وضعیت تأخیر دانش‌آموزان</small>
+                </div>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- فهرست استادها -->
+    <section class="kd-admin-section">
+
+        <div class="kd-admin-section-heading">
+            <div>
+                <h3>لیست اسامی استادها</h3>
+                <p>مشاهده استادها، درس مربوطه و وضعیت فعالیت</p>
+            </div>
+
+            <div class="kd-admin-actions">
+                <a href="{% url 'admin_create_teacher' %}" class="kd-admin-btn">
+                    ＋ ایجاد استاد
+                </a>
+
+                <a href="{% url 'admin_teachers' %}" class="kd-admin-outline-btn">
+                    مدیریت استادها
+                </a>
+            </div>
+        </div>
+
+        <div class="kd-admin-table-wrap">
+            <table class="kd-admin-table">
+                <thead>
+                    <tr>
+                        <th>ردیف</th>
+                        <th>نام استاد</th>
+                        <th>نام خانوادگی</th>
+                        <th>درس مربوطه</th>
+                        <th>وضعیت فعالیت</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for teacher in teachers %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td>{{ teacher.first_name|default:"—" }}</td>
+                        <td>{{ teacher.last_name|default:"—" }}</td>
+
+                        <td>
+                            {% for subject in teacher.teaching_subjects.all %}
+                                <span class="kd-subject-label">
+                                    {{ subject.name }}
+                                </span>
+                            {% empty %}
+                                <span class="kd-muted">بدون درس</span>
+                            {% endfor %}
+                        </td>
+
+                        <td>
+                            {% if teacher.is_active %}
+                                <span class="kd-status active">فعال</span>
+                            {% else %}
+                                <span class="kd-status inactive">غیرفعال</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="kd-empty">
+                            هنوز استادی ثبت نشده است.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+
+    <!-- فهرست دانش‌آموزان -->
+    <section class="kd-admin-section">
+
+        <div class="kd-admin-section-heading">
+            <div>
+                <h3>لیست اسامی دانش‌آموزان</h3>
+                <p>مشاهده اطلاعات و وضعیت حساب دانش‌آموزان</p>
+            </div>
+
+            <div class="kd-admin-actions">
+                <a href="{% url 'admin_create_student' %}" class="kd-admin-btn">
+                    ＋ ایجاد دانش‌آموز
+                </a>
+
+                <a href="{% url 'admin_students' %}" class="kd-admin-outline-btn">
+                    مدیریت دانش‌آموزان
+                </a>
+            </div>
+        </div>
+
+        <div class="kd-admin-table-wrap">
+            <table class="kd-admin-table">
+                <thead>
+                    <tr>
+                        <th>ردیف</th>
+                        <th>نام</th>
+                        <th>نام خانوادگی</th>
+                        <th>نام کاربری</th>
+                        <th>پایه تحصیلی</th>
+                        <th>وضعیت فعالیت</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for student in students %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td>{{ student.first_name|default:"—" }}</td>
+                        <td>{{ student.last_name|default:"—" }}</td>
+                        <td>{{ student.username }}</td>
+                        <td>{{ student.grade|default:"—" }}</td>
+
+                        <td>
+                            {% if student.is_active %}
+                                <span class="kd-status active">فعال</span>
+                            {% else %}
+                                <span class="kd-status inactive">غیرفعال</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="kd-empty">
+                            هنوز دانش‌آموزی ثبت نشده است.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+
+    <!-- فهرست درس‌ها -->
+    <section class="kd-admin-section">
+
+        <div class="kd-admin-section-heading">
+            <div>
+                <h3>لیست درس‌های آموزشی</h3>
+                <p>مشاهده درس‌ها و استاد مسئول هر درس</p>
+            </div>
+
+            <div class="kd-admin-actions">
+                <a href="{% url 'admin_create_subject' %}" class="kd-admin-btn">
+                    ＋ ایجاد درس
+                </a>
+
+                <a href="{% url 'admin_subjects' %}" class="kd-admin-outline-btn">
+                    مدیریت درس‌ها
+                </a>
+            </div>
+        </div>
+
+        <div class="kd-admin-table-wrap">
+            <table class="kd-admin-table">
+                <thead>
+                    <tr>
+                        <th>ردیف</th>
+                        <th>نام درس</th>
+                        <th>استاد مربوطه</th>
+                        <th>تعداد بخش‌ها</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for subject in subjects %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td>
+                            <span class="kd-subject-label">
+                                {{ subject.icon }} {{ subject.name }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {% if subject.teacher %}
+                                {{ subject.teacher.get_full_name|default:subject.teacher.username }}
+                            {% else %}
+                                <span class="kd-muted">تعیین نشده</span>
+                            {% endif %}
+                        </td>
+
+                        <td>{{ subject.sections.count }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" class="kd-empty">
+                            هنوز درسی ثبت نشده است.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+
+    <!-- رتبه‌بندی تحصیلی -->
+    <section class="kd-admin-section">
+
+        <div class="kd-admin-section-heading">
+            <div>
+                <h3>رتبه‌بندی تحصیلی دانش‌آموزان</h3>
+                <p>مرتب‌شده بر اساس میانگین نمرات از بیشترین به کمترین</p>
+            </div>
+
+            <a href="{% url 'admin_students' %}" class="kd-admin-outline-btn">
+                مشاهده وضعیت تحصیلی
+            </a>
+        </div>
+
+        <div class="kd-admin-table-wrap">
+            <table class="kd-admin-table">
+                <thead>
+                    <tr>
+                        <th>رتبه</th>
+                        <th>نام</th>
+                        <th>نام خانوادگی</th>
+                        <th>نام کاربری</th>
+                        <th>میانگین نمرات</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for student in ranking_students %}
+                    <tr>
+                        <td>
+                            {% if student.admin_rank == 1 %}
+                                <span class="kd-rank rank-first">🥇 ۱</span>
+                            {% elif student.admin_rank == 2 %}
+                                <span class="kd-rank rank-second">🥈 ۲</span>
+                            {% elif student.admin_rank == 3 %}
+                                <span class="kd-rank rank-third">🥉 ۳</span>
+                            {% else %}
+                                <span class="kd-rank">{{ student.admin_rank }}</span>
+                            {% endif %}
+                        </td>
+
+                        <td>{{ student.first_name|default:"—" }}</td>
+                        <td>{{ student.last_name|default:"—" }}</td>
+                        <td>{{ student.username }}</td>
+
+                        <td>
+                            <strong class="kd-grade-value">
+                                {{ student.admin_grade_average }}
+                                از ۲۰
+                            </strong>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="kd-empty">
+                            هنوز دانش‌آموزی برای رتبه‌بندی وجود ندارد.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+
+</div>
+
+<style>
+
+.kd-admin-home {
+    direction: rtl;
+    color: var(--text, #172544);
+}
+
+.kd-admin-welcome {
+    margin-bottom: 23px;
+}
+
+.kd-admin-eyebrow {
+    color: #b64b56;
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+.kd-admin-welcome h2 {
+    margin: 8px 0;
+    font-size: 21px;
+}
+
+.kd-admin-welcome p {
+    color: var(--muted, #7b8496);
+    font-size: 13px;
+    margin: 0;
+}
+
+.kd-admin-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.kd-admin-stat {
+    border-radius: 15px;
+    padding: 19px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    border: 1px solid transparent;
+}
+
+.kd-admin-stat span {
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.kd-admin-stat strong {
+    font-size: 29px;
+}
+
+.kd-admin-stat small {
+    font-size: 11px;
+    opacity: .8;
+}
+
+.stat-blue {
+    background: #eaf2ff;
+    border-color: #cbdcff;
+    color: #315fba;
+}
+
+.stat-purple {
+    background: #f2edff;
+    border-color: #ddd0ff;
+    color: #7652b8;
+}
+
+.stat-green {
+    background: #e8f7ef;
+    border-color: #c7ead5;
+    color: #26865a;
+}
+
+.stat-gold {
+    background: #fff6df;
+    border-color: #f1e1ad;
+    color: #a47b20;
+}
+
+.kd-admin-section {
+    background: var(--surface, #fff);
+    border: 1px solid var(--border, #e8ebf2);
+    border-radius: 15px;
+    padding: 20px;
+    margin-bottom: 22px;
+    min-width: 0;
+}
+
+.kd-admin-section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    flex-wrap: wrap;
+    padding-bottom: 17px;
+    margin-bottom: 15px;
+    border-bottom: 1px solid var(--border, #e8ebf2);
+}
+
+.kd-admin-section-heading h3 {
+    margin: 0;
+    font-size: 16px;
+}
+
+.kd-admin-section-heading p {
+    margin: 7px 0 0;
+    color: var(--muted, #7b8496);
+    font-size: 12px;
+}
+
+.kd-admin-actions {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    flex-wrap: wrap;
+}
+
+.kd-admin-btn,
+.kd-admin-outline-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    border-radius: 9px;
+    padding: 10px 14px;
+    font-size: 12px;
+    font-weight: bold;
+    font-family: inherit;
+    white-space: nowrap;
+    transition: .2s;
+}
+
+.kd-admin-btn {
+    background: #b94b57;
+    color: #fff;
+}
+
+.kd-admin-btn:hover {
+    background: #963540;
+}
+
+.kd-admin-outline-btn {
+    color: #b94b57;
+    border: 1px solid #e6b9bd;
+    background: transparent;
+}
+
+.kd-admin-outline-btn:hover {
+    background: #fff0f1;
+}
+
+.kd-admin-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.kd-admin-table {
+    width: 100%;
+    min-width: 650px;
+    border-collapse: collapse;
+    text-align: right;
+}
+
+.kd-admin-table th {
+    background: rgba(180, 75, 87, .07);
+    color: var(--text, #172544);
+    font-size: 12px;
+    font-weight: bold;
+    padding: 14px 12px;
+    white-space: nowrap;
+}
+
+.kd-admin-table td {
+    padding: 14px 12px;
+    font-size: 12px;
+    border-bottom: 1px solid var(--border, #e8ebf2);
+    vertical-align: middle;
+}
+
+.kd-admin-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.kd-admin-table tbody tr:hover {
+    background: rgba(180, 75, 87, .035);
+}
+
+.kd-empty {
+    text-align: center !important;
+    color: var(--muted, #7b8496);
+    padding: 25px !important;
+}
+
+.kd-muted {
+    color: var(--muted, #7b8496);
+}
+
+.kd-subject-label {
+    display: inline-block;
+    background: #f0edff;
+    color: #704295;
+    padding: 5px 9px;
+    border-radius: 7px;
+    margin: 2px;
+    font-size: 11px;
+}
+
+.kd-status {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.kd-status.active {
+    background: #e5f7ed;
+    color: #218653;
+}
+
+.kd-status.inactive {
+    background: #ffebed;
+    color: #b52b40;
+}
+
+.kd-rank {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 33px;
+    min-height: 30px;
+    border-radius: 8px;
+    background: #f0f1f5;
+    color: #555e70;
+    font-weight: bold;
+    padding: 3px 7px;
+}
+
+.rank-first {
+    background: #fff4d6;
+    color: #a87913;
+}
+
+.rank-second {
+    background: #edf0f5;
+    color: #687386;
+}
+
+.rank-third {
+    background: #f9e9df;
+    color: #a76539;
+}
+
+.kd-grade-value {
+    color: #27865a;
+    font-size: 13px;
+}
+
+/* بخش حضور و غیاب */
+
+.kd-attendance-section {
+    border-color: #e8c5c8;
+    background: linear-gradient(135deg, #fff 0%, #fff8f8 100%);
+}
+
+.kd-attendance-info {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.kd-attendance-info-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px;
+    background: #fff;
+    border: 1px solid #f0e2e3;
+    border-radius: 11px;
+}
+
+.attendance-icon {
+    width: 38px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: #fff0f1;
+    font-size: 19px;
+    flex-shrink: 0;
+}
+
+.kd-attendance-info-item div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.kd-attendance-info-item strong {
+    font-size: 12px;
+    color: #a83e4b;
+}
+
+.kd-attendance-info-item small {
+    font-size: 10px;
+    color: var(--muted, #7b8496);
+}
+
+@media (max-width: 900px) {
+    .kd-admin-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 550px) {
+    .kd-admin-stats {
+        grid-template-columns: 1fr 1fr;
+        gap: 9px;
+    }
+
+    .kd-admin-stat {
+        padding: 13px;
+    }
+
+    .kd-admin-stat strong {
+        font-size: 24px;
+    }
+
+    .kd-admin-section {
+        padding: 13px;
+    }
+
+    .kd-admin-section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .kd-admin-actions {
+        width: 100%;
+    }
+
+    .kd-admin-actions a {
+        flex: 1;
+    }
+
+    .kd-attendance-info {
+        grid-template-columns: 1fr;
+    }
+}
+
+</style>
+
+{% endblock %}

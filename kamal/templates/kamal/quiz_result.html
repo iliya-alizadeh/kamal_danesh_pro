@@ -1,0 +1,334 @@
+
+{% extends "kamal/base.html" %}
+
+{% block title %}نتیجه آزمون | کمال دانش{% endblock %}
+
+{% block content %}
+
+<style>
+.quiz-result-page {
+    direction: rtl;
+    max-width: 850px;
+    margin: 35px auto;
+    padding: 20px;
+    color: #f7f8fb;
+}
+
+.result-card {
+    background: #172544;
+    border: 1px solid rgba(212,168,63,.2);
+    border-radius: 22px;
+    padding: 32px;
+}
+
+.result-header {
+    text-align: center;
+    padding: 20px 0 30px;
+}
+
+.result-icon {
+    width: 85px;
+    height: 85px;
+    background: rgba(212,168,63,.12);
+    color: #f1d98d;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 38px;
+    margin: 0 auto 20px;
+}
+
+.result-header h1 {
+    font-size: 26px;
+    margin-bottom: 12px;
+}
+
+.result-header p {
+    color: #aab6ca;
+    line-height: 2;
+}
+
+.result-score {
+    text-align: center;
+    background: #101b35;
+    padding: 25px;
+    border-radius: 18px;
+    margin-bottom: 25px;
+}
+
+.result-score span {
+    display: block;
+    color: #aab6ca;
+    margin-bottom: 12px;
+}
+
+.result-score strong {
+    font-size: 45px;
+    color: #f1d98d;
+}
+
+.result-score small {
+    color: #aab6ca;
+    font-size: 17px;
+}
+
+.result-progress {
+    height: 12px;
+    background: #263653;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-top: 18px;
+}
+
+.result-progress-fill {
+    height: 100%;
+    background: #d4a83f;
+    border-radius: 20px;
+}
+
+.result-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 30px;
+}
+
+.result-stat {
+    background: #101b35;
+    border-radius: 14px;
+    padding: 18px;
+    text-align: center;
+}
+
+.result-stat span {
+    display: block;
+    color: #aab6ca;
+    font-size: 13px;
+    margin-bottom: 10px;
+}
+
+.result-stat strong {
+    font-size: 23px;
+    color: #f1d98d;
+}
+
+.result-answers-title {
+    font-size: 19px;
+    margin-bottom: 18px;
+}
+
+.result-answer-item {
+    background: #101b35;
+    border-radius: 13px;
+    padding: 17px;
+    margin-bottom: 12px;
+    border-right: 4px solid #d4a83f;
+}
+
+.result-answer-item.correct {
+    border-right-color: #2ecc71;
+}
+
+.result-answer-item.wrong {
+    border-right-color: #b52b40;
+}
+
+.result-answer-item p {
+    line-height: 1.9;
+    margin: 8px 0;
+}
+
+.result-answer-item .answer-status {
+    font-size: 13px;
+    color: #aab6ca;
+}
+
+.result-answer-item .answer-correct {
+    color: #2ecc71;
+}
+
+.result-answer-item .answer-wrong {
+    color: #ff6578;
+}
+
+.result-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+.result-button {
+    flex: 1;
+    text-align: center;
+    padding: 14px;
+    border-radius: 12px;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.result-button.primary {
+    background: #d4a83f;
+    color: #101b35;
+}
+
+.result-button.secondary {
+    background: #263653;
+    color: #f7f8fb;
+}
+
+@media(max-width:600px) {
+    .result-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .result-actions {
+        flex-direction: column;
+    }
+
+    .result-card {
+        padding: 20px;
+    }
+}
+</style>
+
+<div class="quiz-result-page">
+
+    <div class="result-card">
+
+        <div class="result-header">
+
+            <div class="result-icon">🏆</div>
+
+            <h1>آزمون به پایان رسید!</h1>
+
+            <p>
+                {{ quiz.title }}
+                <br>
+                درس {{ quiz.subject.name }}
+            </p>
+
+        </div>
+
+        <div class="result-score">
+
+            <span>امتیاز کسب‌شده</span>
+
+            <strong>{{ attempt.score }}</strong>
+
+            <small>از {{ total_points }} امتیاز</small>
+
+            <div class="result-progress">
+                <div
+                    class="result-progress-fill"
+                    style="width: {{ percentage }}%;"
+                ></div>
+            </div>
+
+            <p style="margin-top:12px;color:#f1d98d;">
+                درصد موفقیت: {{ percentage }}٪
+            </p>
+
+        </div>
+
+        <div class="result-stats">
+
+            <div class="result-stat">
+                <span>پاسخ صحیح</span>
+                <strong>{{ correct_count }}</strong>
+            </div>
+
+            <div class="result-stat">
+                <span>پاسخ اشتباه</span>
+                <strong>{{ wrong_count }}</strong>
+            </div>
+
+            <div class="result-stat">
+                <span>تعداد سؤال‌ها</span>
+                <strong>{{ attempt.total_questions }}</strong>
+            </div>
+
+        </div>
+
+        <h2 class="result-answers-title">
+            بررسی پاسخ‌های شما
+        </h2>
+
+        {% for answer in answers %}
+
+            <div class="result-answer-item
+                {% if answer.is_correct %}
+                    correct
+                {% else %}
+                    wrong
+                {% endif %}
+            ">
+
+                <strong>
+                    سؤال {{ forloop.counter }}:
+                    {{ answer.question.text }}
+                </strong>
+
+                <p>
+                    پاسخ شما:
+                    {% if answer.selected_choice %}
+                        {{ answer.selected_choice.text }}
+                    {% else %}
+                        بدون پاسخ
+                    {% endif %}
+                </p>
+
+                {% if answer.is_correct %}
+
+                    <div class="answer-status answer-correct">
+                        ✓ پاسخ صحیح
+                    </div>
+
+                {% else %}
+
+                    <div class="answer-status answer-wrong">
+                        ✕ پاسخ اشتباه
+                    </div>
+
+                    <p>
+                        پاسخ صحیح:
+                        {% for choice in answer.question.choices.all %}
+                            {% if choice.is_correct %}
+                                {{ choice.text }}
+                            {% endif %}
+                        {% endfor %}
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+        {% empty %}
+
+            <p>پاسخی برای نمایش وجود ندارد.</p>
+
+        {% endfor %}
+
+        <div class="result-actions">
+
+            <a
+                href="{% url 'subject_detail' quiz.subject.id %}"
+                class="result-button primary"
+            >
+                بازگشت به درس
+            </a>
+
+            <a
+                href="{% url 'dashboard' %}"
+                class="result-button secondary"
+            >
+                داشبورد
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

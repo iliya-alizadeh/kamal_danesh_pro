@@ -1,0 +1,266 @@
+
+{% extends "kamal/base.html" %}
+
+{% block title %}ویرایش درس | کمال دانش{% endblock %}
+
+{% block content %}
+<style>
+.subject-edit-page {
+    direction: rtl;
+    color: var(--text);
+    max-width: 850px;
+    margin: 0 auto;
+    padding: 25px 15px 50px;
+}
+
+.subject-edit-header {
+    margin-bottom: 25px;
+}
+
+.subject-edit-header h1 {
+    font-size: 25px;
+    margin-bottom: 8px;
+}
+
+.subject-edit-header p {
+    color: var(--muted);
+}
+
+.subject-edit-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 25px;
+}
+
+.subject-edit-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.subject-edit-field {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.subject-edit-field.full {
+    grid-column: 1 / -1;
+}
+
+.subject-edit-field label {
+    font-weight: 700;
+    font-size: 14px;
+}
+
+.subject-edit-field input,
+.subject-edit-field select,
+.subject-edit-field textarea {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--background, var(--surface));
+    color: var(--text);
+    font-family: inherit;
+    outline: none;
+}
+
+.subject-edit-field input:focus,
+.subject-edit-field select:focus,
+.subject-edit-field textarea:focus {
+    border-color: var(--primary);
+}
+
+.subject-edit-field textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+
+.subject-preview {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 17px;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    background: var(--background, var(--surface));
+}
+
+.subject-preview-icon {
+    width: 52px;
+    height: 52px;
+    display: grid;
+    place-items: center;
+    border-radius: 14px;
+    font-size: 25px;
+    background: var(--preview-color, #d4a83f);
+}
+
+.subject-preview-name {
+    font-weight: 800;
+}
+
+.subject-edit-actions {
+    grid-column: 1 / -1;
+    display: flex;
+    gap: 12px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+}
+
+.subject-edit-actions button,
+.subject-edit-actions a {
+    border: none;
+    border-radius: 10px;
+    padding: 12px 22px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.subject-save-btn {
+    background: var(--primary);
+    color: white;
+}
+
+.subject-cancel-btn {
+    background: var(--border);
+    color: var(--text);
+}
+
+@media(max-width: 600px) {
+    .subject-edit-form {
+        grid-template-columns: 1fr;
+    }
+
+    .subject-edit-field.full,
+    .subject-edit-actions {
+        grid-column: 1;
+    }
+
+    .subject-edit-card {
+        padding: 17px;
+    }
+}
+</style>
+
+<div class="subject-edit-page">
+
+    <div class="subject-edit-header">
+        <h1>ویرایش درس</h1>
+        <p>اطلاعات درس موردنظر را ویرایش کنید.</p>
+    </div>
+
+    <div class="subject-edit-card">
+
+        <form method="post" class="subject-edit-form">
+            {% csrf_token %}
+
+            <div class="subject-edit-field">
+                <label for="name">نام درس</label>
+                <input
+                    type="text"
+                    id="name"
+                    name="name"
+                    value="{{ subject.name }}"
+                    required
+                >
+            </div>
+
+            <div class="subject-edit-field">
+                <label for="icon">آیکون درس</label>
+                <input
+                    type="text"
+                    id="icon"
+                    name="icon"
+                    value="{{ subject.icon }}"
+                    placeholder="مثلاً 📘"
+                >
+            </div>
+
+            <div class="subject-edit-field">
+                <label for="color">رنگ درس</label>
+                <input
+                    type="color"
+                    id="color"
+                    name="color"
+                    value="{{ subject.color|default:'#d4a83f' }}"
+                >
+            </div>
+
+            <div class="subject-edit-field">
+                <label for="teacher">معلم درس</label>
+                <select id="teacher" name="teacher">
+                    <option value="">بدون معلم</option>
+                    {% for teacher in teachers %}
+                    <option
+                        value="{{ teacher.id }}"
+                        {% if subject.teacher_id == teacher.id %}selected{% endif %}
+                    >
+                        {{ teacher.get_full_name|default:teacher.username }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="subject-edit-field full">
+                <label for="description">توضیحات درس</label>
+                <textarea
+                    id="description"
+                    name="description"
+                    placeholder="توضیحات درس را وارد کنید..."
+                >{{ subject.description }}</textarea>
+            </div>
+
+            <div class="subject-edit-field full">
+                <label>پیش‌نمایش درس</label>
+                <div class="subject-preview">
+                    <div class="subject-preview-icon" id="previewIcon">
+                        {{ subject.icon|default:"📘" }}
+                    </div>
+                    <div class="subject-preview-name" id="previewName">
+                        {{ subject.name }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="subject-edit-actions">
+                <button type="submit" class="subject-save-btn">
+                    ذخیره تغییرات
+                </button>
+
+                <a href="{% url 'admin_subjects' %}" class="subject-cancel-btn">
+                    بازگشت
+                </a>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+<script>
+const nameInput = document.getElementById("name");
+const iconInput = document.getElementById("icon");
+const colorInput = document.getElementById("color");
+
+nameInput.addEventListener("input", function () {
+    document.getElementById("previewName").textContent =
+        this.value || "نام درس";
+});
+
+iconInput.addEventListener("input", function () {
+    document.getElementById("previewIcon").textContent =
+        this.value || "📘";
+});
+
+colorInput.addEventListener("input", function () {
+    document.getElementById("previewIcon").style.background =
+        this.value;
+});
+</script>
+
+{% endblock %}

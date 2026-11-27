@@ -1,0 +1,407 @@
+
+{% extends "kamal/base.html" %}
+
+{% block title %}مدیریت دانش‌آموزان | کمال دانش{% endblock %}
+
+{% block content %}
+
+<style>
+.students-page {
+    direction: rtl;
+    color: #f7f8fb;
+    padding: 24px 12px 45px;
+}
+
+.students-page * {
+    box-sizing: border-box;
+}
+
+.st-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.st-heading h1 {
+    margin: 0 0 8px;
+    font-size: 25px;
+}
+
+.st-heading p {
+    margin: 0;
+    color: #aab3c5;
+    font-size: 13px;
+}
+
+.st-btn {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    border: 0;
+    border-radius: 9px;
+    padding: 10px 14px;
+    text-decoration: none;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: bold;
+    transition: .2s;
+}
+
+.st-btn:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.1);
+}
+
+.st-btn-create {
+    background: #d4a83f;
+    color: #101b35;
+    padding: 12px 18px;
+}
+
+.st-btn-edit {
+    background: #294c80;
+    color: white;
+}
+
+.st-btn-status {
+    background: #176c53;
+    color: white;
+}
+
+.st-btn-delete {
+    background: #b52b40;
+    color: white;
+}
+
+.st-stat {
+    background: #172544;
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 25px;
+    max-width: 260px;
+}
+
+.st-stat span {
+    display: block;
+    color: #b8c2d4;
+    font-size: 13px;
+    margin-bottom: 10px;
+}
+
+.st-stat strong {
+    font-size: 27px;
+    color: #f1d98d;
+}
+
+.st-table-card {
+    background: #172544;
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 15px;
+    overflow: hidden;
+}
+
+.st-table-title {
+    padding: 18px 20px;
+    border-bottom: 1px solid rgba(255,255,255,.08);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.st-table-title h2 {
+    margin: 0;
+    font-size: 17px;
+}
+
+.st-table-title span {
+    color: #aab3c5;
+    font-size: 12px;
+}
+
+.st-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.st-table {
+    width: 100%;
+    min-width: 900px;
+    border-collapse: collapse;
+}
+
+.st-table th,
+.st-table td {
+    padding: 15px 12px;
+    text-align: right;
+    border-bottom: 1px solid rgba(255,255,255,.07);
+    font-size: 13px;
+    vertical-align: middle;
+}
+
+.st-table th {
+    background: rgba(255,255,255,.035);
+    color: #f1d98d;
+    font-weight: bold;
+}
+
+.st-table td {
+    color: #e2e8f0;
+}
+
+.st-table tr:last-child td {
+    border-bottom: 0;
+}
+
+.st-name {
+    color: white;
+    font-weight: bold;
+}
+
+.st-username {
+    direction: ltr;
+    display: inline-block;
+}
+
+.st-status {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.st-active {
+    background: rgba(22,163,74,.15);
+    color: #6ee7a0;
+}
+
+.st-inactive {
+    background: rgba(220,38,38,.15);
+    color: #ff9292;
+}
+
+.st-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.st-actions form {
+    display: inline;
+    margin: 0;
+}
+
+.st-actions .st-btn {
+    padding: 8px 10px;
+    font-size: 11px;
+}
+
+.st-empty {
+    text-align: center !important;
+    padding: 45px 15px !important;
+    color: #aab3c5 !important;
+}
+
+.st-messages {
+    margin-bottom: 18px;
+}
+
+.st-message {
+    padding: 12px 15px;
+    border-radius: 9px;
+    margin-bottom: 8px;
+    background: rgba(212,168,63,.13);
+    color: #f1d98d;
+    font-size: 13px;
+}
+
+@media(max-width: 700px) {
+    .st-heading h1 {
+        font-size: 21px;
+    }
+
+    .st-heading .st-btn {
+        width: 100%;
+    }
+
+    .st-stat {
+        max-width: 100%;
+    }
+}
+</style>
+
+<div class="students-page">
+
+    <div class="st-heading">
+        <div>
+            <h1>مدیریت دانش‌آموزان</h1>
+            <p>
+                مشاهده و مدیریت حساب‌های کاربری دانش‌آموزان کمال دانش
+            </p>
+        </div>
+
+        <a href="{% url 'admin_create_student' %}"
+           class="st-btn st-btn-create">
+            ＋ ثبت دانش‌آموز جدید
+        </a>
+    </div>
+
+    {% if messages %}
+    <div class="st-messages">
+        {% for message in messages %}
+            <div class="st-message">
+                {{ message }}
+            </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="st-stat">
+        <span>تعداد کل دانش‌آموزان</span>
+        <strong>{{ student_count }}</strong>
+    </div>
+
+    <div class="st-table-card">
+
+        <div class="st-table-title">
+            <h2>فهرست دانش‌آموزان</h2>
+            <span>{{ student_count }} دانش‌آموز ثبت‌شده</span>
+        </div>
+
+        <div class="st-table-wrap">
+
+            <table class="st-table">
+
+                <thead>
+                    <tr>
+                        <th>ردیف</th>
+                        <th>نام و نام خانوادگی</th>
+                        <th>نام کاربری</th>
+                        <th>پایه تحصیلی</th>
+                        <th>رشته تحصیلی</th>
+                        <th>مدرسه</th>
+                        <th>وضعیت حساب</th>
+                        <th>عملیات</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for student in students %}
+
+                    <tr>
+
+                        <td>{{ forloop.counter }}</td>
+
+                        <td>
+                            <span class="st-name">
+                                {{ student.get_full_name|default:student.username }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="st-username">
+                                {{ student.username }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {{ student.grade|default:"ثبت نشده" }}
+                        </td>
+
+                        <td>
+                            {{ student.study_field|default:"ثبت نشده" }}
+                        </td>
+
+                        <td>
+                            {{ student.school|default:"ثبت نشده" }}
+                        </td>
+
+                        <td>
+                            {% if student.is_active %}
+                                <span class="st-status st-active">
+                                    فعال
+                                </span>
+                            {% else %}
+                                <span class="st-status st-inactive">
+                                    غیرفعال
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+
+                            <div class="st-actions">
+
+                                <a href="{% url 'admin_edit_student' student.id %}"
+                                   class="st-btn st-btn-edit">
+                                    ویرایش
+                                </a>
+
+                                <form method="post"
+                                      action="{% url 'admin_toggle_user_status' student.id %}">
+
+                                    {% csrf_token %}
+
+                                    <button type="submit"
+                                            class="st-btn st-btn-status">
+                                        {% if student.is_active %}
+                                            غیرفعال‌سازی
+                                        {% else %}
+                                            فعال‌سازی
+                                        {% endif %}
+                                    </button>
+
+                                </form>
+
+                                <form method="post"
+                                      action="{% url 'admin_delete_user' student.id %}"
+                                      onsubmit="return confirm('آیا از حذف این دانش‌آموز اطمینان دارید؟ این عملیات قابل بازگشت نیست.');">
+
+                                    {% csrf_token %}
+
+                                    <input type="hidden"
+                                           name="confirmation"
+                                           value="DELETE">
+
+                                    <button type="submit"
+                                            class="st-btn st-btn-delete">
+                                        حذف
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="8" class="st-empty">
+                            هنوز هیچ دانش‌آموزی ثبت نشده است.
+                            <br><br>
+                            برای شروع روی دکمه ثبت دانش‌آموز جدید کلیک کنید.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

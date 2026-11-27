@@ -1,0 +1,534 @@
+
+{% extends "kamal/base.html" %}
+
+{% block title %}جزئیات آزمون | کمال دانش{% endblock %}
+
+{% block content %}
+
+<style>
+.admin-quiz-detail {
+    direction: rtl;
+    color: #f7f8fb !important;
+    padding: 25px 15px 50px;
+}
+
+.admin-quiz-detail * {
+    box-sizing: border-box;
+}
+
+.admin-quiz-detail h1,
+.admin-quiz-detail h2,
+.admin-quiz-detail h3,
+.admin-quiz-detail p,
+.admin-quiz-detail strong,
+.admin-quiz-detail span,
+.admin-quiz-detail td {
+    color: inherit;
+}
+
+.detail-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.detail-header h1 {
+    font-size: 24px;
+    margin: 0 0 8px;
+    color: #ffffff !important;
+}
+
+.detail-header p {
+    color: #aab3c5 !important;
+    margin: 0;
+    font-size: 13px;
+}
+
+.detail-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.detail-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 10px;
+    padding: 11px 16px;
+    text-decoration: none !important;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 700;
+    transition: .2s;
+}
+
+.detail-btn:hover {
+    opacity: .85;
+    transform: translateY(-1px);
+}
+
+.detail-btn-back {
+    background: #34415e;
+    color: #ffffff !important;
+}
+
+.detail-btn-back:hover {
+    color: #ffffff !important;
+}
+
+.detail-btn-gold {
+    background: #d4a83f;
+    color: #101b35 !important;
+}
+
+.detail-info {
+    background: #172544;
+    border: 1px solid #34415e;
+    border-radius: 16px;
+    padding: 22px;
+    margin-bottom: 22px;
+    color: #f7f8fb !important;
+}
+
+.detail-info h2 {
+    margin: 0 0 18px;
+    font-size: 18px;
+    color: #ffffff !important;
+}
+
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.info-item {
+    padding: 12px;
+    border-radius: 10px;
+    background: rgba(255,255,255,.035);
+    color: #ffffff !important;
+}
+
+.info-item span {
+    display: block;
+    color: #aab3c5 !important;
+    font-size: 12px;
+    margin-bottom: 7px;
+}
+
+.info-item strong {
+    color: #ffffff !important;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.detail-status {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+}
+
+.status-active {
+    background: rgba(46,204,113,.15);
+    color: #5ee69a !important;
+}
+
+.status-inactive {
+    background: rgba(231,76,60,.15);
+    color: #ff8980 !important;
+}
+
+.detail-section-title {
+    font-size: 19px;
+    margin: 30px 0 15px;
+    color: #ffffff !important;
+}
+
+.question-card {
+    background: #172544;
+    border: 1px solid #34415e;
+    border-radius: 15px;
+    padding: 20px;
+    margin-bottom: 15px;
+    color: #ffffff !important;
+}
+
+.question-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 15px;
+}
+
+.question-heading h3 {
+    font-size: 15px;
+    line-height: 1.9;
+    margin: 0;
+    color: #ffffff !important;
+}
+
+.question-points {
+    flex-shrink: 0;
+    background: rgba(212,168,63,.15);
+    color: #f1d98d !important;
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+}
+
+.question-image {
+    max-width: 100%;
+    max-height: 260px;
+    border-radius: 10px;
+    margin: 10px 0;
+    object-fit: contain;
+}
+
+.choice-list {
+    display: grid;
+    gap: 9px;
+    margin-top: 15px;
+}
+
+.choice-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px;
+    background: rgba(255,255,255,.035);
+    border: 1px solid #34415e;
+    border-radius: 9px;
+    font-size: 13px;
+    color: #ffffff !important;
+}
+
+.choice-item span {
+    color: #ffffff !important;
+}
+
+.choice-correct {
+    border-color: #2eaa70;
+    background: rgba(46,204,113,.09);
+}
+
+.choice-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 25px;
+    height: 25px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.08);
+    flex-shrink: 0;
+    font-size: 12px;
+}
+
+.choice-correct .choice-icon {
+    background: #267c56;
+    color: #ffffff !important;
+}
+
+.correct-label {
+    margin-right: auto;
+    color: #5ee69a !important;
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.attempts-wrapper {
+    overflow-x: auto;
+    border: 1px solid #34415e;
+    border-radius: 14px;
+    background: #172544;
+}
+
+.attempts-table {
+    width: 100%;
+    min-width: 650px;
+    border-collapse: collapse;
+    color: #ffffff !important;
+}
+
+.attempts-table th,
+.attempts-table td {
+    text-align: right;
+    padding: 14px;
+    border-bottom: 1px solid #34415e;
+    font-size: 13px;
+    color: #ffffff !important;
+    background: transparent;
+}
+
+.attempts-table th {
+    color: #f1d98d !important;
+    background: #202f4e;
+    font-weight: 700;
+}
+
+.attempts-table tbody tr:hover {
+    background: rgba(255,255,255,.04);
+}
+
+.attempts-table tr:last-child td {
+    border-bottom: none;
+}
+
+.attempt-status {
+    display: inline-block;
+    border-radius: 20px;
+    padding: 5px 9px;
+    font-size: 11px;
+}
+
+.attempt-done {
+    color: #5ee69a !important;
+    background: rgba(46,204,113,.12);
+}
+
+.attempt-pending {
+    color: #f1d98d !important;
+    background: rgba(212,168,63,.12);
+}
+
+.empty-detail {
+    text-align: center;
+    padding: 35px 15px;
+    color: #aab3c5 !important;
+}
+
+@media(max-width: 700px) {
+    .info-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .detail-header h1 {
+        font-size: 21px;
+    }
+
+    .question-heading {
+        flex-direction: column;
+    }
+}
+</style>
+
+<div class="admin-quiz-detail">
+
+    <div class="detail-header">
+        <div>
+            <h1>جزئیات آزمون</h1>
+            <p>بررسی سؤال‌ها، گزینه‌ها و عملکرد دانش‌آموزان</p>
+        </div>
+
+        <div class="detail-actions">
+            <a href="{% url 'admin_quizzes' %}" class="detail-btn detail-btn-back">
+                بازگشت به آزمون‌ها
+            </a>
+        </div>
+    </div>
+
+    <section class="detail-info">
+
+        <h2>{{ quiz.title }}</h2>
+
+        <div class="info-grid">
+
+            <div class="info-item">
+                <span>درس</span>
+                <strong>{{ quiz.subject.name|default:"بدون درس" }}</strong>
+            </div>
+
+            <div class="info-item">
+                <span>سازنده آزمون</span>
+                <strong>
+                    {% if quiz.created_by %}
+                        {{ quiz.created_by.get_full_name|default:quiz.created_by.username }}
+                    {% else %}
+                        نامشخص
+                    {% endif %}
+                </strong>
+            </div>
+
+            <div class="info-item">
+                <span>وضعیت آزمون</span>
+                <strong>
+                    {% if quiz.is_active %}
+                        <span class="detail-status status-active">منتشرشده</span>
+                    {% else %}
+                        <span class="detail-status status-inactive">پیش‌نویس</span>
+                    {% endif %}
+                </strong>
+            </div>
+
+            <div class="info-item">
+                <span>تعداد سؤال‌ها</span>
+                <strong>{{ question_count }}</strong>
+            </div>
+
+            <div class="info-item">
+                <span>تعداد شرکت‌کنندگان</span>
+                <strong>{{ attempt_count }}</strong>
+            </div>
+
+            <div class="info-item">
+                <span>آزمون‌های تکمیل‌شده</span>
+                <strong>{{ completed_count }}</strong>
+            </div>
+
+        </div>
+
+        {% if quiz.description %}
+            <div style="margin-top:20px;line-height:2;font-size:13px;color:#ffffff;">
+                <strong style="color:#f1d98d;">توضیحات آزمون:</strong>
+                <p>{{ quiz.description|linebreaksbr }}</p>
+            </div>
+        {% endif %}
+
+    </section>
+
+    <h2 class="detail-section-title">سؤال‌های آزمون</h2>
+
+    {% for question in questions %}
+
+        <article class="question-card">
+
+            <div class="question-heading">
+                <h3>
+                    سؤال {{ forloop.counter }}:
+                    {{ question.text }}
+                </h3>
+
+                <span class="question-points">
+                    {{ question.points }} امتیاز
+                </span>
+            </div>
+
+            {% if question.image %}
+                <img
+                    src="{{ question.image.url }}"
+                    alt="تصویر سؤال"
+                    class="question-image"
+                >
+            {% endif %}
+
+            <div class="choice-list">
+
+                {% for choice in question.choices.all %}
+
+                    <div class="choice-item {% if choice.is_correct %}choice-correct{% endif %}">
+
+                        <span class="choice-icon">
+                            {% if choice.is_correct %}
+                                ✓
+                            {% else %}
+                                ○
+                            {% endif %}
+                        </span>
+
+                        <span>{{ choice.text }}</span>
+
+                        {% if choice.is_correct %}
+                            <strong class="correct-label">پاسخ صحیح</strong>
+                        {% endif %}
+
+                    </div>
+
+                {% empty %}
+
+                    <p style="color:#aab3c5;font-size:13px;">
+                        برای این سؤال گزینه‌ای ثبت نشده است.
+                    </p>
+
+                {% endfor %}
+
+            </div>
+
+        </article>
+
+    {% empty %}
+
+        <div class="detail-info empty-detail">
+            هنوز سؤالی برای این آزمون ثبت نشده است.
+        </div>
+
+    {% endfor %}
+
+    <h2 class="detail-section-title">وضعیت شرکت‌کنندگان</h2>
+
+    <div class="attempts-wrapper">
+
+        <table class="attempts-table">
+
+            <thead>
+                <tr>
+                    <th>ردیف</th>
+                    <th>نام دانش‌آموز</th>
+                    <th>نام کاربری</th>
+                    <th>امتیاز کسب‌شده</th>
+                    <th>تعداد سؤال</th>
+                    <th>وضعیت</th>
+                    <th>زمان شروع</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for attempt in attempts %}
+
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+
+                        <td>
+                            {{ attempt.student.get_full_name|default:attempt.student.username }}
+                        </td>
+
+                        <td>{{ attempt.student.username }}</td>
+
+                        <td>{{ attempt.score }}</td>
+
+                        <td>{{ attempt.total_questions }}</td>
+
+                        <td>
+                            {% if attempt.is_completed %}
+                                <span class="attempt-status attempt-done">
+                                    تکمیل‌شده
+                                </span>
+                            {% else %}
+                                <span class="attempt-status attempt-pending">
+                                    در حال انجام
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {{ attempt.started_at|date:"Y/m/d H:i" }}
+                        </td>
+                    </tr>
+
+                {% empty %}
+
+                    <tr>
+                        <td colspan="7">
+                            <div class="empty-detail">
+                                هنوز دانش‌آموزی در این آزمون شرکت نکرده است.
+                            </div>
+                        </td>
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

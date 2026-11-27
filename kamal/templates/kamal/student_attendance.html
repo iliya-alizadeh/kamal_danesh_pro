@@ -1,0 +1,843 @@
+
+{% extends "kamal/base.html" %}
+{% load static %}
+
+{% block title %}حضور و غیاب من | کمال دانش{% endblock %}
+
+{% block extra_css %}
+<style>
+.student-attendance {
+    direction: rtl;
+    padding: 18px 0 45px;
+    color: var(--text, #263650);
+}
+
+.student-attendance * {
+    box-sizing: border-box;
+}
+
+.attendance-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    flex-wrap: wrap;
+    margin-bottom: 25px;
+}
+
+.attendance-header h1 {
+    font-size: 25px;
+    font-weight: 900;
+    color: #49356e;
+    margin: 0 0 8px;
+}
+
+.attendance-header p {
+    color: #8990a4;
+    font-size: 13px;
+    margin: 0;
+}
+
+.attendance-back {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 18px;
+    border-radius: 12px;
+    text-decoration: none;
+    color: #674a91;
+    background: #f0e9fa;
+    border: 1px solid #e6d9f6;
+    font-size: 13px;
+    font-weight: 800;
+    transition: .2s;
+}
+
+.attendance-back:hover {
+    background: #e5d8f6;
+    color: #503576;
+}
+
+.attendance-summary {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.attendance-card {
+    position: relative;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid #eee8f5;
+    border-radius: 17px;
+    padding: 19px;
+    box-shadow: 0 5px 20px rgba(67, 45, 99, .045);
+}
+
+.attendance-card::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 4px;
+    height: 100%;
+    background: var(--card-color, #8b68b8);
+}
+
+.attendance-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.attendance-card-title {
+    color: #85869a;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.attendance-card-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--icon-bg, #f0e9fa);
+    color: var(--card-color, #8b68b8);
+    font-size: 18px;
+}
+
+.attendance-card-number {
+    font-size: 29px;
+    line-height: 1.2;
+    font-weight: 900;
+    color: #30334b;
+}
+
+.attendance-card-description {
+    font-size: 11px;
+    color: #a0a0b0;
+    margin-top: 7px;
+}
+
+.attendance-card.total {
+    --card-color: #7952a4;
+    --icon-bg: #f0e8fa;
+}
+
+.attendance-card.present {
+    --card-color: #249b70;
+    --icon-bg: #e6f7ef;
+}
+
+.attendance-card.absent {
+    --card-color: #d65b69;
+    --icon-bg: #fff0f1;
+}
+
+.attendance-card.late {
+    --card-color: #d59a36;
+    --icon-bg: #fff6e6;
+}
+
+.attendance-percentage {
+    background: linear-gradient(120deg, #f2eafb, #faf7ff);
+    border: 1px solid #e8ddf5;
+    border-radius: 18px;
+    padding: 20px 23px;
+    margin-bottom: 23px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.percentage-info h3 {
+    color: #513c75;
+    font-size: 16px;
+    font-weight: 900;
+    margin: 0 0 7px;
+}
+
+.percentage-info p {
+    color: #89839b;
+    font-size: 12px;
+    margin: 0;
+}
+
+.percentage-value {
+    color: #704b9c;
+    font-size: 30px;
+    font-weight: 900;
+    white-space: nowrap;
+}
+
+.percentage-progress {
+    width: 100%;
+    height: 9px;
+    background: #e3d8f0;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-top: 16px;
+}
+
+.percentage-progress span {
+    display: block;
+    height: 100%;
+    width: {{ attendance_percentage|default:0 }}%;
+    max-width: 100%;
+    background: linear-gradient(90deg, #a487ca, #704b9c);
+    border-radius: 20px;
+    transition: width .4s ease;
+}
+
+.attendance-panel {
+    background: #fff;
+    border: 1px solid #eee8f5;
+    border-radius: 18px;
+    padding: 21px;
+    margin-bottom: 22px;
+    box-shadow: 0 5px 20px rgba(67, 45, 99, .04);
+}
+
+.attendance-panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+}
+
+.attendance-panel-header h2 {
+    color: #403453;
+    font-size: 16px;
+    font-weight: 900;
+    margin: 0;
+}
+
+.attendance-panel-header span {
+    font-size: 11px;
+    color: #9992a8;
+}
+
+.attendance-filters {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr 1fr auto;
+    gap: 12px;
+    align-items: end;
+}
+
+.attendance-field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 800;
+    color: #625774;
+    margin-bottom: 8px;
+}
+
+.attendance-field select,
+.attendance-field input {
+    width: 100%;
+    height: 43px;
+    border: 1px solid #e9e3f0;
+    background: #fcfbfe;
+    color: #51465f;
+    border-radius: 10px;
+    padding: 0 12px;
+    outline: none;
+    font-family: inherit;
+    font-size: 12px;
+    transition: .2s;
+}
+
+.attendance-field select:focus,
+.attendance-field input:focus {
+    border-color: #a88bc9;
+    box-shadow: 0 0 0 3px rgba(145, 111, 185, .10);
+}
+
+.attendance-filter-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.attendance-filter-btn,
+.attendance-reset-btn {
+    height: 43px;
+    border-radius: 10px;
+    padding: 0 16px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    white-space: nowrap;
+    border: none;
+}
+
+.attendance-filter-btn {
+    background: #7956a3;
+    color: white;
+}
+
+.attendance-filter-btn:hover {
+    background: #65438d;
+}
+
+.attendance-reset-btn {
+    background: #f2eef7;
+    color: #755c91;
+}
+
+.attendance-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.attendance-table {
+    width: 100%;
+    min-width: 850px;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.attendance-table thead th {
+    background: #f7f3fb;
+    color: #756587;
+    font-size: 11px;
+    font-weight: 900;
+    padding: 14px 12px;
+    text-align: right;
+    white-space: nowrap;
+    border-bottom: 1px solid #eee7f5;
+}
+
+.attendance-table thead th:first-child {
+    border-radius: 0 10px 0 0;
+}
+
+.attendance-table thead th:last-child {
+    border-radius: 10px 0 0 0;
+}
+
+.attendance-table tbody td {
+    padding: 15px 12px;
+    font-size: 12px;
+    color: #565468;
+    border-bottom: 1px solid #f1edf5;
+    vertical-align: middle;
+}
+
+.attendance-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.attendance-table tbody tr:hover {
+    background: #fcfaff;
+}
+
+.subject-name {
+    font-weight: 900;
+    color: #55416f;
+}
+
+.session-name {
+    color: #777186;
+    max-width: 190px;
+}
+
+.teacher-name {
+    font-weight: 700;
+    color: #655b75;
+}
+
+.attendance-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    border-radius: 20px;
+    padding: 6px 11px;
+    font-size: 10px;
+    font-weight: 900;
+    white-space: nowrap;
+}
+
+.attendance-status.present {
+    color: #16835d;
+    background: #e7f7ef;
+}
+
+.attendance-status.absent {
+    color: #c74759;
+    background: #fff0f1;
+}
+
+.attendance-status.late {
+    color: #b47a1e;
+    background: #fff5e3;
+}
+
+.attendance-description {
+    max-width: 190px;
+    color: #8d8798;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+}
+
+.attendance-empty {
+    text-align: center;
+    padding: 55px 20px;
+    color: #9992a8;
+}
+
+.attendance-empty-icon {
+    font-size: 39px;
+    margin-bottom: 13px;
+}
+
+.attendance-empty h3 {
+    color: #625475;
+    font-size: 16px;
+    font-weight: 900;
+    margin: 0 0 8px;
+}
+
+.attendance-empty p {
+    font-size: 12px;
+    margin: 0;
+}
+
+.attendance-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 28px;
+    height: 26px;
+    padding: 0 8px;
+    border-radius: 8px;
+    background: #f0e9f8;
+    color: #7956a3;
+    font-weight: 900;
+    font-size: 11px;
+}
+
+@media (max-width: 900px) {
+    .attendance-summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .attendance-filters {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .student-attendance {
+        padding-top: 10px;
+    }
+
+    .attendance-header h1 {
+        font-size: 21px;
+    }
+
+    .attendance-summary {
+        gap: 10px;
+    }
+
+    .attendance-card {
+        padding: 14px;
+    }
+
+    .attendance-card-number {
+        font-size: 25px;
+    }
+
+    .attendance-percentage {
+        padding: 17px;
+    }
+
+    .percentage-value {
+        font-size: 25px;
+    }
+
+    .attendance-panel {
+        padding: 15px;
+    }
+
+    .attendance-filters {
+        grid-template-columns: 1fr;
+    }
+
+    .attendance-filter-actions {
+        width: 100%;
+    }
+
+    .attendance-filter-btn,
+    .attendance-reset-btn {
+        flex: 1;
+    }
+}
+</style>
+{% endblock %}
+
+
+{% block content %}
+<div class="student-attendance">
+
+    <!-- سربرگ -->
+    <div class="attendance-header">
+        <div>
+            <h1>حضور و غیاب من</h1>
+            <p>
+                در این قسمت می‌توانی سوابق حضور، غیبت و تأخیر خودت را مشاهده کنی.
+            </p>
+        </div>
+
+        <a href="{% url 'dashboard' %}" class="attendance-back">
+            <span>→</span>
+            بازگشت به داشبورد
+        </a>
+    </div>
+
+
+    <!-- کارت های آماری -->
+    <div class="attendance-summary">
+
+        <div class="attendance-card total">
+            <div class="attendance-card-top">
+                <span class="attendance-card-title">کل جلسات ثبت‌شده</span>
+                <div class="attendance-card-icon">▤</div>
+            </div>
+
+            <div class="attendance-card-number">
+                {{ total_count|default:0 }}
+            </div>
+
+            <div class="attendance-card-description">
+                تعداد تمام جلسات آموزشی
+            </div>
+        </div>
+
+
+        <div class="attendance-card present">
+            <div class="attendance-card-top">
+                <span class="attendance-card-title">حضور</span>
+                <div class="attendance-card-icon">✓</div>
+            </div>
+
+            <div class="attendance-card-number">
+                {{ present_count|default:0 }}
+            </div>
+
+            <div class="attendance-card-description">
+                جلساتی که حاضر بوده‌ای
+            </div>
+        </div>
+
+
+        <div class="attendance-card absent">
+            <div class="attendance-card-top">
+                <span class="attendance-card-title">غیبت</span>
+                <div class="attendance-card-icon">×</div>
+            </div>
+
+            <div class="attendance-card-number">
+                {{ absent_count|default:0 }}
+            </div>
+
+            <div class="attendance-card-description">
+                جلساتی که غایب بوده‌ای
+            </div>
+        </div>
+
+
+        <div class="attendance-card late">
+            <div class="attendance-card-top">
+                <span class="attendance-card-title">تأخیر</span>
+                <div class="attendance-card-icon">◷</div>
+            </div>
+
+            <div class="attendance-card-number">
+                {{ late_count|default:0 }}
+            </div>
+
+            <div class="attendance-card-description">
+                جلساتی که با تأخیر رسیده‌ای
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- درصد حضور -->
+    <div class="attendance-percentage">
+        <div style="width: 100%;">
+
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap;">
+                <div class="percentage-info">
+                    <h3>درصد حضور شما</h3>
+                    <p>
+                        درصد حضور بر اساس تعداد جلسات ثبت‌شده محاسبه شده است.
+                    </p>
+                </div>
+
+                <div class="percentage-value">
+                    {{ attendance_percentage|default:0 }}٪
+                </div>
+            </div>
+
+            <div class="percentage-progress">
+                <span></span>
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- فیلترها -->
+    <div class="attendance-panel">
+
+        <div class="attendance-panel-header">
+            <h2>فیلتر سوابق</h2>
+            <span>برای پیدا کردن جلسه موردنظر از فیلترها استفاده کن.</span>
+        </div>
+
+        <form method="get" class="attendance-filters">
+
+            <div class="attendance-field">
+                <label for="subject">درس</label>
+
+                <select name="subject" id="subject">
+                    <option value="">همه درس‌ها</option>
+
+                    {% for subject in subjects %}
+                        <option
+                            value="{{ subject.id }}"
+                            {% if filter_subject == subject.id|stringformat:"s" %}selected{% endif %}
+                        >
+                            {{ subject.name }}
+                        </option>
+                    {% endfor %}
+
+                </select>
+            </div>
+
+
+            <div class="attendance-field">
+                <label for="date">تاریخ جلسه</label>
+
+                <input
+                    type="date"
+                    name="date"
+                    id="date"
+                    value="{{ filter_date }}"
+                >
+            </div>
+
+
+            <div class="attendance-field">
+                <label for="status">وضعیت حضور</label>
+
+                <select name="status" id="status">
+                    <option value="">همه وضعیت‌ها</option>
+
+                    <option
+                        value="present"
+                        {% if filter_status == 'present' %}selected{% endif %}
+                    >
+                        حاضر
+                    </option>
+
+                    <option
+                        value="absent"
+                        {% if filter_status == 'absent' %}selected{% endif %}
+                    >
+                        غایب
+                    </option>
+
+                    <option
+                        value="late"
+                        {% if filter_status == 'late' %}selected{% endif %}
+                    >
+                        با تأخیر
+                    </option>
+
+                </select>
+            </div>
+
+
+            <div class="attendance-filter-actions">
+                <button type="submit" class="attendance-filter-btn">
+                    اعمال فیلتر
+                </button>
+
+                <a
+                    href="{% url 'student_attendance' %}"
+                    class="attendance-reset-btn"
+                >
+                    پاک کردن
+                </a>
+            </div>
+
+        </form>
+
+    </div>
+
+
+    <!-- جدول سوابق -->
+    <div class="attendance-panel">
+
+        <div class="attendance-panel-header">
+            <h2>سوابق حضور و غیاب</h2>
+
+            <span>
+                <span class="attendance-count">
+                    {{ attendances|length }}
+                </span>
+                رکورد نمایش داده‌شده
+            </span>
+        </div>
+
+
+        {% if attendances %}
+
+            <div class="attendance-table-wrapper">
+
+                <table class="attendance-table">
+
+                    <thead>
+                        <tr>
+                            <th>ردیف</th>
+                            <th>درس</th>
+                            <th>عنوان جلسه</th>
+                            <th>تاریخ</th>
+                            <th>ساعت</th>
+                            <th>استاد</th>
+                            <th>وضعیت</th>
+                            <th>توضیحات</th>
+                        </tr>
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for attendance in attendances %}
+
+                            <tr>
+
+                                <td>
+                                    {{ forloop.counter }}
+                                </td>
+
+                                <td>
+                                    <span class="subject-name">
+                                        {{ attendance.subject.name }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <span class="session-name">
+                                        {{ attendance.session_title|default:"جلسه آموزشی" }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    {{ attendance.date|date:"Y/m/d" }}
+                                </td>
+
+                                <td>
+                                    {% if attendance.time %}
+                                        {{ attendance.time|time:"H:i" }}
+                                    {% else %}
+                                        <span style="color:#aaa;">—</span>
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    <span class="teacher-name">
+                                        {% if attendance.teacher %}
+                                            {{ attendance.teacher.get_full_name|default:attendance.teacher.username }}
+                                        {% else %}
+                                            ثبت نشده
+                                        {% endif %}
+                                    </span>
+                                </td>
+
+                                <td>
+
+                                    {% if attendance.status == 'present' %}
+
+                                        <span class="attendance-status present">
+                                            ✓ حاضر
+                                        </span>
+
+                                    {% elif attendance.status == 'absent' %}
+
+                                        <span class="attendance-status absent">
+                                            ✕ غایب
+                                        </span>
+
+                                    {% elif attendance.status == 'late' %}
+
+                                        <span class="attendance-status late">
+                                            ◷ با تأخیر
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+                                <td>
+                                    <div class="attendance-description">
+                                        {{ attendance.description|default:"بدون توضیحات" }}
+                                    </div>
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            {% if total_count > 200 %}
+                <div style="margin-top:15px;color:#9992a8;font-size:11px;text-align:center;">
+                    حداکثر ۲۰۰ رکورد آخر نمایش داده می‌شود.
+                </div>
+            {% endif %}
+
+        {% else %}
+
+            <div class="attendance-empty">
+
+                <div class="attendance-empty-icon">
+                    📋
+                </div>
+
+                <h3>سابقه‌ای پیدا نشد</h3>
+
+                <p>
+                    هنوز حضور و غیابی برای شما ثبت نشده یا فیلترهای انتخابی نتیجه‌ای ندارند.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+{% endblock %}

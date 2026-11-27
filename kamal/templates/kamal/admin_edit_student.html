@@ -1,0 +1,365 @@
+
+{% extends "kamal/base.html" %}
+
+{% block title %}ویرایش دانش‌آموز | کمال دانش{% endblock %}
+
+{% block content %}
+
+<style>
+.edit-student-page {
+    direction: rtl;
+    color: #f7f8fb;
+    padding: 25px 12px 50px;
+}
+
+.edit-student-page * {
+    box-sizing: border-box;
+}
+
+.es-header {
+    margin-bottom: 25px;
+}
+
+.es-header h1 {
+    font-size: 25px;
+    margin: 0 0 9px;
+}
+
+.es-header p {
+    color: #aab3c5;
+    font-size: 13px;
+    margin: 0;
+}
+
+.es-card {
+    background: #172544;
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 16px;
+    padding: 25px;
+    max-width: 950px;
+}
+
+.es-section {
+    margin-bottom: 28px;
+}
+
+.es-section-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #f1d98d;
+    font-size: 16px;
+    font-weight: bold;
+    padding-bottom: 13px;
+    border-bottom: 1px solid rgba(255,255,255,.1);
+    margin-bottom: 20px;
+}
+
+.es-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.es-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.es-field.full {
+    grid-column: 1 / -1;
+}
+
+.es-field label {
+    font-size: 13px;
+    color: #dce3ef;
+    font-weight: bold;
+}
+
+.es-field input,
+.es-field select {
+    width: 100%;
+    background: #101b35;
+    color: white;
+    border: 1px solid #344563;
+    border-radius: 9px;
+    padding: 12px 13px;
+    outline: none;
+    font-family: inherit;
+    font-size: 13px;
+    transition: .2s;
+}
+
+.es-field input:focus,
+.es-field select:focus {
+    border-color: #d4a83f;
+    box-shadow: 0 0 0 3px rgba(212,168,63,.1);
+}
+
+.es-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #101b35;
+    border: 1px solid #344563;
+    padding: 14px;
+    border-radius: 9px;
+}
+
+.es-checkbox input {
+    width: 18px;
+    height: 18px;
+    accent-color: #d4a83f;
+}
+
+.es-checkbox label {
+    cursor: pointer;
+    color: #f1d98d;
+    font-size: 13px;
+}
+
+.es-alert {
+    padding: 12px 15px;
+    border-radius: 9px;
+    margin-bottom: 17px;
+    font-size: 13px;
+    background: rgba(212,168,63,.13);
+    color: #f1d98d;
+}
+
+.es-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding-top: 20px;
+    border-top: 1px solid rgba(255,255,255,.1);
+}
+
+.es-btn {
+    border: 0;
+    border-radius: 9px;
+    padding: 12px 22px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: bold;
+    text-decoration: none;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.es-btn:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.1);
+}
+
+.es-submit {
+    background: #d4a83f;
+    color: #101b35;
+}
+
+.es-cancel {
+    background: #344563;
+    color: white;
+}
+
+@media(max-width: 650px) {
+    .es-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .es-card {
+        padding: 17px;
+    }
+
+    .es-header h1 {
+        font-size: 21px;
+    }
+
+    .es-actions .es-btn {
+        width: 100%;
+        text-align: center;
+    }
+}
+</style>
+
+<div class="edit-student-page">
+
+    <div class="es-header">
+        <h1>ویرایش اطلاعات دانش‌آموز</h1>
+        <p>
+            اطلاعات تحصیلی و حساب کاربری دانش‌آموز را ویرایش کنید.
+        </p>
+    </div>
+
+    <div class="es-card">
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="es-alert">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="es-section">
+
+                <div class="es-section-title">
+                    👤 اطلاعات شخصی
+                </div>
+
+                <div class="es-grid">
+
+                    <div class="es-field">
+                        <label for="first_name">نام</label>
+                        <input
+                            type="text"
+                            id="first_name"
+                            name="first_name"
+                            value="{{ student.first_name }}"
+                        >
+                    </div>
+
+                    <div class="es-field">
+                        <label for="last_name">نام خانوادگی</label>
+                        <input
+                            type="text"
+                            id="last_name"
+                            name="last_name"
+                            value="{{ student.last_name }}"
+                        >
+                    </div>
+
+                    <div class="es-field">
+                        <label for="email">ایمیل</label>
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            value="{{ student.email }}"
+                            dir="ltr"
+                        >
+                    </div>
+
+                    <div class="es-field">
+                        <label for="phone">شماره تلفن</label>
+                        <input
+                            type="text"
+                            id="phone"
+                            name="phone"
+                            value="{{ student.phone|default:'' }}"
+                        >
+                    </div>
+
+                    <div class="es-field full">
+                        <label for="school">مدرسه</label>
+                        <input
+                            type="text"
+                            id="school"
+                            name="school"
+                            value="{{ student.school|default:'' }}"
+                        >
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="es-section">
+
+                <div class="es-section-title">
+                    🎓 اطلاعات تحصیلی
+                </div>
+
+                <div class="es-grid">
+
+                    <div class="es-field">
+                        <label for="grade">پایه تحصیلی</label>
+                        <select id="grade" name="grade">
+                            <option value="">انتخاب پایه</option>
+                            <option value="هفتم" {% if student.grade == "هفتم" %}selected{% endif %}>هفتم</option>
+                            <option value="هشتم" {% if student.grade == "هشتم" %}selected{% endif %}>هشتم</option>
+                            <option value="نهم" {% if student.grade == "نهم" %}selected{% endif %}>نهم</option>
+                            <option value="دهم" {% if student.grade == "دهم" %}selected{% endif %}>دهم</option>
+                            <option value="یازدهم" {% if student.grade == "یازدهم" %}selected{% endif %}>یازدهم</option>
+                            <option value="دوازدهم" {% if student.grade == "دوازدهم" %}selected{% endif %}>دوازدهم</option>
+                            <option value="فارغ‌التحصیل" {% if student.grade == "فارغ‌التحصیل" %}selected{% endif %}>فارغ‌التحصیل</option>
+                        </select>
+                    </div>
+
+                    <div class="es-field">
+                        <label for="study_field">رشته تحصیلی</label>
+                        <select id="study_field" name="study_field">
+                            <option value="">انتخاب رشته</option>
+                            <option value="ریاضی فیزیک" {% if student.study_field == "ریاضی فیزیک" %}selected{% endif %}>ریاضی فیزیک</option>
+                            <option value="علوم تجربی" {% if student.study_field == "علوم تجربی" %}selected{% endif %}>علوم تجربی</option>
+                            <option value="علوم انسانی" {% if student.study_field == "علوم انسانی" %}selected{% endif %}>علوم انسانی</option>
+                            <option value="فنی حرفه‌ای" {% if student.study_field == "فنی حرفه‌ای" %}selected{% endif %}>فنی حرفه‌ای</option>
+                            <option value="کاردانش" {% if student.study_field == "کاردانش" %}selected{% endif %}>کاردانش</option>
+                            <option value="سایر" {% if student.study_field == "سایر" %}selected{% endif %}>سایر</option>
+                        </select>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="es-section">
+
+                <div class="es-section-title">
+                    🔐 اطلاعات حساب کاربری
+                </div>
+
+                <div class="es-grid">
+
+                    <div class="es-field full">
+                        <label for="username">نام کاربری</label>
+                        <input
+                            type="text"
+                            id="username"
+                            name="username"
+                            required
+                            dir="ltr"
+                            value="{{ student.username }}"
+                        >
+                    </div>
+
+                    <div class="es-field full">
+                        <div class="es-checkbox">
+                            <input
+                                type="checkbox"
+                                id="is_active"
+                                name="is_active"
+                                {% if student.is_active %}checked{% endif %}
+                            >
+
+                            <label for="is_active">
+                                حساب کاربری دانش‌آموز فعال باشد
+                            </label>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="es-actions">
+
+                <button type="submit" class="es-btn es-submit">
+                    ذخیره تغییرات
+                </button>
+
+                <a href="{% url 'admin_students' %}"
+                   class="es-btn es-cancel">
+                    بازگشت به فهرست دانش‌آموزان
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

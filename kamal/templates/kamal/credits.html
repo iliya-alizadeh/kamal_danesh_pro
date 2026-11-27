@@ -1,0 +1,175 @@
+
+{% extends "kamal/base.html" %}
+
+{% block title %}تیم سازنده | کمال دانش{% endblock %}
+
+{% block content %}
+
+<style>
+.credits-page {
+    direction: rtl;
+    padding: 30px 20px 55px;
+    color: #f7f8fb;
+}
+
+.credits-heading {
+    text-align: center;
+    margin-bottom: 45px;
+}
+
+.credits-heading .eyebrow {
+    color: #d4a83f;
+    font-size: 12px;
+    letter-spacing: 3px;
+    font-weight: bold;
+}
+
+.credits-heading h1 {
+    color: #f1d98d;
+    font-size: 30px;
+    margin: 15px 0;
+}
+
+.credits-heading p {
+    color: #aebbd0;
+    font-size: 14px;
+    line-height: 2;
+}
+
+.credits-cards {
+    max-width: 900px;
+    margin: auto;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 25px;
+}
+
+.credit-card {
+    position: relative;
+    overflow: hidden;
+    text-align: center;
+    padding: 38px 25px;
+    border-radius: 22px;
+    background: linear-gradient(145deg, #1c2c4c, #101b35);
+    border: 1px solid rgba(212,168,63,.3);
+    transition: .3s;
+}
+
+.credit-card:hover {
+    transform: translateY(-7px);
+    border-color: #d4a83f;
+    box-shadow: 0 15px 35px rgba(0,0,0,.25);
+}
+
+.credit-avatar {
+    width: 90px;
+    height: 90px;
+    margin: 0 auto 22px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #d4a83f, #f1d98d);
+    color: #101b35;
+    font-size: 34px;
+    font-weight: 900;
+    box-shadow: 0 8px 25px rgba(212,168,63,.2);
+}
+
+.credit-role {
+    display: inline-block;
+    direction: ltr;
+    color: #f1d98d;
+    background: rgba(212,168,63,.12);
+    border: 1px solid rgba(212,168,63,.3);
+    border-radius: 30px;
+    padding: 8px 17px;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+.credit-card h2 {
+    color: #ffffff;
+    font-size: 22px;
+    margin: 20px 0 10px;
+}
+
+.credit-card p {
+    color: #aebbd0;
+    font-size: 13px;
+    line-height: 2;
+    margin: 0;
+}
+
+.credits-bottom {
+    max-width: 700px;
+    margin: 40px auto 0;
+    padding: 23px;
+    border-radius: 16px;
+    background: rgba(212,168,63,.07);
+    border: 1px solid rgba(212,168,63,.2);
+    text-align: center;
+    color: #d6ddeb;
+    line-height: 2;
+    font-size: 13px;
+}
+
+@media(max-width: 650px) {
+    .credits-cards {
+        grid-template-columns: 1fr;
+    }
+
+    .credits-heading h1 {
+        font-size: 24px;
+    }
+}
+</style>
+
+<div class="credits-page">
+
+    <div class="credits-heading">
+        <span class="eyebrow">MEET OUR TEAM</span>
+        <h1>تیم سازنده کمال دانش</h1>
+        <p>
+            پشت هر سامانه موفق، تلاش و همکاری یک تیم قرار دارد.
+            <br>
+            با اعضای تیم توسعه کمال دانش آشنا شوید.
+        </p>
+    </div>
+
+    <div class="credits-cards">
+
+        <div class="credit-card">
+            <div class="credit-avatar">ا</div>
+            <span class="credit-role">FRONT-END DEVELOPER</span>
+            <h2>امید رستمی</h2>
+            <p>
+                مسئول طراحی و توسعه رابط کاربری،
+                ظاهر صفحات و تجربه کاربری سامانه
+            </p>
+        </div>
+
+        <div class="credit-card">
+            <div class="credit-avatar">ا</div>
+            <span class="credit-role">BACK-END DEVELOPER</span>
+            <h2>ایلیا طاهرعلیزاده</h2>
+            <p>
+                مسئول توسعه سمت سرور،
+                منطق برنامه و پیاده‌سازی امکانات سامانه
+            </p>
+        </div>
+
+    </div>
+
+    <div class="credits-bottom">
+        <strong>کمال دانش</strong>
+        <br>
+        سامانه آموزش هوشمند دبیرستان پسرانه کمال دانش
+        <br>
+        طراحی و توسعه با همکاری تیم سازنده
+    </div>
+
+</div>
+
+{% endblock %}

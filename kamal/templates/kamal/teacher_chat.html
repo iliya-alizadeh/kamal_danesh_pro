@@ -1,0 +1,498 @@
+
+{% extends "kamal/base.html" %}
+
+{% block title %}گفتگو با دانش‌آموز | کمال دانش{% endblock %}
+
+{% block extra_css %}
+<style>
+.chat-page {
+    direction: rtl;
+    padding: 25px 15px 40px;
+    color: var(--text, #f7f8fb);
+}
+
+.chat-page * {
+    box-sizing: border-box;
+}
+
+.chat-heading {
+    margin-bottom: 22px;
+}
+
+.chat-heading h1 {
+    font-size: 24px;
+    margin: 0 0 8px;
+}
+
+.chat-heading p {
+    font-size: 13px;
+    opacity: .65;
+    margin: 0;
+}
+
+.chat-layout {
+    display: grid;
+    grid-template-columns: 310px minmax(0, 1fr);
+    gap: 18px;
+    min-height: 620px;
+}
+
+.chat-students,
+.chat-main {
+    background: var(--card, #172544);
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 18px;
+    overflow: hidden;
+    min-width: 0;
+}
+
+.chat-students-header {
+    padding: 19px;
+    border-bottom: 1px solid rgba(255,255,255,.08);
+}
+
+.chat-students-header h3 {
+    margin: 0;
+    font-size: 16px;
+}
+
+.chat-student-list {
+    padding: 10px;
+    max-height: 550px;
+    overflow-y: auto;
+}
+
+.chat-student-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px;
+    margin-bottom: 6px;
+    border-radius: 12px;
+    text-decoration: none;
+    color: inherit;
+    transition: .2s;
+}
+
+.chat-student-link:hover,
+.chat-student-link.active {
+    background: rgba(212,168,63,.13);
+}
+
+.chat-student-avatar {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg,#d4a83f,#f1d98d);
+    color: #172544;
+    font-weight: bold;
+}
+
+.chat-student-name {
+    flex: 1;
+    min-width: 0;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.chat-unread {
+    background: #b52b40;
+    color: white;
+    border-radius: 20px;
+    padding: 3px 7px;
+    font-size: 10px;
+}
+
+.chat-main {
+    display: flex;
+    flex-direction: column;
+    min-height: 620px;
+}
+
+.chat-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 17px 20px;
+    border-bottom: 1px solid rgba(255,255,255,.08);
+    background: rgba(255,255,255,.02);
+}
+
+.chat-header-avatar {
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    background: linear-gradient(135deg,#d4a83f,#f1d98d);
+    color: #172544;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 19px;
+}
+
+.chat-header-info strong {
+    display: block;
+    font-size: 14px;
+    margin-bottom: 5px;
+}
+
+.chat-header-info small {
+    font-size: 11px;
+    opacity: .6;
+}
+
+.chat-history {
+    flex: 1;
+    min-height: 350px;
+    max-height: 520px;
+    overflow-y: auto;
+    padding: 25px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    background: rgba(0,0,0,.06);
+}
+
+.chat-empty {
+    margin: auto;
+    text-align: center;
+    opacity: .6;
+    font-size: 13px;
+    line-height: 2;
+}
+
+.message-row {
+    display: flex;
+    width: 100%;
+}
+
+.message-row.mine {
+    justify-content: flex-start;
+}
+
+.message-row.theirs {
+    justify-content: flex-end;
+}
+
+/* حباب پیام‌ها */
+.message-bubble {
+    width: fit-content;
+    min-width: 220px;
+    max-width: min(85%, 600px);
+    padding: 18px 22px;
+    border-radius: 17px;
+    line-height: 2;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+    box-shadow: 0 4px 12px rgba(0,0,0,.08);
+}
+
+.message-row.mine .message-bubble {
+    background: linear-gradient(135deg,#b9e8cf,#d9f5e5);
+    color: #174b35;
+    border-bottom-left-radius: 5px;
+}
+
+.message-row.theirs .message-bubble {
+    background: #263b60;
+    color: #ffffff;
+    border-bottom-right-radius: 5px;
+}
+
+/* تاریخ و ساعت پیام */
+.message-meta {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 13px;
+    padding-top: 9px;
+    border-top: 1px solid rgba(0,0,0,.12);
+    font-size: 11px;
+    opacity: .7;
+}
+
+.chat-form {
+    padding: 16px;
+    border-top: 1px solid rgba(255,255,255,.08);
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    background: rgba(255,255,255,.02);
+}
+
+.chat-input {
+    flex: 1;
+    min-width: 0;
+    min-height: 48px;
+    max-height: 130px;
+    resize: vertical;
+    padding: 13px 15px;
+    border: 1px solid rgba(255,255,255,.13);
+    border-radius: 12px;
+    background: rgba(0,0,0,.12);
+    color: inherit;
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+}
+
+.chat-input:focus {
+    border-color: #d4a83f;
+}
+
+.chat-input::placeholder {
+    color: #9ba7bb;
+}
+
+.chat-send {
+    border: none;
+    border-radius: 12px;
+    padding: 0 20px;
+    height: 48px;
+    background: linear-gradient(135deg,#d4a83f,#f1d98d);
+    color: #172544;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.chat-send:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.05);
+}
+
+.chat-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 17px;
+    text-decoration: none;
+    color: #d4a83f;
+    font-size: 13px;
+}
+
+@media(max-width: 850px) {
+    .chat-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .chat-student-list {
+        max-height: 250px;
+    }
+
+    .chat-main {
+        min-height: 560px;
+    }
+}
+
+@media(max-width: 500px) {
+    .chat-page {
+        padding: 18px 8px 30px;
+    }
+
+    .chat-heading h1 {
+        font-size: 21px;
+    }
+
+    .chat-history {
+        padding: 15px 10px;
+    }
+
+    .message-bubble {
+        min-width: 180px;
+        max-width: 92%;
+        padding: 14px 16px;
+    }
+
+    .chat-form {
+        padding: 10px;
+        gap: 7px;
+    }
+
+    .chat-send {
+        padding: 0 13px;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="chat-page">
+
+    <a href="{% url 'teacher_messages' %}" class="chat-back">
+        ← بازگشت به فهرست پیام‌ها
+    </a>
+
+    <div class="chat-heading">
+        <h1>پیام‌رسان خصوصی</h1>
+        <p>گفتگوی مستقیم با دانش‌آموزان</p>
+    </div>
+
+    <div class="chat-layout">
+
+        <!-- فهرست دانش‌آموزان -->
+        <aside class="chat-students">
+
+            <div class="chat-students-header">
+                <h3>دانش‌آموزان</h3>
+            </div>
+
+            <div class="chat-student-list">
+
+                {% for item in student_items %}
+
+                    <a href="{% url 'teacher_chat' item.student.id %}"
+                       class="chat-student-link {% if item.student.id == student.id %}active{% endif %}">
+
+                        <div class="chat-student-avatar">
+                            {{ item.student.first_name|default:item.student.username|first }}
+                        </div>
+
+                        <div class="chat-student-name">
+                            {{ item.student.get_full_name|default:item.student.username }}
+                        </div>
+
+                        {% if item.unread_count %}
+                            <span class="chat-unread">
+                                {{ item.unread_count }}
+                            </span>
+                        {% endif %}
+
+                    </a>
+
+                {% empty %}
+
+                    <div class="chat-empty">
+                        دانش‌آموزی ثبت نشده است.
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        </aside>
+
+        <!-- پنجره گفتگو -->
+        <section class="chat-main">
+
+            <div class="chat-header">
+
+                <div class="chat-header-avatar">
+                    {{ student.first_name|default:student.username|first }}
+                </div>
+
+                <div class="chat-header-info">
+                    <strong>
+                        {{ student.get_full_name|default:student.username }}
+                    </strong>
+                    <small>گفتگوی خصوصی دانش‌آموز و معلم</small>
+                </div>
+
+            </div>
+
+            <div class="chat-history" id="chatHistory">
+
+                {% for message in conversation %}
+
+                    <div class="message-row {% if message.sender_id == request.user.id %}mine{% else %}theirs{% endif %}">
+
+                        <div class="message-bubble">
+
+                            {{ message.body }}
+
+                            <div class="message-meta">
+                                <span>{{ message.created_at|date:"H:i" }}</span>
+                                <span>{{ message.created_at|date:"Y/m/d" }}</span>
+
+                                {% if message.sender_id == request.user.id %}
+                                    {% if message.is_read %}
+                                        <span>خوانده شد</span>
+                                    {% else %}
+                                        <span>ارسال شد</span>
+                                    {% endif %}
+                                {% endif %}
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                {% empty %}
+
+                    <div class="chat-empty">
+                        هنوز گفتگویی شروع نشده است.
+                        <br>
+                        اولین پیام را ارسال کنید.
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+            <!-- فرم ارسال پیام -->
+            <form method="POST" class="chat-form">
+                {% csrf_token %}
+
+                <textarea
+                    name="body"
+                    class="chat-input"
+                    placeholder="پیام خود را بنویسید..."
+                    rows="1"
+                    maxlength="10000"
+                    required
+                ></textarea>
+
+                <button type="submit" class="chat-send">
+                    ارسال پیام ↗
+                </button>
+
+            </form>
+
+        </section>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const history = document.getElementById("chatHistory");
+
+    if (history) {
+        history.scrollTop = history.scrollHeight;
+    }
+
+    const input = document.querySelector(".chat-input");
+
+    if (input) {
+        input.addEventListener("keydown", function(event) {
+
+            if (event.key === "Enter" && !event.shiftKey) {
+                event.preventDefault();
+
+                if (input.value.trim()) {
+                    input.closest("form").requestSubmit();
+                }
+            }
+
+        });
+    }
+
+});
+</script>
+{% endblock %}

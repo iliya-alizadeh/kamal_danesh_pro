@@ -1,0 +1,310 @@
+
+{% extends "kamal/base.html" %}
+
+{% block title %}پیام‌ها | کمال دانش{% endblock %}
+
+{% block extra_css %}
+<style>
+.messages-page {
+    direction: rtl;
+    padding: 25px 15px 40px;
+    color: var(--text, #f7f8fb);
+}
+
+.messages-page * {
+    box-sizing: border-box;
+}
+
+.messages-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
+    flex-wrap: wrap;
+}
+
+.messages-heading h1 {
+    margin: 0 0 8px;
+    font-size: 25px;
+}
+
+.messages-heading p {
+    margin: 0;
+    opacity: .7;
+    font-size: 13px;
+}
+
+.messages-count {
+    background: rgba(212, 168, 63, .14);
+    color: #d4a83f;
+    padding: 10px 17px;
+    border-radius: 12px;
+    font-size: 13px;
+}
+
+.messages-layout {
+    display: grid;
+    grid-template-columns: 320px minmax(0, 1fr);
+    gap: 20px;
+    min-height: 530px;
+}
+
+.students-panel,
+.empty-chat-panel {
+    background: var(--card, #172544);
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 18px;
+    overflow: hidden;
+}
+
+.students-panel-header {
+    padding: 20px;
+    border-bottom: 1px solid rgba(255,255,255,.08);
+}
+
+.students-panel-header h3 {
+    margin: 0 0 6px;
+    font-size: 17px;
+}
+
+.students-panel-header p {
+    margin: 0;
+    font-size: 12px;
+    opacity: .65;
+}
+
+.students-list {
+    padding: 10px;
+    max-height: 560px;
+    overflow-y: auto;
+}
+
+.student-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px;
+    margin-bottom: 7px;
+    border-radius: 12px;
+    text-decoration: none;
+    color: inherit;
+    transition: .2s;
+}
+
+.student-item:hover {
+    background: rgba(212,168,63,.10);
+}
+
+.student-avatar {
+    width: 43px;
+    height: 43px;
+    min-width: 43px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: linear-gradient(135deg,#d4a83f,#f1d98d);
+    color: #172544;
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.student-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.student-info strong {
+    display: block;
+    font-size: 13px;
+    margin-bottom: 5px;
+}
+
+.student-info small {
+    display: block;
+    font-size: 11px;
+    opacity: .6;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.unread-badge {
+    background: #b52b40;
+    color: white;
+    min-width: 22px;
+    height: 22px;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    padding: 0 6px;
+}
+
+.empty-chat-panel {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 30px;
+}
+
+.empty-chat-content {
+    max-width: 330px;
+}
+
+.empty-chat-icon {
+    width: 90px;
+    height: 90px;
+    margin: 0 auto 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 25px;
+    background: rgba(212,168,63,.12);
+    color: #d4a83f;
+    font-size: 40px;
+}
+
+.empty-chat-content h2 {
+    font-size: 20px;
+    margin: 0 0 12px;
+}
+
+.empty-chat-content p {
+    font-size: 13px;
+    line-height: 2;
+    opacity: .65;
+    margin: 0;
+}
+
+.no-students {
+    padding: 35px 15px;
+    text-align: center;
+    opacity: .65;
+    font-size: 13px;
+    line-height: 2;
+}
+
+@media(max-width: 850px) {
+    .messages-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .students-list {
+        max-height: 350px;
+    }
+
+    .empty-chat-panel {
+        min-height: 300px;
+    }
+}
+
+@media(max-width: 500px) {
+    .messages-page {
+        padding: 18px 8px 30px;
+    }
+
+    .messages-heading h1 {
+        font-size: 21px;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="messages-page">
+
+    <div class="messages-heading">
+        <div>
+            <h1>پیام‌های من</h1>
+            <p>ارتباط مستقیم و خصوصی با دانش‌آموزان</p>
+        </div>
+
+        <div class="messages-count">
+            {{ student_items|length }} دانش‌آموز
+        </div>
+    </div>
+
+    <div class="messages-layout">
+
+        <div class="students-panel">
+
+            <div class="students-panel-header">
+                <h3>دانش‌آموزان</h3>
+                <p>برای شروع گفتگو یک دانش‌آموز را انتخاب کنید.</p>
+            </div>
+
+            <div class="students-list">
+
+                {% for item in student_items %}
+
+                    <a href="{% url 'teacher_chat' item.student.id %}"
+                       class="student-item">
+
+                        <div class="student-avatar">
+                            {{ item.student.first_name|default:item.student.username|first }}
+                        </div>
+
+                        <div class="student-info">
+                            <strong>
+                                {{ item.student.get_full_name|default:item.student.username }}
+                            </strong>
+
+                            <small>
+                                {% if item.last_message %}
+                                    {% if item.last_message.sender_id == request.user.id %}
+                                        شما:
+                                    {% endif %}
+                                    {{ item.last_message.body|truncatechars:35 }}
+                                {% else %}
+                                    هنوز پیامی ارسال نشده است.
+                                {% endif %}
+                            </small>
+                        </div>
+
+                        {% if item.unread_count %}
+                            <span class="unread-badge">
+                                {{ item.unread_count }}
+                            </span>
+                        {% endif %}
+
+                    </a>
+
+                {% empty %}
+
+                    <div class="no-students">
+                        هنوز دانش‌آموزی در سامانه ثبت نشده است.
+                    </div>
+
+                {% endfor %}
+
+            </div>
+        </div>
+
+        <div class="empty-chat-panel">
+
+            <div class="empty-chat-content">
+
+                <div class="empty-chat-icon">✉</div>
+
+                <h2>به بخش پیام‌رسان خوش آمدید</h2>
+
+                <p>
+                    از فهرست سمت راست یک دانش‌آموز را انتخاب کنید
+                    تا بتوانید به‌صورت خصوصی با او گفتگو کنید.
+                    تمام پیام‌های شما ذخیره خواهند شد.
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

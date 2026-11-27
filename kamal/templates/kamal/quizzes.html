@@ -1,0 +1,194 @@
+
+{% extends "kamal/base.html" %}
+
+{% block title %}آزمون‌های من{% endblock %}
+
+{% block extra_css %}
+<style>
+    .quiz-page {
+        direction: rtl;
+        padding: 25px;
+    }
+
+    .quiz-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+    .quiz-heading h2 {
+        color: #172544;
+        font-size: 24px;
+        margin: 0;
+    }
+
+    .quiz-heading p {
+        color: #777;
+        margin-top: 8px;
+    }
+
+    .subject-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 20px;
+    }
+
+    .subject-card {
+        background: white;
+        border-radius: 16px;
+        padding: 24px;
+        box-shadow: 0 4px 18px rgba(0,0,0,.06);
+        border: 1px solid #eee;
+        color: #172544;
+        transition: .25s;
+    }
+
+    .subject-card:hover {
+        transform: translateY(-5px);
+        border-color: #704295;
+        box-shadow: 0 8px 25px rgba(112,66,149,.13);
+    }
+
+    .subject-main-link {
+        display: block;
+        color: inherit;
+        text-decoration: none;
+    }
+
+    .subject-icon {
+        width: 55px;
+        height: 55px;
+        border-radius: 15px;
+        background: #f0e8f8;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 27px;
+        margin-bottom: 18px;
+    }
+
+    .subject-card h3 {
+        font-size: 18px;
+        margin: 0 0 12px;
+    }
+
+    .subject-card p {
+        color: #777;
+        font-size: 13px;
+        margin: 0;
+    }
+
+    .quiz-count {
+        display: inline-block;
+        margin-top: 18px;
+        padding: 7px 12px;
+        border-radius: 20px;
+        background: #f0e8f8;
+        color: #704295;
+        font-size: 12px;
+    }
+
+    .subject-chat-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        margin-top: 17px;
+        padding: 9px 13px;
+        border-radius: 9px;
+        background: #704295;
+        color: white;
+        text-decoration: none;
+        font-size: 12px;
+        transition: .2s;
+    }
+
+    .subject-chat-link:hover {
+        background: #593278;
+        color: white;
+    }
+
+    .teacher-unavailable {
+        display: inline-block;
+        margin-top: 17px;
+        color: #999;
+        font-size: 12px;
+    }
+
+    .empty-state {
+        background: white;
+        padding: 45px 20px;
+        text-align: center;
+        border-radius: 16px;
+        color: #777;
+    }
+
+    @media(max-width:600px) {
+        .quiz-page {
+            padding: 15px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="quiz-page">
+
+    <div class="quiz-heading">
+        <div>
+            <h2>آزمون‌های من</h2>
+            <p>برای مشاهده آزمون‌های هر درس، درس موردنظر را انتخاب کن.</p>
+        </div>
+    </div>
+
+    {% if subjects %}
+        <div class="subject-grid">
+            {% for subject in subjects %}
+                <div class="subject-card">
+
+                    <a href="{% url 'quiz_subject_detail' subject.id %}"
+                       class="subject-main-link">
+
+                        <div class="subject-icon">
+                            {{ subject.icon|default:"📚" }}
+                        </div>
+
+                        <h3>{{ subject.name }}</h3>
+
+                        <p>
+                            {{ subject.description|default:"آزمون‌های آنلاین این درس" }}
+                        </p>
+
+                        <span class="quiz-count">
+                            {{ subject.active_quiz_count }} آزمون منتشرشده
+                        </span>
+
+                    </a>
+
+                    {% if subject.teacher %}
+                        <a href="{% url 'student_chat' subject.teacher.id %}"
+                           class="subject-chat-link">
+                            💬 چت با استاد
+                        </a>
+                    {% else %}
+                        <span class="teacher-unavailable">
+                            استاد برای این درس در دسترس نیست
+                        </span>
+                    {% endif %}
+
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <div style="font-size:45px;margin-bottom:15px;">📝</div>
+            <h3>هنوز آزمونی منتشر نشده است</h3>
+            <p>در حال حاضر آزمون فعالی برای نمایش وجود ندارد.</p>
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}

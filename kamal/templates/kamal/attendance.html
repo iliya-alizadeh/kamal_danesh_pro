@@ -1,0 +1,125 @@
+
+{% extends "kamal/base.html" %}
+
+{% block title %}حضور و غیاب | کمال دانش{% endblock %}
+
+{% block content %}
+
+<div class="kd-welcome-row">
+    <div>
+        <div class="kd-eyebrow">گزارش وضعیت حضور دانش‌آموز</div>
+        <h1>حضور و غیاب 📋</h1>
+        <p>سوابق حضور، غیبت و تأخیر خود را مشاهده کن.</p>
+    </div>
+</div>
+
+<div class="kd-stats">
+
+    <div class="kd-stat">
+        <span class="kd-stat-icon mint">✅</span>
+        <div>
+            <small>تعداد جلسات حاضر</small>
+            <b>{{ present_count|default:0 }}</b>
+        </div>
+    </div>
+
+    <div class="kd-stat">
+        <span class="kd-stat-icon pink">❌</span>
+        <div>
+            <small>تعداد غیبت‌ها</small>
+            <b>{{ absent_count|default:0 }}</b>
+        </div>
+    </div>
+
+    <div class="kd-stat">
+        <span class="kd-stat-icon amber">⏰</span>
+        <div>
+            <small>تعداد تأخیرها</small>
+            <b>{{ late_count|default:0 }}</b>
+        </div>
+    </div>
+
+    <div class="kd-stat">
+        <span class="kd-stat-icon blue">📊</span>
+        <div>
+            <small>کل جلسات</small>
+            <b>{{ total_count|default:0 }}</b>
+        </div>
+    </div>
+
+</div>
+
+<section class="kd-content-panel">
+
+    <div class="kd-section-head">
+        <h3>جدول حضور و غیاب</h3>
+        <small>سوابق ثبت‌شده توسط مدرس</small>
+    </div>
+
+    <div class="kd-table-wrap">
+
+        <table class="kd-table">
+
+            <thead>
+                <tr>
+                    <th>ردیف</th>
+                    <th>نام درس</th>
+                    <th>نام استاد</th>
+                    <th>تاریخ</th>
+                    <th>ساعت</th>
+                    <th>وضعیت حضور</th>
+                    <th>توضیحات</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for attendance in attendances %}
+
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+
+                    <td>{{ attendance.subject.name }}</td>
+
+                    <td>
+                        {{ attendance.teacher.get_full_name|default:attendance.teacher.username }}
+                    </td>
+
+                    <td>{{ attendance.date|date:"Y/m/d" }}</td>
+
+                    <td>{{ attendance.time|default:"—" }}</td>
+
+                    <td>
+                        {% if attendance.status == "present" %}
+                            <span>حاضر</span>
+                        {% elif attendance.status == "absent" %}
+                            <span>غایب</span>
+                        {% elif attendance.status == "late" %}
+                            <span>تأخیر</span>
+                        {% else %}
+                            <span>{{ attendance.get_status_display }}</span>
+                        {% endif %}
+                    </td>
+
+                    <td>{{ attendance.description|default:"—" }}</td>
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="7">
+                        هنوز سابقه‌ای برای حضور و غیاب ثبت نشده است.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+{% endblock %}

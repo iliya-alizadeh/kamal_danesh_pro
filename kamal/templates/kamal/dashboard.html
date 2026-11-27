@@ -1,0 +1,798 @@
+
+{% extends "kamal/base.html" %}
+{% load static %}
+
+{% block title %}خانه دانش‌آموز | کمال دانش{% endblock %}
+
+{% block extra_css %}
+<style>
+.student-dashboard {
+    direction: rtl;
+    color: var(--text, #263650);
+    padding: 10px 0 40px;
+}
+
+.student-dashboard * { box-sizing: border-box; }
+
+.student-banner {
+    width: 100%;
+    height: 230px;
+    position: relative;
+    overflow: hidden;
+    border-radius: 20px;
+    margin-bottom: 24px;
+    background: #fff;
+    border: 1px solid rgba(139,121,209,.2);
+}
+
+.student-banner img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: contain;
+    padding: 15px;
+}
+
+.student-banner-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 30px;
+    background: linear-gradient(90deg, rgba(38,35,75,.05), rgba(38,35,75,.55));
+    color: #fff;
+    pointer-events: none;
+}
+
+.student-banner-overlay span {
+    font-size: 12px;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.student-banner-overlay h2 {
+    font-size: 25px;
+    margin: 0 0 10px;
+}
+
+.student-banner-overlay p {
+    font-size: 13px;
+    margin: 0;
+}
+
+.student-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.student-stat-card {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    min-height: 115px;
+    padding: 19px;
+    border-radius: 16px;
+    background: var(--surface, #fff);
+    border: 1px solid var(--border, #e6eaf0);
+    box-shadow: 0 5px 18px rgba(30,40,70,.035);
+}
+
+.student-stat-icon {
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
+    display: grid;
+    place-items: center;
+    border-radius: 14px;
+    font-size: 22px;
+}
+
+.student-stat-card:nth-child(1) .student-stat-icon { background: #eee8ff; }
+.student-stat-card:nth-child(2) .student-stat-icon { background: #e5efff; }
+.student-stat-card:nth-child(3) .student-stat-icon { background: #e5f5ec; }
+.student-stat-card:nth-child(4) .student-stat-icon { background: #fff1df; }
+.student-stat-card:nth-child(5) .student-stat-icon { background: #eee8ff; }
+
+.student-stat-info { min-width: 0; }
+
+.student-stat-info span {
+    display: block;
+    color: var(--muted, #8992a1);
+    font-size: 12px;
+    margin-bottom: 7px;
+}
+
+.student-stat-info strong {
+    display: block;
+    color: var(--text, #263650);
+    font-size: 25px;
+    font-weight: 800;
+}
+
+.student-section {
+    margin-top: 25px;
+    padding: 22px;
+    background: var(--surface, #fff);
+    border: 1px solid var(--border, #e6eaf0);
+    border-radius: 17px;
+    box-shadow: 0 5px 18px rgba(30,40,70,.025);
+}
+
+.student-section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.student-section-heading h2 {
+    font-size: 18px;
+    margin: 0 0 7px;
+}
+
+.student-section-heading p {
+    color: var(--muted, #8992a1);
+    font-size: 12px;
+    margin: 0;
+}
+
+.student-section-label {
+    display: block;
+    color: #8b79d1;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    margin-bottom: 7px;
+}
+
+.student-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.student-table {
+    width: 100%;
+    min-width: 750px;
+    border-collapse: collapse;
+    text-align: right;
+}
+
+.student-table thead th {
+    padding: 15px 13px;
+    background: #f0edfc;
+    color: #625394;
+    font-size: 12px;
+    font-weight: 800;
+    white-space: nowrap;
+    border-bottom: 1px solid #e3ddf8;
+}
+
+.student-table tbody td {
+    padding: 15px 13px;
+    border-bottom: 1px solid var(--border, #e9edf2);
+    font-size: 12px;
+    color: var(--text, #263650);
+    vertical-align: middle;
+}
+
+.student-table tbody tr:last-child td { border-bottom: none; }
+.student-table tbody tr:hover { background: rgba(169,155,232,.06); }
+.student-table strong { font-weight: 700; }
+
+.student-empty {
+    text-align: center !important;
+    padding: 30px 15px !important;
+    color: var(--muted, #8992a1) !important;
+}
+
+.student-chat-button,
+.student-password-button,
+.student-attendance-button,
+.student-exam-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 13px;
+    border: none;
+    border-radius: 8px;
+    background: #eee9ff;
+    color: #705db5;
+    text-decoration: none;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.student-chat-button:hover,
+.student-password-button:hover,
+.student-attendance-button:hover,
+.student-exam-button:hover {
+    background: #dfd6ff;
+    transform: translateY(-1px);
+}
+
+.student-password-button {
+    background: #e7efff;
+    color: #4e70a8;
+}
+
+.student-password-button:hover { background: #d7e5ff; }
+
+.student-exam-button {
+    background: #7965bd;
+    color: #fff;
+    padding: 9px 15px;
+}
+
+.student-exam-button:hover { background: #6652a8; }
+
+.student-exam-button.continue {
+    background: #e8f1ff;
+    color: #426da8;
+}
+
+.student-exam-button.continue:hover { background: #d9e8ff; }
+
+.student-teacher-comment {
+    color: #7969b0;
+    line-height: 1.8;
+    max-width: 230px;
+}
+
+.student-pending {
+    color: #9a8dba;
+    font-size: 11px;
+}
+
+.student-score {
+    color: #258354 !important;
+    font-weight: 800;
+    direction: ltr;
+    white-space: nowrap;
+}
+
+.student-status {
+    display: inline-block;
+    padding: 6px 11px;
+    border-radius: 20px;
+    background: #e8f5ed;
+    color: #258354;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.student-status.completed {
+    background: #e8f5ed;
+    color: #258354;
+}
+
+.student-status.available {
+    background: #eee9ff;
+    color: #705db5;
+}
+
+.student-status.started {
+    background: #fff3dc;
+    color: #a87520;
+}
+
+.student-profile-name {
+    font-weight: 800;
+    color: #65549d;
+}
+
+.student-attendance-panel {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+    padding: 22px;
+    border-radius: 14px;
+    background: linear-gradient(110deg, #f3efff, #f8f6ff);
+    border: 1px solid #e8e0ff;
+}
+
+.student-attendance-description {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.student-attendance-icon {
+    width: 55px;
+    height: 55px;
+    min-width: 55px;
+    display: grid;
+    place-items: center;
+    border-radius: 16px;
+    background: #e5dcff;
+    font-size: 25px;
+}
+
+.student-attendance-description h3 {
+    color: #625394;
+    font-size: 15px;
+    margin: 0 0 7px;
+}
+
+.student-attendance-description p {
+    color: #8980a7;
+    font-size: 12px;
+    line-height: 1.8;
+    margin: 0;
+}
+
+.student-attendance-button {
+    background: #7965bd;
+    color: #fff;
+    padding: 11px 18px;
+    font-size: 12px;
+}
+
+.student-attendance-button:hover { background: #6652a8; }
+
+.student-exam-description {
+    color: var(--muted, #8992a1);
+    font-size: 11px;
+    line-height: 1.8;
+    margin-top: 5px;
+}
+
+.student-exam-points {
+    display: inline-block;
+    padding: 6px 9px;
+    border-radius: 7px;
+    background: #f1edfc;
+    color: #705db5;
+    font-weight: 800;
+    direction: ltr;
+    white-space: nowrap;
+}
+
+@media(max-width: 1000px) {
+    .student-stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media(max-width: 650px) {
+    .student-dashboard { padding-top: 5px; }
+
+    .student-banner {
+        height: 180px;
+        border-radius: 14px;
+    }
+
+    .student-banner-overlay { padding: 18px; }
+    .student-banner-overlay h2 { font-size: 19px; }
+    .student-banner-overlay p { font-size: 11px; }
+
+    .student-stats-grid { gap: 10px; }
+
+    .student-stat-card {
+        min-height: 95px;
+        padding: 12px;
+        gap: 9px;
+    }
+
+    .student-stat-icon {
+        width: 39px;
+        height: 39px;
+        min-width: 39px;
+        font-size: 18px;
+    }
+
+    .student-stat-info span { font-size: 10px; }
+    .student-stat-info strong { font-size: 21px; }
+    .student-section { padding: 15px; }
+    .student-section-heading h2 { font-size: 16px; }
+    .student-attendance-panel { align-items: stretch; }
+    .student-attendance-button { width: 100%; }
+}
+
+@media(max-width: 380px) {
+    .student-stats-grid { grid-template-columns: 1fr; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="student-dashboard">
+
+    <!-- بنر خوش‌آمدگویی -->
+    <section class="student-banner">
+        <img
+            src="{% static 'img/download-kamal-lego.jpg' %}"
+            alt="لوگوی کمال دانش"
+        >
+
+        <div class="student-banner-overlay">
+            <span>به کمال دانش خوش آمدی</span>
+            <h2>مسیر موفقیت از اینجا شروع می‌شود</h2>
+            <p>مطالعه کن، پیشرفت کن و نتیجه تلاش‌هایت را ببین.</p>
+        </div>
+    </section>
+
+    <!-- کارت‌های آماری -->
+    <section class="student-stats-grid">
+
+        <div class="student-stat-card">
+            <div class="student-stat-icon">💬</div>
+            <div class="student-stat-info">
+                <span>پیام‌های خوانده‌نشده</span>
+                <strong>{{ unread_messages_count|default:0 }}</strong>
+            </div>
+        </div>
+
+        <div class="student-stat-card">
+            <div class="student-stat-icon">📚</div>
+            <div class="student-stat-info">
+                <span>تعداد درس‌ها</span>
+                <strong>{{ subjects.count }}</strong>
+            </div>
+        </div>
+
+        <div class="student-stat-card">
+            <div class="student-stat-icon">👨‍🏫</div>
+            <div class="student-stat-info">
+                <span>تعداد معلم‌ها</span>
+                <strong>{{ teachers_count|default:0 }}</strong>
+            </div>
+        </div>
+
+        <div class="student-stat-card">
+            <div class="student-stat-icon">📝</div>
+            <div class="student-stat-info">
+                <span>آزمون‌های فعال</span>
+                <strong>{{ quizzes_count|default:0 }}</strong>
+            </div>
+        </div>
+
+        <div class="student-stat-card">
+            <div class="student-stat-icon">📅</div>
+            <div class="student-stat-info">
+                <span>سوابق حضور و غیاب</span>
+                <strong>{{ attendance_count|default:0 }}</strong>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- حضور و غیاب -->
+    <section class="student-section">
+        <div class="student-section-heading">
+            <div>
+                <span class="student-section-label">MY ATTENDANCE</span>
+                <h2>حضور و غیاب من 📅</h2>
+                <p>مشاهده وضعیت حضور، غیبت و تأخیر در جلسات درسی</p>
+            </div>
+        </div>
+
+        <div class="student-attendance-panel">
+            <div class="student-attendance-description">
+                <div class="student-attendance-icon">📋</div>
+                <div>
+                    <h3>گزارش حضور و غیاب</h3>
+                    <p>
+                        در این قسمت می‌توانی سوابق حضور و غیاب خودت را
+                        به تفکیک درس و جلسه مشاهده کنی.
+                    </p>
+                </div>
+            </div>
+
+            <a href="{% url 'student_attendance' %}" class="student-attendance-button">
+                مشاهده سوابق حضور و غیاب ←
+            </a>
+        </div>
+    </section>
+
+    <!-- درس‌ها -->
+    <section class="student-section">
+
+        <div class="student-section-heading">
+            <div>
+                <span class="student-section-label">MY SUBJECTS</span>
+                <h2>نام درس‌ها 📚</h2>
+                <p>درس‌ها، استادهای مربوط و راه ارتباط با آن‌ها</p>
+            </div>
+        </div>
+
+        <div class="student-table-wrapper">
+            <table class="student-table">
+                <thead>
+                    <tr>
+                        <th>نام درس</th>
+                        <th>نام استاد</th>
+                        <th>تعداد آزمون</th>
+                        <th>ارتباط با استاد</th>
+                        <th>نظر استاد</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for subject in subjects %}
+                    <tr>
+                        <td><strong>{{ subject.name }}</strong></td>
+
+                        <td>
+                            {% if subject.teacher %}
+                                {{ subject.teacher.get_full_name|default:subject.teacher.username }}
+                            {% else %}
+                                <span class="student-pending">تعیین نشده</span>
+                            {% endif %}
+                        </td>
+
+                        <td>{{ subject.quizzes.count }}</td>
+
+                        <td>
+                            {% if subject.teacher %}
+                                <a
+                                    href="{% url 'student_chat' subject.teacher.id %}"
+                                    class="student-chat-button"
+                                    title="گفت‌وگو با استاد {{ subject.teacher.get_full_name|default:subject.teacher.username }}"
+                                >
+                                    💬 چت با استاد
+                                </a>
+                            {% else %}
+                                <span class="student-pending">در دسترس نیست</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <span class="student-pending">هنوز نظری ثبت نشده</span>
+                        </td>
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="student-empty">
+                            هنوز درسی برای نمایش ثبت نشده است.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- آزمون‌های فعال و قابل شرکت -->
+    <section class="student-section">
+
+        <div class="student-section-heading">
+            <div>
+                <span class="student-section-label">AVAILABLE EXAMS</span>
+                <h2>آزمون‌های قابل شرکت ✍️</h2>
+                <p>آزمون‌هایی که استاد منتشر کرده و می‌توانی در آن‌ها شرکت کنی.</p>
+            </div>
+        </div>
+
+        <div class="student-table-wrapper">
+            <table class="student-table">
+                <thead>
+                    <tr>
+                        <th>نام آزمون</th>
+                        <th>نام درس</th>
+                        <th>استاد</th>
+                        <th>تعداد سؤال</th>
+                        <th>وضعیت</th>
+                        <th>عملیات</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for quiz in available_quizzes %}
+                    <tr>
+                        <td>
+                            <strong>{{ quiz.title }}</strong>
+                            {% if quiz.description %}
+                                <div class="student-exam-description">
+                                    {{ quiz.description|truncatechars:90 }}
+                                </div>
+                            {% endif %}
+                        </td>
+
+                        <td>{{ quiz.subject.name|default:"—" }}</td>
+
+                        <td>
+                            {% if quiz.subject.teacher %}
+                                {{ quiz.subject.teacher.get_full_name|default:quiz.subject.teacher.username }}
+                            {% elif quiz.created_by %}
+                                {{ quiz.created_by.get_full_name|default:quiz.created_by.username }}
+                            {% else %}
+                                <span class="student-pending">تعیین نشده</span>
+                            {% endif %}
+                        </td>
+
+                        <td>{{ quiz.question_count }}</td>
+
+                        <td>
+                            {% if quiz.has_completed_attempt %}
+                                <span class="student-status completed">تکمیل شده</span>
+                            {% elif quiz.has_attempt %}
+                                <span class="student-status started">شروع شده</span>
+                            {% else %}
+                                <span class="student-status available">آماده شرکت</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if quiz.has_completed_attempt %}
+                                <a
+                                    href="{% url 'quiz_result' quiz.id %}"
+                                    class="student-exam-button continue"
+                                >
+                                    مشاهده نتیجه ←
+                                </a>
+                            {% elif quiz.has_attempt %}
+                                <a
+                                    href="{% url 'student_quiz_start' quiz.id %}"
+                                    class="student-exam-button continue"
+                                >
+                                    ادامه آزمون ←
+                                </a>
+                            {% else %}
+                                <a
+                                    href="{% url 'student_quiz_start' quiz.id %}"
+                                    class="student-exam-button"
+                                >
+                                    شرکت در آزمون ←
+                                </a>
+                            {% endif %}
+                        </td>
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="student-empty">
+                            <div>
+                                <strong>در حال حاضر آزمون فعالی وجود ندارد.</strong>
+                                <p>پس از انتشار آزمون توسط استاد، آزمون‌ها در این قسمت نمایش داده می‌شوند.</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- نتایج آزمون‌های تکمیل‌شده -->
+    <section class="student-section">
+
+        <div class="student-section-heading">
+            <div>
+                <span class="student-section-label">MY EXAM RESULTS</span>
+                <h2>نتایج آزمون‌های من 🏆</h2>
+                <p>نتایج آزمون‌هایی که تکمیل کرده‌ای و در سامانه ثبت شده‌اند.</p>
+            </div>
+        </div>
+
+        <div class="student-table-wrapper">
+            <table class="student-table">
+                <thead>
+                    <tr>
+                        <th>نام آزمون</th>
+                        <th>نام درس</th>
+                        <th>امتیاز کسب‌شده</th>
+                        <th>نام استاد</th>
+                        <th>تاریخ آزمون</th>
+                        <th>نظر استاد</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for attempt in quiz_attempts %}
+                    <tr>
+                        <td><strong>{{ attempt.quiz.title }}</strong></td>
+
+                        <td>{{ attempt.quiz.subject.name|default:"—" }}</td>
+
+                        <td class="student-score">
+                            {{ attempt.score }} از {{ attempt.total_points }}
+                            <br>
+                            <span>{{ attempt.normalized_score|floatformat:2 }} از ۲۰</span>
+                        </td>
+
+                        <td>
+                            {% if attempt.quiz.subject.teacher %}
+                                {{ attempt.quiz.subject.teacher.get_full_name|default:attempt.quiz.subject.teacher.username }}
+                            {% elif attempt.quiz.created_by %}
+                                {{ attempt.quiz.created_by.get_full_name|default:attempt.quiz.created_by.username }}
+                            {% else %}
+                                <span class="student-pending">تعیین نشده</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if attempt.completed_at %}
+                                {{ attempt.completed_at|date:"Y/m/d" }}
+                            {% else %}
+                                {{ attempt.started_at|date:"Y/m/d" }}
+                            {% endif %}
+                        </td>
+
+                        <td class="student-teacher-comment">
+                            {% if attempt.teacher_comment %}
+                                {{ attempt.teacher_comment }}
+                            {% else %}
+                                <span class="student-pending">هنوز نظری ثبت نشده</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="student-empty">
+                            هنوز آزمون تکمیل‌شده‌ای ثبت نکرده‌ای.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- وضعیت دانش‌آموز -->
+    <section class="student-section">
+
+        <div class="student-section-heading">
+            <div>
+                <span class="student-section-label">STUDENT PROFILE</span>
+                <h2>وضعیت دانش‌آموز 👤</h2>
+                <p>اطلاعات تحصیلی و وضعیت حساب کاربری</p>
+            </div>
+        </div>
+
+        <div class="student-table-wrapper">
+            <table class="student-table">
+                <thead>
+                    <tr>
+                        <th>نام دانش‌آموز</th>
+                        <th>پایه تحصیلی</th>
+                        <th>رشته تحصیلی</th>
+                        <th>وضعیت دانش‌آموز</th>
+                        <th>تغییر رمز پنل</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr>
+                        <td class="student-profile-name">
+                            {{ user.get_full_name|default:user.username }}
+                        </td>
+
+                        <td>{{ user.grade|default:"ثبت نشده" }}</td>
+                        <td>{{ user.study_field|default:"ثبت نشده" }}</td>
+
+                        <td>
+                            {% if user.student_status %}
+                                <span class="student-status">{{ user.student_status }}</span>
+                            {% else %}
+                                <span class="student-pending">ثبت نشده</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <a href="#" class="student-password-button">
+                                🔐 تغییر رمز
+                            </a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+</div>
+{% endblock %}

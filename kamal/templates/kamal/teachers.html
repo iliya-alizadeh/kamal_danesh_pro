@@ -1,0 +1,306 @@
+
+{% extends "kamal/base.html" %}
+
+{% block title %}اساتید | کمال دانش{% endblock %}
+
+{% block content %}
+
+<style>
+.teachers-page {
+    direction: rtl;
+    color: #f7f8fb;
+    padding: 35px 20px 60px;
+    max-width: 1250px;
+    margin: 0 auto;
+}
+
+.teachers-page * {
+    box-sizing: border-box;
+}
+
+.teachers-hero {
+    position: relative;
+    overflow: hidden;
+    padding: 38px 35px;
+    border-radius: 22px;
+    background: linear-gradient(125deg, #101b35, #24375d);
+    border: 1px solid rgba(212, 168, 63, .25);
+    margin-bottom: 35px;
+}
+
+.teachers-hero::before {
+    content: "";
+    position: absolute;
+    width: 230px;
+    height: 230px;
+    border: 1px solid rgba(212, 168, 63, .18);
+    border-radius: 50%;
+    left: -70px;
+    top: -110px;
+}
+
+.teachers-eyebrow {
+    color: #d4a83f;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+    display: block;
+}
+
+.teachers-hero h1 {
+    color: #fff;
+    font-size: 29px;
+    font-weight: 900;
+    margin: 0 0 12px;
+}
+
+.teachers-hero p {
+    color: #d4dbea;
+    font-size: 14px;
+    line-height: 2;
+    margin: 0;
+}
+
+.teachers-summary {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+.teachers-summary-icon {
+    width: 43px;
+    height: 43px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 13px;
+    background: rgba(212, 168, 63, .15);
+    color: #f1d98d;
+    font-size: 20px;
+}
+
+.teachers-summary strong {
+    display: block;
+    color: #fff;
+    font-size: 20px;
+}
+
+.teachers-summary span {
+    display: block;
+    color: #c3ccdc;
+    font-size: 12px;
+    margin-top: 3px;
+}
+
+.teachers-section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.teachers-section-heading h2 {
+    color: #172544;
+    font-size: 20px;
+    font-weight: 900;
+    margin: 0;
+}
+
+.teachers-section-heading span {
+    color: #7d8799;
+    font-size: 12px;
+}
+
+.teachers-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.teacher-card {
+    background: #fff;
+    border: 1px solid #e7ebf1;
+    border-radius: 19px;
+    padding: 24px;
+    color: #263650;
+    transition: transform .25s ease, box-shadow .25s ease;
+}
+
+.teacher-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 14px 35px rgba(16, 27, 53, .11);
+}
+
+.teacher-card-top {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.teacher-avatar {
+    width: 58px;
+    height: 58px;
+    min-width: 58px;
+    border-radius: 17px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(140deg, #172544, #344c76);
+    color: #f1d98d;
+    font-size: 23px;
+    font-weight: 900;
+}
+
+.teacher-identity h3 {
+    color: #172544;
+    font-size: 16px;
+    font-weight: 900;
+    margin: 0 0 7px;
+    overflow-wrap: anywhere;
+}
+
+.teacher-role {
+    display: inline-block;
+    color: #258354;
+    background: #edf6f0;
+    border-radius: 20px;
+    padding: 4px 10px;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.teachers-empty {
+    background: #fff;
+    border: 1px dashed #cbd3df;
+    border-radius: 18px;
+    text-align: center;
+    padding: 55px 20px;
+    color: #778398;
+    grid-column: 1 / -1;
+}
+
+.teachers-empty-icon {
+    font-size: 38px;
+    margin-bottom: 13px;
+}
+
+.teachers-empty h3 {
+    color: #172544;
+    font-size: 17px;
+    margin: 0 0 8px;
+}
+
+.teachers-empty p {
+    font-size: 13px;
+    margin: 0;
+}
+
+@media (max-width: 950px) {
+    .teachers-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .teachers-page {
+        padding: 22px 13px 40px;
+    }
+
+    .teachers-hero {
+        padding: 28px 22px;
+        border-radius: 17px;
+    }
+
+    .teachers-hero h1 {
+        font-size: 23px;
+    }
+
+    .teachers-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .teacher-card {
+        padding: 20px;
+    }
+
+    .teachers-section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 7px;
+    }
+}
+</style>
+
+<div class="teachers-page">
+
+    <section class="teachers-hero">
+        <span class="teachers-eyebrow">KAMAL DANESH • OUR EDUCATORS</span>
+
+        <h1>اساتید کمال دانش</h1>
+
+        <p>
+            با اساتید مجموعه کمال دانش آشنا شوید.
+            معلمانی متخصص و همراه در مسیر یادگیری و پیشرفت تحصیلی.
+        </p>
+
+        <div class="teachers-summary">
+            <div class="teachers-summary-icon">♙</div>
+            <div>
+                <strong>{{ teachers.count }}</strong>
+                <span>استاد مجموعه</span>
+            </div>
+        </div>
+    </section>
+
+    <div class="teachers-section-heading">
+        <h2>معرفی اساتید</h2>
+        <span>اعضای تیم آموزشی کمال دانش</span>
+    </div>
+
+    <div class="teachers-grid">
+
+        {% for teacher in teachers %}
+
+            <article class="teacher-card">
+
+                <div class="teacher-card-top">
+
+                    <div class="teacher-avatar">
+                        {{ teacher.first_name|default:teacher.username|first }}
+                    </div>
+
+                    <div class="teacher-identity">
+
+                        <h3>
+                            {{ teacher.get_full_name|default:teacher.username }}
+                        </h3>
+
+                        <span class="teacher-role">
+                            استاد مجموعه
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </article>
+
+        {% empty %}
+
+            <div class="teachers-empty">
+                <div class="teachers-empty-icon">♙</div>
+                <h3>هنوز استادی ثبت نشده است</h3>
+                <p>اطلاعات اساتید به‌زودی نمایش داده می‌شود.</p>
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

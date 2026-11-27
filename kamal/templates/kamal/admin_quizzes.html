@@ -1,0 +1,447 @@
+
+{% extends "kamal/base.html" %}
+
+{% block title %}مدیریت آزمون‌ها | کمال دانش{% endblock %}
+
+{% block content %}
+
+<style>
+.admin-quizzes-page {
+    direction: rtl;
+    color: #fff;
+    padding: 25px 15px 50px;
+}
+
+.admin-quizzes-page * {
+    box-sizing: border-box;
+}
+
+.quiz-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.quiz-header h1 {
+    font-size: 24px;
+    margin: 0 0 8px;
+}
+
+.quiz-header p {
+    color: #c1c9d8;
+    font-size: 13px;
+    margin: 0;
+}
+
+.quiz-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 25px;
+}
+
+.quiz-stat {
+    background: #172544;
+    border: 1px solid #34415e;
+    border-radius: 14px;
+    padding: 18px;
+}
+
+.quiz-stat span {
+    display: block;
+    color: #c1c9d8;
+    font-size: 12px;
+    margin-bottom: 10px;
+}
+
+.quiz-stat strong {
+    display: block;
+    color: #f1d98d;
+    font-size: 25px;
+}
+
+.quiz-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    background: #172544;
+    border: 1px solid #34415e;
+    border-radius: 14px;
+    padding: 15px;
+    margin-bottom: 20px;
+}
+
+.quiz-search {
+    display: flex;
+    flex: 1;
+    min-width: 220px;
+    gap: 8px;
+}
+
+.quiz-search input {
+    flex: 1;
+    min-width: 0;
+    background: #101b35;
+    border: 1px solid #405071;
+    border-radius: 9px;
+    padding: 11px 13px;
+    color: #fff;
+    outline: none;
+    font-family: inherit;
+}
+
+.quiz-search input:focus {
+    border-color: #d4a83f;
+}
+
+.quiz-search input::placeholder {
+    color: #aab3c5;
+}
+
+.quiz-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 9px;
+    padding: 11px 15px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: .2s;
+    white-space: nowrap;
+}
+
+.quiz-btn:hover {
+    opacity: .85;
+    transform: translateY(-1px);
+}
+
+.quiz-btn-search,
+.quiz-btn-detail {
+    background: #d4a83f;
+    color: #101b35;
+}
+
+.quiz-btn-home {
+    background: #34415e;
+    color: #fff;
+}
+
+.quiz-table-wrapper {
+    overflow-x: auto;
+    background: #172544;
+    border: 1px solid #34415e;
+    border-radius: 15px;
+}
+
+.quiz-table {
+    width: 100%;
+    min-width: 1050px;
+    border-collapse: collapse;
+}
+
+.quiz-table th,
+.quiz-table td {
+    padding: 15px 12px;
+    text-align: right;
+    border-bottom: 1px solid #34415e;
+    font-size: 13px;
+}
+
+.quiz-table th {
+    background: #203354;
+    color: #f1d98d;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.quiz-table td {
+    color: #fff !important;
+    background: #172544;
+}
+
+.quiz-table td * {
+    color: inherit;
+}
+
+.quiz-table tr:hover td {
+    background: #203354;
+}
+
+.quiz-table tr:last-child td {
+    border-bottom: none;
+}
+
+.quiz-title {
+    font-weight: 700;
+    color: #fff !important;
+}
+
+.quiz-subtitle {
+    display: block;
+    color: #aab8cc !important;
+    font-size: 11px;
+    margin-top: 5px;
+}
+
+.quiz-status {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.quiz-status-active {
+    background: rgba(46,204,113,.14);
+    color: #5ee69a !important;
+}
+
+.quiz-status-inactive {
+    background: rgba(231,76,60,.14);
+    color: #ff8980 !important;
+}
+
+.quiz-count {
+    color: #f1d98d !important;
+    font-weight: 700;
+}
+
+.quiz-empty {
+    text-align: center;
+    padding: 45px 15px !important;
+    color: #c1c9d8 !important;
+    line-height: 2;
+}
+
+.quiz-empty-icon {
+    display: block;
+    font-size: 35px;
+    margin-bottom: 10px;
+}
+
+.quiz-footer {
+    color: #aab8cc;
+    font-size: 12px;
+    margin-top: 15px;
+}
+
+@media(max-width: 850px) {
+    .quiz-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media(max-width: 500px) {
+    .quiz-stats {
+        grid-template-columns: 1fr 1fr;
+        gap: 9px;
+    }
+
+    .quiz-stat {
+        padding: 13px;
+    }
+
+    .quiz-stat strong {
+        font-size: 21px;
+    }
+
+    .quiz-header h1 {
+        font-size: 21px;
+    }
+}
+</style>
+
+<div class="admin-quizzes-page">
+
+    <!-- سربرگ -->
+    <div class="quiz-header">
+        <div>
+            <h1>مدیریت آزمون‌ها</h1>
+            <p>مشاهده آزمون‌ها، وضعیت برگزاری و عملکرد دانش‌آموزان</p>
+        </div>
+
+        <a href="{% url 'admin_panel' %}" class="quiz-btn quiz-btn-home">
+            بازگشت به پنل مدیریت
+        </a>
+    </div>
+
+    <!-- آمار کلی -->
+    <div class="quiz-stats">
+
+        <div class="quiz-stat">
+            <span>تعداد کل آزمون‌ها</span>
+            <strong>{{ quiz_count }}</strong>
+        </div>
+
+        <div class="quiz-stat">
+            <span>آزمون‌های برگزارشده</span>
+            <strong>{{ held_quiz_count }}</strong>
+        </div>
+
+        <div class="quiz-stat">
+            <span>دانش‌آموزان شرکت‌کننده</span>
+            <strong>{{ total_participants }}</strong>
+        </div>
+
+        <div class="quiz-stat">
+            <span>تلاش‌های تکمیل‌شده</span>
+            <strong>{{ completed_attempts }}</strong>
+        </div>
+
+    </div>
+
+    <!-- جستجو -->
+    <div class="quiz-toolbar">
+
+        <form method="get" class="quiz-search">
+
+            <input
+                type="text"
+                name="q"
+                value="{{ search_query }}"
+                placeholder="جستجوی نام آزمون یا درس..."
+            >
+
+            <button type="submit" class="quiz-btn quiz-btn-search">
+                جستجو
+            </button>
+
+        </form>
+
+    </div>
+
+    <!-- جدول آزمون‌ها -->
+    <div class="quiz-table-wrapper">
+
+        <table class="quiz-table">
+
+            <thead>
+                <tr>
+                    <th>ردیف</th>
+                    <th>عنوان آزمون</th>
+                    <th>درس</th>
+                    <th>استاد سازنده</th>
+                    <th>تعداد سؤال</th>
+                    <th>شرکت‌کنندگان</th>
+                    <th>تکمیل‌شده</th>
+                    <th>در حال انجام</th>
+                    <th>وضعیت</th>
+                    <th>تاریخ ایجاد</th>
+                    <th>جزئیات</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for quiz in quizzes %}
+
+                    <tr>
+
+                        <td>{{ forloop.counter }}</td>
+
+                        <td>
+                            <span class="quiz-title">
+                                {{ quiz.title }}
+                            </span>
+
+                            {% if quiz.description %}
+                                <span class="quiz-subtitle">
+                                    {{ quiz.description|truncatechars:55 }}
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {{ quiz.subject.name|default:"بدون درس" }}
+                        </td>
+
+                        <td>
+                            {% if quiz.created_by %}
+                                {{ quiz.created_by.get_full_name|default:quiz.created_by.username }}
+                            {% else %}
+                                نامشخص
+                            {% endif %}
+                        </td>
+
+                        <td class="quiz-count">
+                            {{ quiz.admin_question_count }}
+                        </td>
+
+                        <td class="quiz-count">
+                            {{ quiz.admin_attempt_count }}
+                        </td>
+
+                        <td class="quiz-count">
+                            {{ quiz.admin_completed_count }}
+                        </td>
+
+                        <td class="quiz-count">
+                            {{ quiz.admin_in_progress_count }}
+                        </td>
+
+                        <td>
+                            {% if quiz.is_active %}
+                                <span class="quiz-status quiz-status-active">
+                                    فعال و منتشرشده
+                                </span>
+                            {% else %}
+                                <span class="quiz-status quiz-status-inactive">
+                                    غیرفعال
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {{ quiz.created_at|date:"Y/m/d H:i" }}
+                        </td>
+
+                        <td>
+                            <a
+                                href="{% url 'admin_quiz_detail' quiz.id %}"
+                                class="quiz-btn quiz-btn-detail"
+                            >
+                                مشاهده جزئیات
+                            </a>
+                        </td>
+
+                    </tr>
+
+                {% empty %}
+
+                    <tr>
+                        <td colspan="11" class="quiz-empty">
+                            <span class="quiz-empty-icon">📝</span>
+
+                            {% if search_query %}
+                                آزمونی با این مشخصات پیدا نشد.
+                            {% else %}
+                                هنوز هیچ آزمونی ثبت نشده است.
+                            {% endif %}
+                        </td>
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <div class="quiz-footer">
+        تعداد آزمون‌های نمایش داده‌شده: {{ quizzes|length }}
+    </div>
+
+</div>
+
+{% endblock %}

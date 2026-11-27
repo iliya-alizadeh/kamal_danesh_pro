@@ -1,0 +1,587 @@
+
+{% extends "kamal/base.html" %}
+
+{% block title %}{{ subject.name }} | کمال دانش{% endblock %}
+
+{% block content %}
+<style>
+    .subject-detail-page {
+        direction: rtl;
+        padding: 24px;
+        color: #172544;
+    }
+
+    .subject-header {
+        background: linear-gradient(120deg, #eee8ff, #f8f5ff);
+        padding: 25px;
+        border-radius: 18px;
+        margin-bottom: 28px;
+    }
+
+    .subject-header h2 {
+        font-size: 24px;
+        margin: 0 0 10px;
+        font-weight: 800;
+    }
+
+    .subject-header p {
+        color: #77718b;
+        margin: 0;
+        line-height: 1.8;
+    }
+
+    .detail-section {
+        background: #fff;
+        border-radius: 18px;
+        padding: 22px;
+        margin-bottom: 25px;
+        box-shadow: 0 5px 20px rgba(40, 20, 80, .05);
+        border: 1px solid #f0ebfa;
+    }
+
+    .section-title {
+        font-size: 19px;
+        font-weight: 800;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .section-title span {
+        width: 38px;
+        height: 38px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 11px;
+        background: #f0eaff;
+    }
+
+    .table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .detail-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 650px;
+    }
+
+    .detail-table th {
+        background: #f5f1ff;
+        color: #704295;
+        padding: 15px 12px;
+        font-size: 13px;
+        white-space: nowrap;
+    }
+
+    .detail-table td {
+        padding: 15px 12px;
+        text-align: center;
+        border-bottom: 1px solid #f0edf5;
+        font-size: 13px;
+    }
+
+    .detail-table tr:last-child td {
+        border-bottom: none;
+    }
+
+    .action-btn {
+        display: inline-block;
+        padding: 8px 13px;
+        border-radius: 9px;
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 700;
+        white-space: nowrap;
+        border: none;
+        cursor: pointer;
+    }
+
+    .download-btn {
+        color: #fff;
+        background: #704295;
+    }
+
+    .view-btn {
+        color: #704295;
+        background: #f0eaff;
+    }
+
+    .exam-btn {
+        color: #fff;
+        background: #704295;
+    }
+
+    .teacher-contact {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        flex-wrap: wrap;
+        background: #f8f5ff;
+        border: 1px solid #eee5ff;
+        padding: 20px;
+        border-radius: 14px;
+    }
+
+    .teacher-contact h3 {
+        font-size: 16px;
+        margin: 0 0 7px;
+    }
+
+    .teacher-contact p {
+        color: #858095;
+        font-size: 13px;
+        margin: 0;
+        line-height: 1.9;
+    }
+
+    .teacher-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        background: #704295;
+        color: #fff;
+        padding: 11px 20px;
+        border-radius: 10px;
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+        border: none;
+        cursor: pointer;
+        transition: .2s;
+    }
+
+    .teacher-btn:hover {
+        background: #583477;
+        transform: translateY(-2px);
+        color: #fff;
+    }
+
+    .teacher-unavailable {
+        display: inline-block;
+        background: #f1edf7;
+        color: #999;
+        padding: 11px 18px;
+        border-radius: 10px;
+        font-size: 12px;
+    }
+
+    /* آزمایشگاه */
+
+    .laboratory-card {
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        flex-wrap: wrap;
+        padding: 25px;
+        border-radius: 16px;
+        background: linear-gradient(120deg, #f1eaff, #faf7ff);
+        border: 1px solid #e8ddfa;
+    }
+
+    .laboratory-info {
+        flex: 1;
+        min-width: 220px;
+    }
+
+    .laboratory-info h3 {
+        color: #553078;
+        font-size: 17px;
+        font-weight: 800;
+        margin: 0 0 9px;
+    }
+
+    .laboratory-info p {
+        color: #77718b;
+        font-size: 13px;
+        line-height: 2;
+        margin: 0;
+    }
+
+    .laboratory-icon {
+        width: 58px;
+        height: 58px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #fff;
+        border-radius: 16px;
+        font-size: 30px;
+        flex-shrink: 0;
+        box-shadow: 0 4px 15px rgba(80, 40, 120, .08);
+    }
+
+    .laboratory-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        padding: 13px 22px;
+        background: #704295;
+        color: #fff;
+        border-radius: 11px;
+        font-size: 13px;
+        font-weight: 800;
+        text-decoration: none;
+        transition: .2s;
+        white-space: nowrap;
+    }
+
+    .laboratory-btn:hover {
+        background: #583477;
+        transform: translateY(-2px);
+        color: #fff;
+    }
+
+    .laboratory-features {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 9px;
+        margin-top: 15px;
+    }
+
+    .laboratory-feature {
+        background: #fff;
+        color: #704295;
+        border: 1px solid #eee5ff;
+        padding: 6px 11px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .empty-row {
+        color: #999;
+        padding: 25px !important;
+    }
+
+    .status-badge {
+        display: inline-block;
+        background: #f0eaff;
+        color: #704295;
+        padding: 6px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+    }
+
+    .back-link {
+        display: inline-block;
+        margin: 5px 0 20px;
+        color: #704295;
+        text-decoration: none;
+        font-weight: 700;
+    }
+
+    @media(max-width: 600px) {
+        .subject-detail-page {
+            padding: 14px;
+        }
+
+        .detail-section {
+            padding: 15px;
+        }
+
+        .subject-header {
+            padding: 18px;
+        }
+
+        .laboratory-card {
+            padding: 18px;
+        }
+
+        .laboratory-btn {
+            width: 100%;
+        }
+
+        .teacher-btn {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="subject-detail-page">
+
+    <!-- سربرگ درس -->
+    <div class="subject-header">
+        <h2>{{ subject.icon|default:"📚" }} {{ subject.name }}</h2>
+
+        <p>
+            {{ subject.description|default:"در این قسمت می‌توانید جزوه‌ها و آزمون‌های درس را مشاهده کنید." }}
+        </p>
+    </div>
+
+    <!-- بخش جزوه‌ها -->
+    <section class="detail-section">
+
+        <h3 class="section-title">
+            <span>📄</span>
+            جزوه‌های درس {{ subject.name }}
+        </h3>
+
+        <div class="table-wrapper">
+            <table class="detail-table">
+                <thead>
+                    <tr>
+                        <th>شماره جزوه</th>
+                        <th>نام جزوه</th>
+                        <th>تاریخ آپلود</th>
+                        <th>دانلود</th>
+                        <th>مشاهده</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for section in sections %}
+                        {% for note in section.notes.all %}
+                            <tr>
+                                <td>{{ forloop.counter }}</td>
+
+                                <td>{{ note.title }}</td>
+
+                                <td>
+                                    {{ note.uploaded_at|date:"Y/m/d"|default:"—" }}
+                                </td>
+
+                                <td>
+                                    {% if note.file %}
+                                        <a href="{{ note.file.url }}"
+                                           download
+                                           class="action-btn download-btn">
+                                            دانلود
+                                        </a>
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {% if note.file %}
+                                        <a href="{{ note.file.url }}"
+                                           target="_blank"
+                                           class="action-btn view-btn">
+                                            مشاهده
+                                        </a>
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    {% empty %}
+                        <tr>
+                            <td colspan="5" class="empty-row">
+                                هنوز جزوه‌ای برای این درس ثبت نشده است.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+
+    <!-- آزمایشگاه تعاملی فیزیک -->
+    {% if "فیزیک" in subject.name or "physics" in subject.name|lower %}
+    <section class="detail-section">
+
+        <h3 class="section-title">
+            <span>⚛️</span>
+            آزمایشگاه تعاملی فیزیک
+        </h3>
+
+        <div class="laboratory-card">
+
+            <div class="laboratory-info">
+                <h3>🔬 وارد آزمایشگاه فیزیک شو</h3>
+
+                <p>
+                    آزمایش‌های فیزیک را به‌صورت مجازی انجام بده،
+                    مدار الکتریکی بساز و قوانین مهم فیزیک را
+                    با مشاهده نتایج یاد بگیر.
+                </p>
+
+                <div class="laboratory-features">
+                    <span class="laboratory-feature">💡 مدار الکتریکی</span>
+                    <span class="laboratory-feature">⚡ قانون اهم</span>
+                    <span class="laboratory-feature">🚗 حرکت و شتاب</span>
+                    <span class="laboratory-feature">📊 محاسبات زنده</span>
+                </div>
+            </div>
+
+            <div class="laboratory-icon">⚛️</div>
+
+            <a href="{% url 'physics_lab' subject.id %}"
+               class="laboratory-btn">
+                ورود به آزمایشگاه
+                <span>←</span>
+            </a>
+
+        </div>
+
+    </section>
+
+    <!-- آزمایشگاه تعاملی شیمی -->
+    {% elif "شیمی" in subject.name or "chemistry" in subject.name|lower %}
+    <section class="detail-section">
+
+        <h3 class="section-title">
+            <span>🧪</span>
+            آزمایشگاه تعاملی شیمی
+        </h3>
+
+        <div class="laboratory-card">
+
+            <div class="laboratory-info">
+                <h3>⚗️ وارد آزمایشگاه شیمی شو</h3>
+
+                <p>
+                    مواد مختلف را در محیط آزمایشگاه مجازی بررسی کن،
+                    محلول بساز، اسیدی یا بازی بودن مواد را تشخیص بده
+                    و واکنش‌های شیمیایی را مشاهده کن.
+                </p>
+
+                <div class="laboratory-features">
+                    <span class="laboratory-feature">🧪 اسید و باز</span>
+                    <span class="laboratory-feature">🌈 مقیاس pH</span>
+                    <span class="laboratory-feature">⚗️ ساخت محلول</span>
+                    <span class="laboratory-feature">🔬 واکنش شیمیایی</span>
+                </div>
+            </div>
+
+            <div class="laboratory-icon">🧪</div>
+
+            <a href="{% url 'chemistry_lab' subject.id %}"
+               class="laboratory-btn">
+                ورود به آزمایشگاه
+                <span>←</span>
+            </a>
+
+        </div>
+
+    </section>
+    {% endif %}
+
+    <!-- بخش ارتباط با استاد -->
+    <section class="detail-section">
+
+        <h3 class="section-title">
+            <span>💬</span>
+            ارتباط با استاد
+        </h3>
+
+        <div class="teacher-contact">
+
+            <div>
+                <h3>ارتباط با استاد درس {{ subject.name }}</h3>
+
+                <p>
+                    {% if subject.teacher %}
+                        برای پرسیدن سؤالات و دریافت راهنمایی می‌توانی
+                        مستقیماً با استاد این درس گفت‌وگو کنی.
+                        <br>
+                        استاد:
+                        {{ subject.teacher.get_full_name|default:subject.teacher.username }}
+                    {% else %}
+                        هنوز استادی برای این درس تعیین نشده است.
+                    {% endif %}
+                </p>
+            </div>
+
+            {% if subject.teacher %}
+                <a
+                    href="{% url 'student_chat' subject.teacher.id %}"
+                    class="teacher-btn"
+                >
+                    💬 چت با استاد
+                    <span>←</span>
+                </a>
+            {% else %}
+                <span class="teacher-unavailable">
+                    استاد در دسترس نیست
+                </span>
+            {% endif %}
+
+        </div>
+
+    </section>
+
+    <!-- بخش آزمون‌ها -->
+    <section class="detail-section">
+
+        <h3 class="section-title">
+            <span>📝</span>
+            آزمون‌های {{ subject.name }}
+        </h3>
+
+        <div class="table-wrapper">
+            <table class="detail-table">
+
+                <thead>
+                    <tr>
+                        <th>شماره آزمون</th>
+                        <th>نام آزمون</th>
+                        <th>تعداد سؤال</th>
+                        <th>نمره آزمون</th>
+                        <th>وضعیت شرکت</th>
+                        <th>نمره دانش‌آموز</th>
+                        <th>شرکت در آزمون</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for quiz in quizzes %}
+                        <tr>
+                            <td>{{ forloop.counter }}</td>
+
+                            <td>{{ quiz.title }}</td>
+
+                            <td>{{ quiz.questions.count }}</td>
+
+                            <td>—</td>
+
+                            <td>
+                                <span class="status-badge">
+                                    بررسی نشده
+                                </span>
+                            </td>
+
+                            <td>—</td>
+
+                            <td>
+                                <a
+                                    href="{% url 'student_quiz_start' quiz.id %}"
+                                    class="action-btn exam-btn"
+                                >
+                                    شرکت در آزمون
+                                </a>
+                            </td>
+                        </tr>
+
+                    {% empty %}
+                        <tr>
+                            <td colspan="7" class="empty-row">
+                                هنوز آزمونی برای این درس ثبت نشده است.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+        </div>
+
+    </section>
+
+    <a href="{% url 'subjects' %}" class="back-link">
+        ← بازگشت به درس‌ها
+    </a>
+
+</div>
+{% endblock %}

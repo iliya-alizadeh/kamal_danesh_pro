@@ -1,0 +1,332 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>ورود و ثبت‌نام | کمال دانش</title>
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body class="auth-body">
+
+<div class="land">
+
+    <!-- معرفی سامانه -->
+    <div class="pitch">
+
+        <img
+            class="biglogo"
+            src="{% static 'img/download-kamal-lego.jpg' %}"
+            alt="لوگوی دبیرستان کمال دانش"
+        >
+
+        <h1>
+            یاد بگیر، بازی کن،
+            <mark>ببر!</mark>
+            🏆
+        </h1>
+
+        <p>
+            آزمایشگاه، آزمون، برنامه و درس‌نامه کتاب‌های دهم تا دوازدهم؛
+            همه‌چیز یک‌جا.
+        </p>
+
+        <p>
+            <small>
+                معلم هستید؟ با اطلاعات حسابی که در اختیار شما قرار گرفته وارد شوید.
+            </small>
+        </p>
+
+        <span class="float f1">🧪</span>
+        <span class="float f2">⚛️</span>
+        <span class="float f3">🧬</span>
+        <span class="float f4">📐</span>
+
+    </div>
+
+
+    <!-- فرم احراز هویت -->
+    <div class="card auth-card">
+
+        <div class="tabs">
+
+            <button
+                type="button"
+                class="btn on"
+                data-auth-tab="login"
+            >
+                ورود
+            </button>
+
+            <button
+                type="button"
+                class="btn"
+                data-auth-tab="register"
+            >
+                ثبت‌نام
+            </button>
+
+        </div>
+
+
+        <!-- فرم ورود -->
+        <form
+            id="loginForm"
+            class="auth-form"
+            method="post"
+            action="{% url 'login' %}"
+        >
+
+            {% csrf_token %}
+
+            <input type="hidden" name="action" value="login">
+
+            <h2>خوش برگشتی! 👋</h2>
+
+            <p>برای ورود به حساب خود اطلاعاتت را وارد کن.</p>
+
+            {% if login_form.errors %}
+                <div class="err" role="alert">
+                    نام کاربری یا رمز عبور اشتباه است.
+                    {{ login_form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <label for="loginUsername">نام کاربری</label>
+
+            <input
+                id="loginUsername"
+                type="text"
+                name="username"
+                autocomplete="username"
+                placeholder="نام کاربری خود را وارد کن"
+                value="{{ login_form.username.value|default:'' }}"
+                required
+            >
+
+            <label for="loginPassword">رمز عبور</label>
+
+            <input
+                id="loginPassword"
+                type="password"
+                name="password"
+                autocomplete="current-password"
+                placeholder="رمز عبور"
+                required
+            >
+
+            <button class="btn auth-submit" type="submit">
+                ورود به سامانه
+            </button>
+
+        </form>
+
+
+        <!-- فرم ثبت‌نام -->
+        <form
+            id="registerForm"
+            class="auth-form hidden"
+            method="post"
+            action="{% url 'register' %}"
+        >
+
+            {% csrf_token %}
+
+            <input type="hidden" name="action" value="register">
+
+            <h2>ساخت حساب دانش‌آموزی 🎓</h2>
+
+            <p>اطلاعات خود را با دقت وارد کن.</p>
+
+
+            <!-- نمایش خطاهای ثبت‌نام -->
+            {% if register_form.errors %}
+                <div class="err" role="alert">
+
+                    {% for field in register_form %}
+                        {% for error in field.errors %}
+                            <p>{{ error }}</p>
+                        {% endfor %}
+                    {% endfor %}
+
+                    {% for error in register_form.non_field_errors %}
+                        <p>{{ error }}</p>
+                    {% endfor %}
+
+                </div>
+            {% endif %}
+
+
+            <!-- نام و نام خانوادگی -->
+            <div class="row">
+
+                <div>
+                    <label for="firstName">نام</label>
+
+                    <input
+                        id="firstName"
+                        name="first_name"
+                        type="text"
+                        placeholder="نام"
+                        value="{{ register_form.first_name.value|default:'' }}"
+                        required
+                    >
+                </div>
+
+                <div>
+                    <label for="lastName">نام خانوادگی</label>
+
+                    <input
+                        id="lastName"
+                        name="last_name"
+                        type="text"
+                        placeholder="نام خانوادگی"
+                        value="{{ register_form.last_name.value|default:'' }}"
+                        required
+                    >
+                </div>
+
+            </div>
+
+
+            <!-- مدرسه -->
+            <label for="school">نام مدرسه</label>
+
+            <input
+                id="school"
+                name="school"
+                type="text"
+                placeholder="نام مدرسه"
+                value="{{ register_form.school.value|default:'' }}"
+            >
+
+
+            <!-- شماره تلفن -->
+            <label for="phone">شماره تلفن</label>
+
+            <input
+                id="phone"
+                name="phone"
+                type="tel"
+                inputmode="tel"
+                placeholder="شماره تلفن"
+                value="{{ register_form.phone.value|default:'' }}"
+            >
+
+
+            <!-- پایه و رشته -->
+            <div class="row">
+
+                <div>
+                    <label for="grade">پایه تحصیلی</label>
+
+                    <select id="grade" name="grade" required>
+
+                        <option value="">انتخاب پایه</option>
+
+                        <option value="10"
+                            {% if register_form.grade.value == '10' %}selected{% endif %}>
+                            دهم
+                        </option>
+
+                        <option value="11"
+                            {% if register_form.grade.value == '11' %}selected{% endif %}>
+                            یازدهم
+                        </option>
+
+                        <option value="12"
+                            {% if register_form.grade.value == '12' %}selected{% endif %}>
+                            دوازدهم
+                        </option>
+
+                    </select>
+                </div>
+
+
+                <div>
+                    <label for="field">رشته</label>
+
+                    <select
+                        id="field"
+                        name="study_field"
+                        required
+                    >
+
+                        <option value="">انتخاب رشته</option>
+
+                        <option value="tajrobi"
+                            {% if register_form.study_field.value == 'tajrobi' %}selected{% endif %}>
+                            علوم تجربی
+                        </option>
+
+                        <option value="riazi"
+                            {% if register_form.study_field.value == 'riazi' %}selected{% endif %}>
+                            ریاضی فیزیک
+                        </option>
+
+                    </select>
+                </div>
+
+            </div>
+
+
+            <!-- نام کاربری -->
+            <label for="registerUsername">نام کاربری</label>
+
+            <input
+                id="registerUsername"
+                name="username"
+                type="text"
+                autocomplete="username"
+                placeholder="یک نام کاربری انتخاب کن"
+                value="{{ register_form.username.value|default:'' }}"
+                required
+            >
+
+
+            <!-- رمز عبور -->
+            <label for="registerPassword">رمز عبور</label>
+
+            <input
+                id="registerPassword"
+                name="password1"
+                type="password"
+                autocomplete="new-password"
+                placeholder="رمز عبور"
+                required
+            >
+
+
+            <!-- تکرار رمز عبور -->
+            <label for="confirmPassword">تکرار رمز عبور</label>
+
+            <input
+                id="confirmPassword"
+                name="password2"
+                type="password"
+                autocomplete="new-password"
+                placeholder="رمز عبور را دوباره وارد کن"
+                required
+            >
+
+
+            <button class="btn auth-submit" type="submit">
+                ساخت حساب
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<script src="{% static 'js/main.js' %}"></script>
+
+</body>
+</html>

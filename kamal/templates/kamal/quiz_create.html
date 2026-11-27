@@ -1,0 +1,347 @@
+
+{% extends "kamal/base.html" %}
+
+{% block title %}ایجاد آزمون جدید | کمال دانش{% endblock %}
+
+{% block content %}
+
+<div class="kd-quiz-create-page">
+
+    <div class="kd-quiz-create-header">
+        <div>
+            <div class="kd-eyebrow">CREATE ONLINE QUIZ</div>
+            <h1>ایجاد آزمون جدید 📝</h1>
+            <p>
+                ابتدا اطلاعات آزمون را وارد کن؛ سپس می‌توانی سؤال‌ها و گزینه‌های آن را اضافه کنی.
+            </p>
+        </div>
+
+        <a href="{% url 'teacher_panel' %}" class="kd-back-button">
+            بازگشت به پنل
+        </a>
+    </div>
+
+    <div class="kd-quiz-create-card">
+
+        <div class="kd-quiz-create-icon">
+            📝
+        </div>
+
+        <h2>اطلاعات آزمون</h2>
+
+        <p class="kd-quiz-create-description">
+            اطلاعات اولیه آزمون را با دقت وارد کن.
+        </p>
+
+        <form method="POST" class="kd-quiz-create-form">
+
+            {% csrf_token %}
+
+            <div class="kd-quiz-form-group">
+                <label for="quiz-title">
+                    عنوان آزمون
+                    <span>*</span>
+                </label>
+
+                <input
+                    type="text"
+                    id="quiz-title"
+                    name="title"
+                    maxlength="150"
+                    placeholder="مثلاً آزمون فصل اول ریاضی"
+                    required
+                >
+
+                <small>
+                    یک عنوان کوتاه و مشخص برای آزمون انتخاب کن.
+                </small>
+            </div>
+
+            <div class="kd-quiz-form-group">
+                <label for="quiz-subject">
+                    انتخاب درس
+                    <span>*</span>
+                </label>
+
+                <select
+                    id="quiz-subject"
+                    name="subject_id"
+                    required
+                >
+                    <option value="">یک درس انتخاب کن</option>
+
+                    {% for subject in subjects %}
+                        <option value="{{ subject.id }}">
+                            {{ subject.icon }} {{ subject.name }}
+                        </option>
+                    {% empty %}
+                        <option value="" disabled>
+                            هنوز درسی به شما اختصاص داده نشده است.
+                        </option>
+                    {% endfor %}
+
+                </select>
+
+                <small>
+                    آزمون در صفحه همین درس برای دانش‌آموزان نمایش داده می‌شود.
+                </small>
+            </div>
+
+            <div class="kd-quiz-form-group">
+                <label for="quiz-description">
+                    توضیحات آزمون
+                </label>
+
+                <textarea
+                    id="quiz-description"
+                    name="description"
+                    rows="5"
+                    placeholder="توضیحات مربوط به آزمون، فصل‌های موردنظر یا نکات مهم..."
+                ></textarea>
+
+                <small>
+                    این قسمت اختیاری است.
+                </small>
+            </div>
+
+            <div class="kd-quiz-create-notice">
+                <span>💡</span>
+                <p>
+                    پس از ایجاد آزمون، وارد صفحه مدیریت آن می‌شوی و می‌توانی سؤال‌های چهارگزینه‌ای را اضافه کنی.
+                    آزمون تا زمانی که منتشرش نکنی برای دانش‌آموزان قابل مشاهده نخواهد بود.
+                </p>
+            </div>
+
+            <div class="kd-quiz-create-actions">
+
+                <button
+                    type="submit"
+                    class="kd-quiz-submit-button"
+                    {% if not subjects %}disabled{% endif %}
+                >
+                    ایجاد آزمون و ادامه
+                    <span>←</span>
+                </button>
+
+                <a href="{% url 'teacher_panel' %}" class="kd-quiz-cancel-button">
+                    انصراف
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+<style>
+.kd-quiz-create-page {
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+.kd-quiz-create-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.kd-quiz-create-header h1 {
+    margin: 10px 0;
+    font-size: 25px;
+}
+
+.kd-quiz-create-header p {
+    color: var(--muted, #7b8496);
+    font-size: 13px;
+    line-height: 1.9;
+}
+
+.kd-back-button {
+    padding: 10px 15px;
+    border: 1px solid var(--border, #e8ebf2);
+    border-radius: 10px;
+    color: var(--text, #26334b);
+    text-decoration: none;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.kd-quiz-create-card {
+    padding: 30px;
+    border: 1px solid var(--border, #e8ebf2);
+    border-radius: 18px;
+    background: var(--surface, #fff);
+}
+
+.kd-quiz-create-icon {
+    width: 55px;
+    height: 55px;
+    display: grid;
+    place-items: center;
+    border-radius: 14px;
+    background: var(--surface-soft, #f4f6fb);
+    font-size: 27px;
+    margin-bottom: 18px;
+}
+
+.kd-quiz-create-card h2 {
+    margin: 0 0 8px;
+    font-size: 19px;
+}
+
+.kd-quiz-create-description {
+    margin: 0 0 25px;
+    color: var(--muted, #7b8496);
+    font-size: 13px;
+}
+
+.kd-quiz-create-form {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.kd-quiz-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.kd-quiz-form-group label {
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.kd-quiz-form-group label span {
+    color: #d94b4b;
+}
+
+.kd-quiz-form-group input,
+.kd-quiz-form-group select,
+.kd-quiz-form-group textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 13px 14px;
+    border: 1px solid var(--border, #e8ebf2);
+    border-radius: 10px;
+    outline: none;
+    background: var(--surface, #fff);
+    color: var(--text, #26334b);
+    font-family: inherit;
+    font-size: 13px;
+    transition: border-color .2s, box-shadow .2s;
+}
+
+.kd-quiz-form-group input,
+.kd-quiz-form-group select {
+    min-height: 48px;
+}
+
+.kd-quiz-form-group textarea {
+    resize: vertical;
+    line-height: 1.9;
+}
+
+.kd-quiz-form-group input:focus,
+.kd-quiz-form-group select:focus,
+.kd-quiz-form-group textarea:focus {
+    border-color: var(--primary, #4f8cff);
+    box-shadow: 0 0 0 3px rgba(79, 140, 255, .1);
+}
+
+.kd-quiz-form-group small {
+    color: var(--muted, #7b8496);
+    font-size: 11px;
+}
+
+.kd-quiz-create-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 15px;
+    border-radius: 11px;
+    background: var(--surface-soft, #f4f6fb);
+}
+
+.kd-quiz-create-notice span {
+    font-size: 20px;
+}
+
+.kd-quiz-create-notice p {
+    margin: 0;
+    color: var(--muted, #7b8496);
+    font-size: 12px;
+    line-height: 2;
+}
+
+.kd-quiz-create-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.kd-quiz-submit-button {
+    min-height: 47px;
+    padding: 11px 20px;
+    border: none;
+    border-radius: 10px;
+    background: var(--primary, #4f8cff);
+    color: white;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.kd-quiz-submit-button span {
+    margin-right: 8px;
+}
+
+.kd-quiz-submit-button:hover {
+    opacity: .9;
+}
+
+.kd-quiz-submit-button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+.kd-quiz-cancel-button {
+    padding: 12px 17px;
+    border-radius: 10px;
+    color: var(--muted, #7b8496);
+    text-decoration: none;
+    font-size: 13px;
+}
+
+@media (max-width: 600px) {
+    .kd-quiz-create-header {
+        flex-direction: column;
+    }
+
+    .kd-quiz-create-card {
+        padding: 18px;
+    }
+
+    .kd-quiz-create-header h1 {
+        font-size: 21px;
+    }
+
+    .kd-quiz-create-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .kd-quiz-submit-button,
+    .kd-quiz-cancel-button {
+        text-align: center;
+    }
+}
+</style>
+
+{% endblock %}

@@ -1,0 +1,428 @@
+
+{% extends "kamal/base.html" %}
+
+{% block title %}کارنامه تحصیلی | کمال دانش{% endblock %}
+
+{% block extra_css %}
+<style>
+.student-reports {
+    direction: rtl;
+    padding: 10px 0 40px;
+    color: var(--text, #263650);
+}
+
+.report-header {
+    margin-bottom: 25px;
+}
+
+.report-header h1 {
+    font-size: 24px;
+    margin: 0 0 10px;
+}
+
+.report-header p {
+    color: var(--muted, #8992a1);
+    font-size: 13px;
+    line-height: 1.8;
+    margin: 0;
+}
+
+.report-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 15px;
+    margin-bottom: 28px;
+}
+
+.report-stat-card {
+    padding: 20px;
+    border-radius: 16px;
+    background: var(--surface, #fff);
+    border: 1px solid var(--border, #e6eaf0);
+    box-shadow: 0 5px 18px rgba(30,40,70,.035);
+}
+
+.report-stat-card span {
+    display: block;
+    font-size: 12px;
+    color: var(--muted, #8992a1);
+    margin-bottom: 12px;
+}
+
+.report-stat-card strong {
+    display: block;
+    font-size: 26px;
+    font-weight: 800;
+    color: #705db5;
+}
+
+.report-stat-card small {
+    display: block;
+    margin-top: 7px;
+    color: var(--muted, #8992a1);
+    font-size: 10px;
+}
+
+.report-section {
+    margin-top: 25px;
+    padding: 22px;
+    border-radius: 17px;
+    background: var(--surface, #fff);
+    border: 1px solid var(--border, #e6eaf0);
+    box-shadow: 0 5px 18px rgba(30,40,70,.025);
+}
+
+.report-section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.report-section-heading h2 {
+    margin: 0 0 7px;
+    font-size: 18px;
+}
+
+.report-section-heading p {
+    margin: 0;
+    color: var(--muted, #8992a1);
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.report-eyebrow {
+    display: block;
+    color: #8b79d1;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    margin-bottom: 7px;
+}
+
+.report-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.report-table {
+    width: 100%;
+    min-width: 700px;
+    border-collapse: collapse;
+    text-align: right;
+}
+
+.report-table thead th {
+    padding: 15px 13px;
+    background: #f0edfc;
+    color: #625394;
+    font-size: 12px;
+    font-weight: 800;
+    white-space: nowrap;
+    border-bottom: 1px solid #e3ddf8;
+}
+
+.report-table tbody td {
+    padding: 15px 13px;
+    border-bottom: 1px solid var(--border, #e9edf2);
+    font-size: 12px;
+    vertical-align: middle;
+}
+
+.report-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.report-table tbody tr:hover {
+    background: rgba(169,155,232,.06);
+}
+
+.report-empty {
+    padding: 30px 15px !important;
+    text-align: center !important;
+    color: var(--muted, #8992a1);
+}
+
+.report-score {
+    direction: ltr;
+    white-space: nowrap;
+    font-weight: 800;
+    color: #258354;
+}
+
+.report-percentage {
+    direction: ltr;
+    white-space: nowrap;
+    color: #705db5;
+    font-weight: 800;
+}
+
+.report-status {
+    display: inline-block;
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.report-status.passed {
+    color: #258354;
+    background: #e8f5ed;
+}
+
+.report-status.failed {
+    color: #b34a4a;
+    background: #ffeded;
+}
+
+.report-date {
+    direction: ltr;
+    white-space: nowrap;
+}
+
+.report-note {
+    padding: 15px 17px;
+    margin-top: 18px;
+    border-radius: 12px;
+    background: #f4f1ff;
+    border: 1px solid #e7e0ff;
+    color: #6d5aa9;
+    font-size: 12px;
+    line-height: 2;
+}
+
+@media(max-width: 950px) {
+    .report-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media(max-width: 600px) {
+    .report-section {
+        padding: 15px;
+    }
+
+    .report-header h1 {
+        font-size: 20px;
+    }
+
+    .report-stat-card {
+        padding: 14px;
+    }
+
+    .report-stat-card strong {
+        font-size: 22px;
+    }
+
+    .report-section-heading h2 {
+        font-size: 16px;
+    }
+}
+
+@media(max-width: 350px) {
+    .report-stats {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="student-reports">
+
+    <!-- عنوان صفحه -->
+    <div class="report-header">
+        <h1>کارنامه تحصیلی 🏅</h1>
+        <p>
+            در این صفحه می‌توانی نمرات ثبت‌شده توسط استاد و نتایج آزمون‌های آنلاین خودت را مشاهده کنی.
+        </p>
+    </div>
+
+    <!-- آمار آزمون‌های آنلاین -->
+    <section class="report-stats">
+
+        <div class="report-stat-card">
+            <span>تعداد آزمون‌های آنلاین تکمیل‌شده</span>
+            <strong>{{ online_exam_count|default:0 }}</strong>
+            <small>آزمون‌هایی که تکمیل کرده‌ای</small>
+        </div>
+
+        <div class="report-stat-card">
+            <span>میانگین نمرات آزمون آنلاین</span>
+            <strong>{{ online_average_grade|default:0|floatformat:2 }}</strong>
+            <small>از ۲۰</small>
+        </div>
+
+        <div class="report-stat-card">
+            <span>بهترین نمره آزمون آنلاین</span>
+            <strong>{{ online_best_score|default:0|floatformat:2 }}</strong>
+            <small>از ۲۰</small>
+        </div>
+
+        <div class="report-stat-card">
+            <span>مجموع ساعات مطالعه</span>
+            <strong>{{ study_hours|default:0 }}</strong>
+            <small>ساعت</small>
+        </div>
+
+    </section>
+
+    <!-- نتایج آزمون‌های آنلاین -->
+    <section class="report-section">
+
+        <div class="report-section-heading">
+            <div>
+                <span class="report-eyebrow">ONLINE EXAM RESULTS</span>
+                <h2>نتایج آزمون‌های آنلاین 📝</h2>
+                <p>نمره هر آزمون بر اساس مجموع امتیاز سؤال‌های همان آزمون محاسبه شده است.</p>
+            </div>
+        </div>
+
+        <div class="report-table-wrapper">
+            <table class="report-table">
+                <thead>
+                    <tr>
+                        <th>نام آزمون</th>
+                        <th>نام درس</th>
+                        <th>تاریخ شرکت</th>
+                        <th>امتیاز کسب‌شده</th>
+                        <th>نمره از ۲۰</th>
+                        <th>درصد موفقیت</th>
+                        <th>وضعیت</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for attempt in quiz_attempts %}
+                    <tr>
+                        <td>
+                            <strong>{{ attempt.quiz.title }}</strong>
+                        </td>
+
+                        <td>
+                            {{ attempt.quiz.subject.name|default:"—" }}
+                        </td>
+
+                        <td class="report-date">
+                            {% if attempt.completed_at %}
+                                {{ attempt.completed_at|date:"Y/m/d" }}
+                            {% else %}
+                                {{ attempt.started_at|date:"Y/m/d" }}
+                            {% endif %}
+                        </td>
+
+                        <td class="report-score">
+                            {{ attempt.score }} / {{ attempt.total_points }}
+                        </td>
+
+                        <td class="report-score">
+                            {{ attempt.normalized_score|floatformat:2 }}
+                        </td>
+
+                        <td class="report-percentage">
+                            {{ attempt.percentage|floatformat:1 }}٪
+                        </td>
+
+                        <td>
+                            {% if attempt.normalized_score >= 10 %}
+                                <span class="report-status passed">
+                                    قبول
+                                </span>
+                            {% else %}
+                                <span class="report-status failed">
+                                    نیاز به تلاش بیشتر
+                                </span>
+                            {% endif %}
+                        </td>
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="report-empty">
+                            هنوز نتیجه‌ای از آزمون‌های آنلاین برای شما ثبت نشده است.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="report-note">
+            <strong>نکته:</strong>
+            نمره از ۲۰ با تبدیل امتیاز کسب‌شده به نسبت مجموع امتیاز سؤال‌های آزمون محاسبه می‌شود.
+            برای مثال اگر ۱۵ امتیاز از مجموع ۲۰ امتیاز کسب کنی، نمره‌ات ۱۵ از ۲۰ خواهد بود.
+        </div>
+
+    </section>
+
+    <!-- نمرات ثبت‌شده توسط استاد -->
+    <section class="report-section">
+
+        <div class="report-section-heading">
+            <div>
+                <span class="report-eyebrow">TEACHER RECORDED GRADES</span>
+                <h2>نمرات ثبت‌شده توسط استاد 👨‍🏫</h2>
+                <p>نمراتی که استاد به‌صورت مستقیم در سامانه برایت ثبت کرده است.</p>
+            </div>
+        </div>
+
+        <div class="report-table-wrapper">
+            <table class="report-table">
+                <thead>
+                    <tr>
+                        <th>نام درس</th>
+                        <th>عنوان نمره</th>
+                        <th>تاریخ ثبت</th>
+                        <th>نمره از ۲۰</th>
+                        <th>وضعیت</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for exam in grades %}
+                    <tr>
+                        <td>
+                            <strong>{{ exam.subject.name }}</strong>
+                        </td>
+
+                        <td>{{ exam.title }}</td>
+
+                        <td class="report-date">
+                            {{ exam.date|date:"Y/m/d" }}
+                        </td>
+
+                        <td class="report-score">
+                            {{ exam.score|floatformat:2 }} / 20
+                        </td>
+
+                        <td>
+                            {% if exam.score >= 10 %}
+                                <span class="report-status passed">
+                                    قبول
+                                </span>
+                            {% else %}
+                                <span class="report-status failed">
+                                    نیاز به تلاش بیشتر
+                                </span>
+                            {% endif %}
+                        </td>
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="report-empty">
+                            هنوز نمره‌ای توسط استاد برایت ثبت نشده است.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+
+</div>
+{% endblock %}
