@@ -1,0 +1,207 @@
+
+{% extends "kamal/base.html" %}
+
+{% block title %}{{ page_title }} | کمال دانش{% endblock %}
+
+{% block content %}
+<style>
+.announcement-form-page {
+    direction: rtl;
+    max-width: 900px;
+    margin: 25px auto;
+    padding: 20px;
+    color: #172544;
+}
+
+.announcement-form-panel {
+    background: white;
+    border: 1px solid #e7eaf2;
+    border-radius: 20px;
+    padding: 25px;
+}
+
+.announcement-form-panel h2 {
+    margin-top: 0;
+}
+
+.announcement-field {
+    margin-bottom: 20px;
+}
+
+.announcement-field label {
+    display: block;
+    margin-bottom: 9px;
+    font-weight: 600;
+}
+
+.announcement-field input,
+.announcement-field textarea,
+.announcement-field select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 13px;
+    border: 1px solid #dfe4ef;
+    border-radius: 11px;
+    font: inherit;
+    background: white;
+}
+
+.announcement-field textarea {
+    min-height: 190px;
+    resize: vertical;
+    line-height: 2;
+}
+
+.announcement-check {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 15px 0;
+}
+
+.announcement-check input {
+    width: 18px;
+    height: 18px;
+}
+
+.announcement-submit {
+    display: inline-block;
+    background: #596bd8;
+    color: white;
+    padding: 13px 25px;
+    border: 0;
+    border-radius: 11px;
+    font: inherit;
+    cursor: pointer;
+}
+
+.announcement-back {
+    display: inline-block;
+    color: #596bd8;
+    text-decoration: none;
+    margin-right: 12px;
+}
+
+#classroom-field {
+    display: none;
+}
+</style>
+
+<div class="announcement-form-page">
+
+    <div class="announcement-form-panel">
+
+        <h2>📢 {{ page_title }}</h2>
+        <p>اطلاعیه جدید مدرسه را آماده و برای مخاطبان موردنظر ارسال کنید.</p>
+
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="announcement-field">
+                <label>عنوان اطلاعیه</label>
+                <input
+                    type="text"
+                    name="title"
+                    maxlength="200"
+                    required
+                    value="{{ announcement.title|default:'' }}"
+                    placeholder="مثلاً اطلاعیه امتحانات پایان ترم"
+                >
+            </div>
+
+            <div class="announcement-field">
+                <label>متن اطلاعیه</label>
+                <textarea
+                    name="content"
+                    required
+                    placeholder="متن کامل اطلاعیه را بنویسید..."
+                >{{ announcement.content|default:'' }}</textarea>
+            </div>
+
+            <div class="announcement-field">
+                <label>مخاطبان اطلاعیه</label>
+
+                <select name="audience" id="audience" required>
+                    <option value="all" {% if announcement.audience == 'all' or not announcement %}selected{% endif %}>همه کاربران</option>
+                    <option value="students" {% if announcement.audience == 'students' %}selected{% endif %}>دانش‌آموزان</option>
+                    <option value="teachers" {% if announcement.audience == 'teachers' %}selected{% endif %}>دبیران</option>
+                    <option value="classroom" {% if announcement.audience == 'classroom' %}selected{% endif %}>یک کلاس مشخص</option>
+                </select>
+            </div>
+
+            <div class="announcement-field" id="classroom-field">
+                <label>انتخاب کلاس</label>
+
+                <select name="classroom_id" id="classroom_id">
+                    <option value="">انتخاب کنید</option>
+
+                    {% for classroom in classrooms %}
+                        <option
+                            value="{{ classroom.id }}"
+                            {% if announcement.classroom_id == classroom.id %}selected{% endif %}
+                        >
+                            {{ classroom.name }} - {{ classroom.get_grade_display }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="announcement-field">
+                <label>اهمیت اطلاعیه</label>
+
+                <select name="priority">
+                    <option value="normal" {% if announcement.priority == 'normal' or not announcement %}selected{% endif %}>عادی</option>
+                    <option value="important" {% if announcement.priority == 'important' %}selected{% endif %}>مهم</option>
+                    <option value="urgent" {% if announcement.priority == 'urgent' %}selected{% endif %}>فوری</option>
+                </select>
+            </div>
+
+            <label class="announcement-check">
+                <input
+                    type="checkbox"
+                    name="is_published"
+                    {% if announcement.is_published %}checked{% endif %}
+                >
+                انتشار اطلاعیه
+            </label>
+
+            <label class="announcement-check">
+                <input
+                    type="checkbox"
+                    name="is_pinned"
+                    {% if announcement.is_pinned %}checked{% endif %}
+                >
+                سنجاق‌کردن اطلاعیه در بالای فهرست
+            </label>
+
+            <button type="submit" class="announcement-submit">
+                ذخیره اطلاعیه
+            </button>
+
+            <a href="{% url 'admin_announcements' %}" class="announcement-back">
+                بازگشت
+            </a>
+
+        </form>
+    </div>
+
+</div>
+
+<script>
+(function () {
+    const audience = document.getElementById('audience');
+    const classroomField = document.getElementById('classroom-field');
+    const classroomSelect = document.getElementById('classroom_id');
+
+    function updateClassroomField() {
+        const isClassroom = audience.value === 'classroom';
+
+        classroomField.style.display = isClassroom ? 'block' : 'none';
+        classroomSelect.required = isClassroom;
+    }
+
+    audience.addEventListener('change', updateClassroomField);
+    updateClassroomField();
+})();
+</script>
+{% endblock %}

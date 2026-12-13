@@ -280,28 +280,20 @@
 
                     <div class="cs-field">
                         <label for="grade">پایه تحصیلی</label>
-                        <select id="grade" name="grade">
+                        <select id="grade" name="grade" required>
                             <option value="">انتخاب پایه</option>
-                            <option value="هفتم" {% if request.POST.grade == "هفتم" %}selected{% endif %}>هفتم</option>
-                            <option value="هشتم" {% if request.POST.grade == "هشتم" %}selected{% endif %}>هشتم</option>
-                            <option value="نهم" {% if request.POST.grade == "نهم" %}selected{% endif %}>نهم</option>
                             <option value="دهم" {% if request.POST.grade == "دهم" %}selected{% endif %}>دهم</option>
                             <option value="یازدهم" {% if request.POST.grade == "یازدهم" %}selected{% endif %}>یازدهم</option>
                             <option value="دوازدهم" {% if request.POST.grade == "دوازدهم" %}selected{% endif %}>دوازدهم</option>
-                            <option value="فارغ‌التحصیل" {% if request.POST.grade == "فارغ‌التحصیل" %}selected{% endif %}>فارغ‌التحصیل</option>
                         </select>
                     </div>
 
                     <div class="cs-field">
                         <label for="study_field">رشته تحصیلی</label>
-                        <select id="study_field" name="study_field">
+                        <select id="study_field" name="study_field" required>
                             <option value="">انتخاب رشته</option>
-                            <option value="ریاضی فیزیک" {% if request.POST.study_field == "ریاضی فیزیک" %}selected{% endif %}>ریاضی فیزیک</option>
                             <option value="علوم تجربی" {% if request.POST.study_field == "علوم تجربی" %}selected{% endif %}>علوم تجربی</option>
-                            <option value="علوم انسانی" {% if request.POST.study_field == "علوم انسانی" %}selected{% endif %}>علوم انسانی</option>
-                            <option value="فنی حرفه‌ای" {% if request.POST.study_field == "فنی حرفه‌ای" %}selected{% endif %}>فنی حرفه‌ای</option>
-                            <option value="کاردانش" {% if request.POST.study_field == "کاردانش" %}selected{% endif %}>کاردانش</option>
-                            <option value="سایر" {% if request.POST.study_field == "سایر" %}selected{% endif %}>سایر</option>
+                            <option value="ریاضی فیزیک" {% if request.POST.study_field == "ریاضی فیزیک" %}selected{% endif %}>ریاضی و فیزیک</option>
                         </select>
                     </div>
 

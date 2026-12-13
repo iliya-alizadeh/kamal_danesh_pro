@@ -7,6 +7,57 @@
 
 <div class="teacher-dashboard" dir="rtl">
 
+    {% if announcement_popup %}
+    <!-- پنجره اطلاعیه جدید -->
+    <div class="announcement-popup-overlay" id="announcementPopup">
+        <div class="announcement-popup" role="dialog" aria-modal="true" aria-labelledby="announcement-popup-heading">
+
+            <div class="announcement-popup-icon">📢</div>
+
+            <h2 id="announcement-popup-heading">اطلاعیه جدید دارید</h2>
+
+            <p class="announcement-popup-description">
+                یک اطلاعیه جدید از طرف مدرسه برای شما منتشر شده است.
+            </p>
+
+            <div class="announcement-popup-title">
+                {{ announcement_popup.title }}
+            </div>
+
+            {% if announcement_popup.priority == 'urgent' %}
+                <span class="announcement-popup-priority urgent">فوری</span>
+            {% elif announcement_popup.priority == 'important' %}
+                <span class="announcement-popup-priority important">مهم</span>
+            {% else %}
+                <span class="announcement-popup-priority">عادی</span>
+            {% endif %}
+
+            <div class="announcement-popup-actions">
+
+                <a
+                    href="{% url 'announcement_detail' announcement_popup.id %}"
+                    class="announcement-popup-view"
+                >
+                    مشاهده اطلاعیه
+                </a>
+
+                <form
+                    method="POST"
+                    action="{% url 'dismiss_announcement' announcement_popup.id %}"
+                >
+                    {% csrf_token %}
+
+                    <button type="submit" class="announcement-popup-dismiss">
+                        تأیید
+                    </button>
+                </form>
+
+            </div>
+
+        </div>
+    </div>
+    {% endif %}
+
     <!-- عنوان صفحه -->
     <div class="teacher-page-heading">
         <div>
@@ -824,6 +875,151 @@
 
 <style>
 
+/* پنجره اطلاعیه */
+
+.announcement-popup-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(15, 25, 40, .65);
+    backdrop-filter: blur(5px);
+}
+
+.announcement-popup {
+    width: 100%;
+    max-width: 440px;
+    padding: 30px;
+    border-radius: 20px;
+    background: var(--surface, #fff);
+    border: 1px solid var(--border, #e6eaf0);
+    box-shadow: 0 20px 70px rgba(0, 0, 0, .22);
+    text-align: center;
+    animation: announcementPopupShow .25s ease-out;
+}
+
+@keyframes announcementPopupShow {
+    from {
+        opacity: 0;
+        transform: translateY(15px) scale(.97);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.announcement-popup-icon {
+    width: 65px;
+    height: 65px;
+    display: grid;
+    place-items: center;
+    margin: 0 auto 16px;
+    border-radius: 20px;
+    background: #e5f5ec;
+    font-size: 31px;
+}
+
+.announcement-popup h2 {
+    margin: 0 0 10px;
+    color: var(--text, #263650);
+    font-size: 21px;
+}
+
+.announcement-popup-description {
+    margin: 0 0 20px;
+    color: var(--muted, #788397);
+    font-size: 12px;
+    line-height: 2;
+}
+
+.announcement-popup-title {
+    padding: 15px;
+    margin-bottom: 15px;
+    border: 1px solid #dcece2;
+    border-radius: 11px;
+    background: #f5fbf7;
+    color: #245b40;
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 1.9;
+}
+
+.announcement-popup-priority {
+    display: inline-block;
+    padding: 6px 15px;
+    border-radius: 20px;
+    background: #e5f5ec;
+    color: #21834f;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.announcement-popup-priority.important {
+    background: #fff4dc;
+    color: #9b701e;
+}
+
+.announcement-popup-priority.urgent {
+    background: #fff0f0;
+    color: #b52b40;
+}
+
+.announcement-popup-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 25px;
+}
+
+.announcement-popup-actions form {
+    margin: 0;
+}
+
+.announcement-popup-view,
+.announcement-popup-dismiss {
+    min-width: 125px;
+    min-height: 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 17px;
+    border: none;
+    border-radius: 9px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.announcement-popup-view {
+    background: #258354;
+    color: #fff;
+}
+
+.announcement-popup-view:hover {
+    background: #1c6d44;
+    color: #fff;
+}
+
+.announcement-popup-dismiss {
+    background: #f0f2f5;
+    color: #526071;
+}
+
+.announcement-popup-dismiss:hover {
+    background: #e2e6eb;
+}
+
+/* پنل استاد */
+
 .teacher-dashboard {
     direction: rtl;
     color: var(--text, #263650);
@@ -1469,6 +1665,20 @@
 
     .teacher-info-row > span:first-child {
         min-width: 95px;
+    }
+
+    .announcement-popup {
+        padding: 23px 18px;
+    }
+
+    .announcement-popup-actions {
+        flex-direction: column;
+    }
+
+    .announcement-popup-actions form,
+    .announcement-popup-view,
+    .announcement-popup-dismiss {
+        width: 100%;
     }
 }
 

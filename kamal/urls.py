@@ -1,5 +1,5 @@
 
-from django.urls import path
+from django.urls import path, include
 from . import (
     views,
     admin_views,
@@ -12,6 +12,12 @@ from . import (
 
 
 urlpatterns = [
+    # اطلاعیه‌ها
+    path(
+        'announcements/',
+        include('kamal.announcement_urls')
+    ),
+
     # صفحه اصلی و احراز هویت
     path('', student_views.student_dashboard, name='dashboard'),
     path('login/', views.auth_view, name='login'),

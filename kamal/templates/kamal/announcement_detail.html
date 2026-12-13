@@ -1,0 +1,294 @@
+
+{% extends "kamal/base.html" %}
+
+{% block title %}{{ announcement.title }} | کمال دانش{% endblock %}
+
+{% block content %}
+
+<style>
+    .announcement-detail-page {
+        direction: rtl;
+        padding: 25px;
+        color: #172544;
+        max-width: 1050px;
+        margin: 0 auto;
+    }
+
+    .detail-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: #6252cf;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 800;
+        margin-bottom: 20px;
+        transition: .2s;
+    }
+
+    .detail-back:hover {
+        color: #4030ad;
+        transform: translateX(3px);
+    }
+
+    .detail-card {
+        background: white;
+        border: 1px solid #e8ebf3;
+        border-radius: 22px;
+        overflow: hidden;
+        box-shadow: 0 8px 30px rgba(30, 45, 90, .05);
+    }
+
+    .detail-header {
+        padding: 30px;
+        background: linear-gradient(120deg, #eeeaff, #f3f5ff, #eaf5ff);
+        border-bottom: 1px solid #e8ebf3;
+    }
+
+    .detail-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 13px;
+        border-radius: 20px;
+        background: rgba(255,255,255,.8);
+        color: #6252cf;
+        font-size: 12px;
+        font-weight: 800;
+        margin-bottom: 15px;
+    }
+
+    .detail-title {
+        font-size: 26px;
+        font-weight: 900;
+        line-height: 1.8;
+        color: #202c49;
+        margin: 0 0 15px;
+        overflow-wrap: anywhere;
+    }
+
+    .detail-meta {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .detail-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 800;
+    }
+
+    .badge-normal {
+        background: #edf2f8;
+        color: #526078;
+    }
+
+    .badge-important {
+        background: #fff3dc;
+        color: #a76b08;
+    }
+
+    .badge-urgent {
+        background: #ffe8e8;
+        color: #c62828;
+    }
+
+    .detail-date {
+        color: #7e8ba2;
+        font-size: 12px;
+    }
+
+    .detail-body {
+        padding: 35px;
+    }
+
+    .detail-content {
+        color: #3e4a63;
+        font-size: 15px;
+        line-height: 2.5;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        text-align: justify;
+        min-height: 150px;
+    }
+
+    .detail-footer {
+        border-top: 1px solid #edf0f5;
+        margin-top: 30px;
+        padding-top: 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .detail-author {
+        color: #8993a7;
+        font-size: 12px;
+    }
+
+    .detail-read-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        color: #21834a;
+        background: #e8f7ed;
+        border-radius: 20px;
+        padding: 8px 13px;
+        font-size: 12px;
+        font-weight: 800;
+    }
+
+    .detail-back-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: #6252cf;
+        color: white;
+        text-decoration: none;
+        padding: 11px 20px;
+        border-radius: 11px;
+        font-size: 13px;
+        font-weight: 800;
+        transition: .2s;
+    }
+
+    .detail-back-button:hover {
+        background: #4939b4;
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    @media(max-width: 650px) {
+        .announcement-detail-page {
+            padding: 14px;
+        }
+
+        .detail-header {
+            padding: 22px;
+        }
+
+        .detail-title {
+            font-size: 21px;
+        }
+
+        .detail-body {
+            padding: 22px;
+        }
+
+        .detail-content {
+            font-size: 14px;
+            text-align: right;
+        }
+
+        .detail-footer {
+            align-items: stretch;
+        }
+
+        .detail-back-button {
+            text-align: center;
+        }
+    }
+</style>
+
+<div class="announcement-detail-page">
+
+    <a
+        href="{% url 'user_announcements' %}"
+        class="detail-back"
+    >
+        → بازگشت به اطلاعیه‌ها
+    </a>
+
+    <div class="detail-card">
+
+        <div class="detail-header">
+
+            <div class="detail-label">
+                📢 اطلاعیه مدرسه کمال دانش
+            </div>
+
+            <h1 class="detail-title">
+
+                {% if announcement.is_pinned %}
+                    📌
+                {% endif %}
+
+                {{ announcement.title }}
+
+            </h1>
+
+            <div class="detail-meta">
+
+                {% if announcement.priority == 'urgent' %}
+
+                    <span class="detail-badge badge-urgent">
+                        فوری
+                    </span>
+
+                {% elif announcement.priority == 'important' %}
+
+                    <span class="detail-badge badge-important">
+                        مهم
+                    </span>
+
+                {% else %}
+
+                    <span class="detail-badge badge-normal">
+                        عادی
+                    </span>
+
+                {% endif %}
+
+                <span class="detail-date">
+                    تاریخ انتشار:
+                    {{ announcement.published_at|date:"Y/m/d - H:i" }}
+                </span>
+
+            </div>
+
+        </div>
+
+        <div class="detail-body">
+
+            <div class="detail-content">{{ announcement.content }}</div>
+
+            <div class="detail-footer">
+
+                <div class="detail-author">
+
+                    {% if announcement.created_by %}
+                        منتشرکننده:
+                        {{ announcement.created_by.get_full_name|default:announcement.created_by.username }}
+                    {% else %}
+                        منتشرکننده: مدیریت مدرسه
+                    {% endif %}
+
+                </div>
+
+                <div class="detail-read-status">
+                    ✓ این اطلاعیه برای شما ثبت شد
+                </div>
+
+                <a
+                    href="{% url 'user_announcements' %}"
+                    class="detail-back-button"
+                >
+                    بازگشت به فهرست اطلاعیه‌ها
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

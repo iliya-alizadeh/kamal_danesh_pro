@@ -258,7 +258,7 @@
                         <select name="classroom_id"
                                 id="classroom"
                                 required
-                                onchange="window.location.href='?classroom_id='+this.value">
+                                onchange="if(this.value){window.location.href='?classroom='+encodeURIComponent(this.value);}else{window.location.href=window.location.pathname;}">
 
                             <option value="">انتخاب کلاس</option>
 

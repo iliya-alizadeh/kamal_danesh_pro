@@ -197,7 +197,8 @@ def teacher_notes(request):
 
     selected_classroom_id = (
         request.POST.get('classroom_id')
-        or request.GET.get('classroom')
+        if request.method == 'POST'
+        else request.GET.get('classroom')
     )
 
     selected_classroom = None
@@ -207,18 +208,31 @@ def teacher_notes(request):
             id=selected_classroom_id
         ).first()
 
-    if selected_classroom is None:
+    # فقط در بازدید عادی صفحه، اولین کلاس انتخاب شود.
+    # در POST نامعتبر، کلاس دیگری به‌صورت خودکار انتخاب نشود.
+    if request.method == 'GET' and not selected_classroom_id:
         selected_classroom = classrooms.first()
 
-    subjects = (
-        teacher_subjects(request.user, selected_classroom)
+    assignments = (
+        teacher_assignments(request.user, selected_classroom)
         if selected_classroom
-        else Subject.objects.none()
+        else ClassTeacher.objects.none()
     )
+
+    subject_ids = assignments.values_list(
+        'subject_id',
+        flat=True
+    )
+
+    subjects = Subject.objects.filter(
+        id__in=subject_ids
+    ).distinct()
 
     sections = Section.objects.filter(
         subject__in=subjects
-    ).select_related('subject').order_by(
+    ).select_related(
+        'subject'
+    ).order_by(
         'subject__name',
         'order'
     )
@@ -229,7 +243,10 @@ def teacher_notes(request):
         uploaded_file = request.FILES.get('file')
 
         if not selected_classroom:
-            messages.error(request, 'کلاس معتبری انتخاب نشده است.')
+            messages.error(
+                request,
+                'کلاس انتخاب‌شده معتبر نیست. لطفاً کلاس را دوباره انتخاب کنید.'
+            )
 
         elif not title or len(title) > 150:
             messages.error(
@@ -250,12 +267,16 @@ def teacher_notes(request):
             )
 
         else:
-            section = sections.filter(id=section_id).first()
+            # بخش باید متعلق به یکی از درس‌های اختصاص‌یافته
+            # به همین استاد در همین کلاس باشد.
+            section = sections.filter(
+                id=section_id
+            ).first()
 
             if section is None:
                 messages.error(
                     request,
-                    'بخش آموزشی انتخاب‌شده متعلق به این کلاس نیست.'
+                    'این بخش آموزشی به کلاس انتخاب‌شده اختصاص ندارد.'
                 )
             else:
                 note = LessonNote(
@@ -272,7 +293,7 @@ def teacher_notes(request):
 
                     messages.success(
                         request,
-                        'جزوه با موفقیت آپلود شد.'
+                        f'جزوه با موفقیت برای کلاس {selected_classroom.name} آپلود شد.'
                     )
 
                     return redirect(
@@ -288,7 +309,9 @@ def teacher_notes(request):
     notes = teacher_notes_queryset(request.user)
 
     if selected_classroom:
-        notes = notes.filter(classroom=selected_classroom)
+        notes = notes.filter(
+            classroom=selected_classroom
+        )
     else:
         notes = notes.none()
 

@@ -14,6 +14,128 @@
 .student-dashboard * { box-sizing: border-box; }
 .student-dashboard a { text-decoration: none; color: inherit; }
 
+/* پنجره اطلاعیه جدید */
+.announcement-popup-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(15, 23, 48, .68);
+    backdrop-filter: blur(5px);
+}
+.announcement-popup {
+    width: 100%;
+    max-width: 460px;
+    padding: 30px;
+    border-radius: 22px;
+    background: #fff;
+    box-shadow: 0 20px 65px rgba(0,0,0,.25);
+    text-align: center;
+    animation: announcementPopupShow .3s ease;
+}
+@keyframes announcementPopupShow {
+    from {
+        opacity: 0;
+        transform: translateY(18px) scale(.96);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+.announcement-popup-icon {
+    width: 68px;
+    height: 68px;
+    display: grid;
+    place-items: center;
+    margin: 0 auto 17px;
+    border-radius: 20px;
+    background: #f0edff;
+    color: #6652b8;
+    font-size: 32px;
+}
+.announcement-popup h2 {
+    margin: 0 0 12px;
+    color: #263650;
+    font-size: 21px;
+    font-weight: 900;
+}
+.announcement-popup-description {
+    margin: 0 0 18px;
+    color: #7b8495;
+    font-size: 12px;
+    line-height: 2;
+}
+.announcement-popup-title {
+    margin: 0 0 12px;
+    padding: 13px;
+    border-radius: 12px;
+    background: #f7f6ff;
+    color: #51449d;
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 1.9;
+}
+.announcement-popup-priority {
+    display: inline-block;
+    margin-bottom: 20px;
+    padding: 6px 13px;
+    border-radius: 20px;
+    background: #eaf8f0;
+    color: #218451;
+    font-size: 10px;
+    font-weight: 800;
+}
+.announcement-popup-priority.important {
+    background: #fff3dc;
+    color: #a96800;
+}
+.announcement-popup-priority.urgent {
+    background: #ffe8e8;
+    color: #c62828;
+}
+.announcement-popup-actions {
+    display: flex;
+    gap: 10px;
+}
+.announcement-popup-actions a,
+.announcement-popup-actions button {
+    flex: 1;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 11px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: .2s;
+}
+.announcement-popup-view {
+    background: #6652b8;
+    color: #fff !important;
+}
+.announcement-popup-view:hover {
+    background: #51409d;
+    transform: translateY(-2px);
+}
+.announcement-popup-dismiss {
+    background: #f0f1f5;
+    color: #4d5668;
+}
+.announcement-popup-dismiss:hover {
+    background: #e2e4eb;
+}
+.announcement-popup-actions form {
+    display: flex;
+    flex: 1;
+}
+
 /* اسلایدر تصویری */
 .student-banner {
     width: 100%;
@@ -430,6 +552,7 @@
 }
 .student-table tr:last-child td { border-bottom: none; }
 .student-table td { line-height: 1.8; }
+
 .table-status {
     display: inline-block;
     padding: 5px 10px;
@@ -439,6 +562,7 @@
     color: #218451;
 }
 .table-status.pending { background: #fff5e4; color: #b87916; }
+
 .table-action {
     display: inline-block;
     background: #eeeefe;
@@ -541,30 +665,6 @@
     margin-top: 5px;
 }
 
-/* اطلاعیه‌ها */
-.announcement-list {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-.announcement-item {
-    padding: 13px;
-    border-radius: 12px;
-    background: #f6f8ff;
-    border-right: 3px solid #7061c7;
-}
-.announcement-item strong {
-    font-size: 12px;
-    display: block;
-    margin-bottom: 5px;
-}
-.announcement-item p {
-    font-size: 11px;
-    line-height: 1.9;
-    color: var(--muted, #788397);
-    margin: 0;
-}
-
 /* نکته آموزشی */
 .learning-tip {
     margin-top: 18px;
@@ -626,6 +726,10 @@
     .attendance-summary { grid-template-columns: 1fr; }
     .student-bottom-grid { grid-template-columns: 1fr; }
     .learning-tip { align-items: flex-start; }
+
+    .announcement-popup {
+        padding: 23px 18px;
+    }
 }
 @media(max-width: 430px) {
     .student-banner { height: 160px; }
@@ -643,12 +747,71 @@
     .student-stats { gap: 9px; }
     .student-stat { padding: 14px; }
     .student-stat strong { font-size: 22px; }
+
+    .announcement-popup-actions {
+        flex-direction: column;
+    }
+    .announcement-popup-actions a,
+    .announcement-popup-actions button {
+        min-height: 46px;
+    }
 }
 </style>
 {% endblock %}
 
 {% block content %}
 <div class="student-dashboard">
+
+    <!-- پنجره اطلاعیه جدید -->
+    {% if announcement_popup %}
+    <div class="announcement-popup-overlay">
+        <div class="announcement-popup" role="dialog" aria-modal="true" aria-labelledby="announcement-popup-heading">
+
+            <div class="announcement-popup-icon">📢</div>
+
+            <h2 id="announcement-popup-heading">
+                اطلاعیه جدید دارید
+            </h2>
+
+            <p class="announcement-popup-description">
+                یک اطلاعیه جدید از طرف مدرسه برای شما منتشر شده است.
+            </p>
+
+            <div class="announcement-popup-title">
+                {{ announcement_popup.title }}
+            </div>
+
+            {% if announcement_popup.priority == 'urgent' %}
+                <span class="announcement-popup-priority urgent">فوری</span>
+            {% elif announcement_popup.priority == 'important' %}
+                <span class="announcement-popup-priority important">مهم</span>
+            {% else %}
+                <span class="announcement-popup-priority">عادی</span>
+            {% endif %}
+
+            <div class="announcement-popup-actions">
+
+                <a
+                    href="{% url 'announcement_detail' announcement_popup.id %}"
+                    class="announcement-popup-view"
+                >
+                    مشاهده اطلاعیه
+                </a>
+
+                <form
+                    method="post"
+                    action="{% url 'dismiss_announcement' announcement_popup.id %}"
+                >
+                    {% csrf_token %}
+                    <button type="submit" class="announcement-popup-dismiss">
+                        تأیید
+                    </button>
+                </form>
+
+            </div>
+        </div>
+    </div>
+    {% endif %}
 
     <!-- اسلایدر تصویری -->
     <section class="student-banner">
@@ -1075,27 +1238,102 @@
         </div>
     </section>
 
-    <!-- اطلاعیه‌ها -->
+    <!-- اطلاعیه‌های مدرسه -->
     <div class="student-section-title">
         <div>
             <h2>📢 اطلاعیه‌های مدرسه</h2>
-            <p>خبرها و اطلاعیه‌های آموزشی</p>
+            <p>
+                آخرین اخبار و اطلاعیه‌های مرتبط با کلاس شما
+                {% if unread_announcements_count %}
+                    | {{ unread_announcements_count }} اطلاعیه خوانده‌نشده
+                {% endif %}
+            </p>
         </div>
+
+        <a href="{% url 'user_announcements' %}" class="table-action">
+            مشاهده همه اطلاعیه‌ها
+        </a>
     </div>
 
-    <section class="dashboard-card">
-        <div class="announcement-list">
-            {% for announcement in announcements %}
-                <div class="announcement-item">
-                    <strong>{{ announcement.title }}</strong>
-                    <p>{{ announcement.content }}</p>
-                </div>
-            {% empty %}
-                <div class="empty-state">
-                    📭 در حال حاضر اطلاعیه جدیدی برای نمایش وجود ندارد.
-                </div>
-            {% endfor %}
-        </div>
+    <section class="student-table-panel">
+
+        {% if announcements %}
+            <div class="student-table-wrap">
+                <table class="student-table">
+                    <thead>
+                        <tr>
+                            <th>عنوان اطلاعیه</th>
+                            <th>اولویت</th>
+                            <th>تاریخ انتشار</th>
+                            <th>وضعیت</th>
+                            <th>عملیات</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for announcement in announcements %}
+                        <tr>
+                            <td>
+                                <strong>
+                                    {% if announcement.is_pinned %}
+                                        📌
+                                    {% endif %}
+                                    {{ announcement.title }}
+                                </strong>
+                            </td>
+
+                            <td>
+                                {% if announcement.priority == 'urgent' %}
+                                    <span class="table-status" style="background:#ffe5e5;color:#c62828;">
+                                        فوری
+                                    </span>
+                                {% elif announcement.priority == 'important' %}
+                                    <span class="table-status pending" style="background:#fff0d5;color:#a96800;">
+                                        مهم
+                                    </span>
+                                {% else %}
+                                    <span class="table-status">
+                                        عادی
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {{ announcement.published_at|date:"Y/m/d" }}
+                            </td>
+
+                            <td>
+                                {% if announcement.id in announcement_read_ids %}
+                                    <span class="table-status">
+                                        خوانده‌شده
+                                    </span>
+                                {% else %}
+                                    <span class="table-status pending">
+                                        جدید
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <a
+                                    href="{% url 'announcement_detail' announcement.id %}"
+                                    class="table-action"
+                                >
+                                    مشاهده اطلاعیه
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        {% else %}
+            <div class="empty-state">
+                📭 در حال حاضر اطلاعیه‌ای برای شما منتشر نشده است.
+            </div>
+        {% endif %}
+
     </section>
 
     <!-- نکته آموزشی -->

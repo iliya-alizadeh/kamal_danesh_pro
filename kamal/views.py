@@ -40,8 +40,10 @@ from .models import (
     StudentAnswer,
     DirectMessage,
     Attendance,
+    AnnouncementRead,
+    AnnouncementDismissal,
 )
-
+from .announcement_views import get_user_announcements
 
 # ==================================================
 # ابزارهای مشترک کلاس‌ها و دسترسی‌ها
@@ -1275,14 +1277,20 @@ def quiz_result(request, quiz_id):
 # پنل استاد
 # ==================================================
 
+# ==================================================
+# پنل استاد
+# ==================================================
+
 @login_required
 @user_passes_test(is_teacher, login_url='login')
 def teacher_panel(request):
-    classrooms = get_teacher_classrooms(request.user)
-    assignments = get_teacher_assignments(request.user)
+    user = request.user
 
-    subjects_list = get_teacher_subjects(request.user)
-    students = get_teacher_students(request.user)
+    classrooms = get_teacher_classrooms(user)
+    assignments = get_teacher_assignments(user)
+
+    subjects_list = get_teacher_subjects(user)
+    students = get_teacher_students(user)
 
     teacher_sections = Section.objects.filter(
         subject__in=subjects_list
@@ -1291,13 +1299,13 @@ def teacher_panel(request):
         'order'
     )
 
-    notes = get_teacher_notes(request.user).select_related(
+    notes = get_teacher_notes(user).select_related(
         'section',
         'section__subject',
         'classroom'
     ).order_by('-uploaded_at')
 
-    teacher_quizzes = get_teacher_quizzes(request.user).select_related(
+    teacher_quizzes = get_teacher_quizzes(user).select_related(
         'subject',
         'classroom'
     ).annotate(
@@ -1347,12 +1355,40 @@ def teacher_panel(request):
     ]
 
     teacher_grades_count = GradeRecord.objects.filter(
-        teacher=request.user,
+        teacher=user,
         classroom__in=classrooms
     ).count()
 
+    # ==================================================
+    # اطلاعیه‌های خوانده‌نشده استاد
+    # ==================================================
+
+    all_announcements = get_user_announcements(user)
+
+    read_announcement_ids = AnnouncementRead.objects.filter(
+        user=user
+    ).values_list(
+        'announcement_id',
+        flat=True
+    )
+
+    unread_announcements = all_announcements.exclude(
+        id__in=read_announcement_ids
+    )
+
+    dismissed_announcement_ids = AnnouncementDismissal.objects.filter(
+        user=user
+    ).values_list(
+        'announcement_id',
+        flat=True
+    )
+
+    announcement_popup = unread_announcements.exclude(
+        id__in=dismissed_announcement_ids
+    ).first()
+
     return render(request, 'kamal/teacher_panel.html', {
-        'teacher': request.user,
+        'teacher': user,
         'classrooms': classrooms,
         'assignments': assignments,
         'subjects': subjects_list,
@@ -1363,8 +1399,10 @@ def teacher_panel(request):
         'teacher_quizzes': teacher_quizzes,
         'teacher_rankings': teacher_rankings,
         'teacher_grades_count': teacher_grades_count,
-    })
 
+        # اطلاعیه
+        'announcement_popup': announcement_popup,
+    })
 
 # ==================================================
 # مدیریت نمرات دانش‌آموزان توسط استاد

@@ -1,0 +1,408 @@
+
+{% extends "kamal/base.html" %}
+
+{% block title %}اطلاعیه‌ها | کمال دانش{% endblock %}
+
+{% block content %}
+
+<style>
+    .announcements-page {
+        direction: rtl;
+        padding: 25px;
+        color: #172544;
+    }
+
+    .announcements-hero {
+        background: linear-gradient(120deg, #e9e7ff, #f3edff, #e8f4ff);
+        border-radius: 22px;
+        padding: 30px;
+        margin-bottom: 25px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+        flex-wrap: wrap;
+    }
+
+    .announcements-hero h1 {
+        font-size: 25px;
+        font-weight: 900;
+        margin: 0 0 10px;
+    }
+
+    .announcements-hero p {
+        color: #66718a;
+        margin: 0;
+        font-size: 14px;
+    }
+
+    .announcement-stats {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .announcement-stat {
+        background: rgba(255,255,255,.8);
+        padding: 15px 20px;
+        border-radius: 15px;
+        min-width: 115px;
+        text-align: center;
+    }
+
+    .announcement-stat strong {
+        display: block;
+        font-size: 23px;
+        color: #5545bd;
+        margin-bottom: 5px;
+    }
+
+    .announcement-stat span {
+        font-size: 12px;
+        color: #66718a;
+    }
+
+    .announcements-list {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .announcement-card {
+        background: white;
+        border: 1px solid #e8ebf3;
+        border-radius: 18px;
+        padding: 22px;
+        transition: .2s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .announcement-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 28px rgba(30, 45, 90, .08);
+    }
+
+    .announcement-card.unread {
+        border-right: 5px solid #6755d9;
+        background: #fcfbff;
+    }
+
+    .announcement-card.urgent {
+        border-right: 5px solid #e5484d;
+    }
+
+    .announcement-card.important {
+        border-right: 5px solid #e6a23c;
+    }
+
+    .announcement-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 15px;
+        flex-wrap: wrap;
+        margin-bottom: 14px;
+    }
+
+    .announcement-title {
+        font-size: 18px;
+        font-weight: 900;
+        color: #202c49;
+        margin: 0;
+    }
+
+    .announcement-meta {
+        display: flex;
+        gap: 9px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-top: 10px;
+    }
+
+    .announcement-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 5px 11px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 800;
+    }
+
+    .badge-normal {
+        background: #edf2f8;
+        color: #526078;
+    }
+
+    .badge-important {
+        background: #fff3dc;
+        color: #a76b08;
+    }
+
+    .badge-urgent {
+        background: #ffe8e8;
+        color: #c62828;
+    }
+
+    .badge-unread {
+        background: #eeeaff;
+        color: #5944c6;
+    }
+
+    .badge-read {
+        background: #e8f7ed;
+        color: #21834a;
+    }
+
+    .announcement-date {
+        color: #8490a6;
+        font-size: 12px;
+    }
+
+    .announcement-preview {
+        color: #65718a;
+        line-height: 2;
+        font-size: 14px;
+        margin: 12px 0 18px;
+        white-space: pre-line;
+        overflow-wrap: anywhere;
+    }
+
+    .announcement-bottom {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        border-top: 1px solid #f0f1f5;
+        padding-top: 15px;
+    }
+
+    .announcement-author {
+        color: #8993a7;
+        font-size: 12px;
+    }
+
+    .announcement-view {
+        background: #6252cf;
+        color: white;
+        text-decoration: none;
+        padding: 10px 18px;
+        border-radius: 11px;
+        font-size: 13px;
+        font-weight: 800;
+        transition: .2s;
+    }
+
+    .announcement-view:hover {
+        background: #4939b4;
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    .announcement-empty {
+        background: white;
+        border: 1px dashed #d9deeb;
+        border-radius: 20px;
+        text-align: center;
+        padding: 55px 20px;
+    }
+
+    .announcement-empty-icon {
+        font-size: 45px;
+        margin-bottom: 15px;
+    }
+
+    .announcement-empty h3 {
+        color: #273451;
+        font-size: 18px;
+        margin-bottom: 10px;
+    }
+
+    .announcement-empty p {
+        color: #8993a7;
+        font-size: 13px;
+    }
+
+    @media(max-width: 650px) {
+        .announcements-page {
+            padding: 14px;
+        }
+
+        .announcements-hero {
+            padding: 22px;
+        }
+
+        .announcements-hero h1 {
+            font-size: 21px;
+        }
+
+        .announcement-card {
+            padding: 17px;
+        }
+
+        .announcement-title {
+            font-size: 16px;
+        }
+
+        .announcement-bottom {
+            align-items: stretch;
+        }
+
+        .announcement-view {
+            text-align: center;
+        }
+    }
+</style>
+
+<div class="announcements-page">
+
+    <div class="announcements-hero">
+
+        <div>
+            <h1>📢 اطلاعیه‌های مدرسه</h1>
+            <p>
+                آخرین اطلاعیه‌ها و اخبار منتشرشده مدرسه کمال دانش
+            </p>
+        </div>
+
+        <div class="announcement-stats">
+
+            <div class="announcement-stat">
+                <strong>{{ announcements|length }}</strong>
+                <span>اطلاعیه قابل مشاهده</span>
+            </div>
+
+            <div class="announcement-stat">
+                <strong>{{ unread_count }}</strong>
+                <span>خوانده‌نشده</span>
+            </div>
+
+        </div>
+
+    </div>
+
+    {% if announcements %}
+
+        <div class="announcements-list">
+
+            {% for announcement in announcements %}
+
+                <div class="
+                    announcement-card
+                    {% if announcement.id not in read_ids %}unread{% endif %}
+                    {% if announcement.priority == 'urgent' %}urgent{% elif announcement.priority == 'important' %}important{% endif %}
+                ">
+
+                    <div class="announcement-top">
+
+                        <div>
+
+                            <h2 class="announcement-title">
+
+                                {% if announcement.is_pinned %}
+                                    📌
+                                {% endif %}
+
+                                {{ announcement.title }}
+
+                            </h2>
+
+                            <div class="announcement-meta">
+
+                                {% if announcement.priority == 'urgent' %}
+
+                                    <span class="announcement-badge badge-urgent">
+                                        فوری
+                                    </span>
+
+                                {% elif announcement.priority == 'important' %}
+
+                                    <span class="announcement-badge badge-important">
+                                        مهم
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="announcement-badge badge-normal">
+                                        عادی
+                                    </span>
+
+                                {% endif %}
+
+                                {% if announcement.id in read_ids %}
+
+                                    <span class="announcement-badge badge-read">
+                                        ✓ خوانده‌شده
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="announcement-badge badge-unread">
+                                        ● جدید
+                                    </span>
+
+                                {% endif %}
+
+                            </div>
+
+                        </div>
+
+                        <span class="announcement-date">
+                            {{ announcement.published_at|date:"Y/m/d - H:i" }}
+                        </span>
+
+                    </div>
+
+                    <div class="announcement-preview">
+                        {{ announcement.content|truncatechars:220 }}
+                    </div>
+
+                    <div class="announcement-bottom">
+
+                        <span class="announcement-author">
+
+                            {% if announcement.created_by %}
+                                منتشرکننده: {{ announcement.created_by.get_full_name|default:announcement.created_by.username }}
+                            {% else %}
+                                منتشرکننده: مدیریت مدرسه
+                            {% endif %}
+
+                        </span>
+
+                        <a
+                            href="{% url 'announcement_detail' announcement.id %}"
+                            class="announcement-view"
+                        >
+                            مشاهده کامل اطلاعیه ←
+                        </a>
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="announcement-empty">
+
+            <div class="announcement-empty-icon">
+                📭
+            </div>
+
+            <h3>فعلاً اطلاعیه‌ای وجود ندارد</h3>
+
+            <p>
+                در حال حاضر اطلاعیه منتشرشده‌ای برای شما ثبت نشده است.
+            </p>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

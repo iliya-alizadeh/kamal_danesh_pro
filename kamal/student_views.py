@@ -1,3 +1,4 @@
+
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.db.models import Count, Sum, Avg, Q, Exists, OuterRef
 from django.shortcuts import render
@@ -14,7 +15,11 @@ from .models import (
     DirectMessage,
     Attendance,
     StudySession,
+    AnnouncementRead,
+    AnnouncementDismissal,
 )
+
+from .announcement_views import get_user_announcements
 
 
 def is_student(user):
@@ -36,6 +41,46 @@ def student_subjects(user):
 def student_dashboard(request):
     user = request.user
     classroom = user.classroom
+
+    # ==================================================
+    # اطلاعیه‌های مرتبط با دانش‌آموز
+    # ==================================================
+
+    all_announcements = get_user_announcements(user)
+
+    read_ids = set(
+        AnnouncementRead.objects.filter(
+            user=user,
+            announcement__in=all_announcements,
+        ).values_list(
+            'announcement_id',
+            flat=True,
+        )
+    )
+
+    unread_announcements = all_announcements.exclude(
+        id__in=AnnouncementRead.objects.filter(
+            user=user,
+        ).values('announcement_id')
+    )
+
+    unread_announcements_count = unread_announcements.count()
+
+    announcements = all_announcements[:5]
+
+    # اطلاعیه‌هایی که دانش‌آموز قبلاً Popup آن‌ها را تأیید کرده
+    dismissed_ids = AnnouncementDismissal.objects.filter(
+        user=user,
+    ).values('announcement_id')
+
+    # انتخاب اولین اطلاعیه خوانده‌نشده و تأییدنشده برای Popup
+    announcement_popup = unread_announcements.exclude(
+        id__in=dismissed_ids
+    ).first()
+
+    # ==================================================
+    # اطلاعات کلاس و محتوای آموزشی
+    # ==================================================
 
     if classroom and classroom.is_active:
         assignments = ClassTeacher.objects.filter(
@@ -141,6 +186,10 @@ def student_dashboard(request):
         unread_messages = 0
         teacher_count = 0
 
+    # ==================================================
+    # محاسبه آمار دانش‌آموز
+    # ==================================================
+
     average_grade = grades.aggregate(
         value=Avg('score')
     )['value'] or 0
@@ -156,6 +205,10 @@ def student_dashboard(request):
 
     completed_quiz_count = attempts.count()
 
+    # ==================================================
+    # پیام خوشامدگویی
+    # ==================================================
+
     current_hour = timezone.localtime().hour
 
     if 5 <= current_hour < 12:
@@ -166,6 +219,10 @@ def student_dashboard(request):
         greeting = 'عصر بخیر'
     else:
         greeting = 'شب بخیر'
+
+    # ==================================================
+    # اطلاعات ارسالی به قالب داشبورد
+    # ==================================================
 
     context = {
         'student': user,
@@ -201,6 +258,14 @@ def student_dashboard(request):
         'late_count': attendance.filter(status='late').count(),
 
         'unread_messages_count': unread_messages,
+
+        # اطلاعیه‌های صفحه اصلی دانش‌آموز
+        'announcements': announcements,
+        'announcement_read_ids': read_ids,
+        'unread_announcements_count': unread_announcements_count,
+
+        # اطلاعیه انتخاب‌شده برای نمایش Popup
+        'announcement_popup': announcement_popup,
 
         'study_sessions': study_sessions.order_by('-date', '-id')[:10],
         'total_study_minutes': total_study_minutes,

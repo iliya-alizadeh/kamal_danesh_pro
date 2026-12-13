@@ -1,5 +1,13 @@
 
 from django.db import models
+
+# مدل‌های اطلاعیه
+from .announcement_models import (
+    Announcement,
+    AnnouncementRead,
+    AnnouncementDismissal,
+)
+
 from django.contrib.auth.models import AbstractUser
 from django.conf import settings
 from django.core.validators import (

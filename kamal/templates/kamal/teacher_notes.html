@@ -309,8 +309,41 @@
                 <h2>📤 آپلود جزوه جدید</h2>
 
                 {% if selected_classroom %}
+
+                    <!-- انتخاب کلاس مقصد -->
+                    <div class="tn-form-group">
+                        <label for="note-classroom">
+                            انتخاب کلاس مقصد
+                        </label>
+
+                        <form method="GET"
+                              action="{% url 'teacher_notes' %}"
+                              id="classroom-select-form">
+
+                            <select name="classroom"
+                                    id="note-classroom"
+                                    required
+                                    onchange="this.form.submit()">
+
+                                {% for classroom in classrooms %}
+                                    <option value="{{ classroom.id }}"
+                                        {% if selected_classroom.id == classroom.id %}
+                                            selected
+                                        {% endif %}>
+                                        {{ classroom.name }} - پایه {{ classroom.get_grade_display }}
+                                    </option>
+                                {% endfor %}
+
+                            </select>
+                        </form>
+                    </div>
+
+                    <div class="tn-hint" style="margin-bottom: 16px;">
+                        جزوه برای کلاسی که در بالا انتخاب کرده‌ای آپلود خواهد شد.
+                    </div>
+
                     <form method="POST"
-                          action="{% url 'teacher_notes' %}"
+                          action="{% url 'teacher_notes' %}?classroom={{ selected_classroom.id }}"
                           enctype="multipart/form-data">
 
                         {% csrf_token %}
@@ -334,6 +367,7 @@
                             <select name="section_id"
                                     id="note-section"
                                     required>
+
                                 <option value="">انتخاب کنید</option>
 
                                 {% for section in sections %}
@@ -341,11 +375,13 @@
                                         {{ section.subject.name }} - {{ section.title }}
                                     </option>
                                 {% endfor %}
+
                             </select>
                         </div>
 
                         <div class="tn-form-group">
                             <label for="note-file">انتخاب فایل جزوه</label>
+
                             <input type="file"
                                    id="note-file"
                                    name="file"
@@ -355,7 +391,7 @@
                         </div>
 
                         <button type="submit" class="tn-submit">
-                            آپلود جزوه
+                            آپلود جزوه برای {{ selected_classroom.name }}
                         </button>
 
                         <div class="tn-hint">
@@ -365,11 +401,14 @@
                         </div>
 
                     </form>
+
                 {% else %}
+
                     <div class="tn-empty">
                         <div class="tn-empty-icon">🏫</div>
                         ابتدا باید کلاسی به شما اختصاص داده شود.
                     </div>
+
                 {% endif %}
             </div>
 
@@ -406,7 +445,7 @@
 
                         {% for classroom in classrooms %}
                             <option value="{{ classroom.id }}"
-                                {% if selected_classroom.id == classroom.id %}
+                                {% if selected_classroom and selected_classroom.id == classroom.id %}
                                     selected
                                 {% endif %}>
                                 {{ classroom.name }}

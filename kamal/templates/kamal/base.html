@@ -71,6 +71,10 @@
                     <span class="kd-nav-ic">📅</span> حضور و غیاب
                 </a>
 
+                <a href="{% url 'user_announcements' %}" class="kd-nav-link">
+                    <span class="kd-nav-ic">📢</span> اطلاعیه‌های مدرسه
+                </a>
+
             {% elif user.is_authenticated and user.role == 'admin' %}
 
                 <a href="{% url 'admin_panel' %}" class="kd-nav-link">
@@ -115,6 +119,10 @@
                     <span class="kd-nav-ic">📅</span> مدیریت حضور و غیاب
                 </a>
 
+                <a href="{% url 'admin_announcements' %}" class="kd-nav-link">
+                    <span class="kd-nav-ic">📢</span> مدیریت اطلاعیه‌ها
+                </a>
+
             {% else %}
 
                 <a href="{% url 'dashboard' %}" class="kd-nav-link">
@@ -151,6 +159,10 @@
 
                 <a href="{% url 'student_attendance' %}" class="kd-nav-link">
                     <span class="kd-nav-ic">📅</span> حضور و غیاب من
+                </a>
+
+                <a href="{% url 'user_announcements' %}" class="kd-nav-link">
+                    <span class="kd-nav-ic">📢</span> اطلاعیه‌های مدرسه
                 </a>
 
                 <a href="{% url 'credits' %}" class="kd-nav-link">
@@ -242,7 +254,8 @@
             {% elif user.is_authenticated and user.role == 'student' %}
                 kd-student-topbar
             {% endif %}
-        ">
+        "
+        data-user-role="{% if user.is_authenticated %}{{ user.role }}{% else %}guest{% endif %}">
 
             <div class="kd-topbar-title">
 
@@ -259,15 +272,21 @@
 
             <div class="kd-top-actions">
 
-                <button class="kd-top-btn" id="themeToggle" type="button">
-                    ☼ تغییر پوسته
+                <button class="kd-top-btn"
+                        id="headerColorToggle"
+                        type="button">
+                    🎨 تغییر رنگ هدر
                 </button>
 
                 <div class="kd-profile">
 
                     <span class="kd-profile-avatar">
                         {% if user.is_authenticated %}
-                            {{ user.first_name|default:user.username|first }}
+                            {% if user.role == 'admin' %}
+                                م
+                            {% else %}
+                                {{ user.first_name|default:user.username|first }}
+                            {% endif %}
                         {% else %}
                             ک
                         {% endif %}
@@ -277,7 +296,11 @@
 
                         <b class="kd-profile-name">
                             {% if user.is_authenticated %}
-                                {{ user.get_full_name|default:user.username }}
+                                {% if user.role == 'admin' %}
+                                    مسعود اکبری
+                                {% else %}
+                                    {{ user.get_full_name|default:user.username }}
+                                {% endif %}
                             {% else %}
                                 مهمان
                             {% endif %}
@@ -385,17 +408,27 @@
 
 .kd-topbar.kd-admin-topbar .kd-topbar-title,
 .kd-topbar.kd-admin-topbar .kd-topbar-title b,
-.kd-topbar.kd-admin-topbar .kd-topbar-title small,
-.kd-topbar.kd-admin-topbar .kd-profile,
-.kd-topbar.kd-admin-topbar .kd-profile b,
-.kd-topbar.kd-admin-topbar .kd-profile small {
+.kd-topbar.kd-admin-topbar .kd-topbar-title small {
     color: #ffffff !important;
 }
 
-.kd-topbar.kd-admin-topbar .kd-topbar-logo,
+/* کادر پروفایل مدیر */
+
+.kd-topbar.kd-admin-topbar .kd-profile {
+    background: #ffffff !important;
+    color: #111111 !important;
+    border-radius: 10px;
+    padding: 5px 9px;
+}
+
+.kd-topbar.kd-admin-topbar .kd-profile .kd-profile-name,
+.kd-topbar.kd-admin-topbar .kd-profile .kd-profile-role {
+    color: #111111 !important;
+}
+
 .kd-topbar.kd-admin-topbar .kd-profile-avatar {
-    background: rgba(255,255,255,.18) !important;
-    color: #ffffff !important;
+    background: #f1e5e5 !important;
+    color: #111111 !important;
 }
 
 .kd-topbar.kd-admin-topbar .kd-top-btn {
@@ -507,6 +540,13 @@
 }
 
 
+/* سیستم مستقل تغییر رنگ هدر */
+
+.kd-topbar {
+    transition: background .3s ease, border-color .3s ease;
+}
+
+
 /* افکت سایدبار */
 
 .kd-sidebar .kd-nav-link {
@@ -594,6 +634,129 @@
 </style>
 
 <script src="{% static 'js/main.js' %}"></script>
+
+<script>
+(function () {
+    "use strict";
+
+    const header = document.querySelector(".kd-topbar");
+    const button = document.getElementById("headerColorToggle");
+
+    if (!header || !button) {
+        return;
+    }
+
+    // هر نقش کلید ذخیره‌سازی مستقل دارد.
+    const role = header.dataset.userRole || "guest";
+    const storageKey = "kamal_header_color_" + role;
+
+    // رنگ‌ها فقط برای پس‌زمینه هدر هستند.
+    const palettes = {
+        student: [
+            "linear-gradient(110deg, #172544, #394d89)",
+            "linear-gradient(110deg, #075985, #0e7490)",
+            "linear-gradient(110deg, #4338a8, #7c3aed)",
+            "linear-gradient(110deg, #166534, #16a36a)",
+            "linear-gradient(110deg, #9a3412, #ea580c)",
+            "linear-gradient(110deg, #9f1239, #e11d48)",
+            "linear-gradient(110deg, #334155, #64748b)",
+            "linear-gradient(110deg, #312e81, #6366f1)"
+        ],
+
+        teacher: [
+            "linear-gradient(110deg, #b9e8cf, #d9f5e5)",
+            "linear-gradient(110deg, #bae6fd, #dbeafe)",
+            "linear-gradient(110deg, #ddd6fe, #ede9fe)",
+            "linear-gradient(110deg, #fde68a, #fef3c7)",
+            "linear-gradient(110deg, #fecdd3, #ffe4e6)",
+            "linear-gradient(110deg, #bbf7d0, #dcfce7)",
+            "linear-gradient(110deg, #cbd5e1, #f1f5f9)",
+            "linear-gradient(110deg, #fed7aa, #ffedd5)"
+        ],
+
+        admin: [
+            "linear-gradient(110deg, #a93642, #c75b65)",
+            "linear-gradient(110deg, #7f1d1d, #b91c1c)",
+            "linear-gradient(110deg, #1e3a8a, #2563eb)",
+            "linear-gradient(110deg, #312e81, #6d28d9)",
+            "linear-gradient(110deg, #064e3b, #059669)",
+            "linear-gradient(110deg, #78350f, #d97706)",
+            "linear-gradient(110deg, #334155, #64748b)",
+            "linear-gradient(110deg, #831843, #be185d)"
+        ],
+
+        guest: [
+            "linear-gradient(110deg, #172544, #394d89)",
+            "linear-gradient(110deg, #075985, #0e7490)",
+            "linear-gradient(110deg, #4338a8, #7c3aed)"
+        ]
+    };
+
+    const colors = palettes[role] || palettes.guest;
+
+    let selectedIndex = 0;
+
+    function applyColor(index) {
+        selectedIndex = index;
+
+        // فقط خود هدر تغییر می‌کند.
+        header.style.setProperty(
+            "background",
+            colors[selectedIndex],
+            "important"
+        );
+
+        header.style.setProperty(
+            "background-image",
+            colors[selectedIndex],
+            "important"
+        );
+
+        header.style.setProperty(
+            "border-color",
+            "transparent",
+            "important"
+        );
+
+        button.setAttribute(
+            "aria-label",
+            "رنگ فعلی هدر: " + (selectedIndex + 1) + " از " + colors.length
+        );
+    }
+
+    // بازیابی رنگ ذخیره‌شده برای همین نقش
+    try {
+        const savedIndex = localStorage.getItem(storageKey);
+
+        if (
+            savedIndex !== null &&
+            Number.isInteger(Number(savedIndex)) &&
+            Number(savedIndex) >= 0 &&
+            Number(savedIndex) < colors.length
+        ) {
+            selectedIndex = Number(savedIndex);
+        }
+    } catch (error) {
+        selectedIndex = 0;
+    }
+
+    applyColor(selectedIndex);
+
+    // تغییر رنگ با کلیک
+    button.addEventListener("click", function () {
+        const nextIndex = (selectedIndex + 1) % colors.length;
+
+        applyColor(nextIndex);
+
+        try {
+            localStorage.setItem(storageKey, String(nextIndex));
+        } catch (error) {
+            // اگر ذخیره‌سازی در دسترس نبود، تغییر رنگ همین صفحه فعال می‌ماند.
+        }
+    });
+
+})();
+</script>
 
 {% block extra_js %}
 {% endblock %}
