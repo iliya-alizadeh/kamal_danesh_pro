@@ -1,0 +1,727 @@
+
+{% extends "kamal/base.html" %}
+{% load static %}
+
+{% block title %}جزوه‌های من | کمال دانش{% endblock %}
+
+{% block content %}
+
+<style>
+.kd-notes-page,
+.kd-notes-page * {
+    box-sizing: border-box;
+}
+
+.kd-notes-page {
+    direction: rtl;
+    padding: 15px 0 45px;
+    color: #263650;
+}
+
+/* سربرگ */
+
+.kd-notes-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.kd-notes-eyebrow {
+    color: #8052a5;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.kd-notes-header h1 {
+    color: #172544;
+    font-size: 25px;
+    font-weight: 900;
+    margin: 7px 0;
+}
+
+.kd-notes-header p {
+    color: #8792a6;
+    font-size: 13px;
+    margin: 0;
+}
+
+.kd-notes-header-icon {
+    width: 58px;
+    height: 58px;
+    border-radius: 18px;
+    background: #f0eafa;
+    color: #704295;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 27px;
+    flex-shrink: 0;
+}
+
+/* بنر */
+
+.kd-notes-banner {
+    position: relative;
+    overflow: hidden;
+    min-height: 165px;
+    padding: 27px 30px;
+    border-radius: 22px;
+    margin-bottom: 22px;
+    background: linear-gradient(115deg, #172544, #344c83 65%, #704295);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    color: white;
+}
+
+.kd-notes-banner::before {
+    content: "";
+    position: absolute;
+    width: 210px;
+    height: 210px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.06);
+    left: 80px;
+    top: -110px;
+}
+
+.kd-notes-banner-content {
+    position: relative;
+    z-index: 1;
+}
+
+.kd-notes-banner h2 {
+    color: white;
+    font-size: 20px;
+    font-weight: 900;
+    margin: 0 0 10px;
+}
+
+.kd-notes-banner p {
+    color: #e0e5f4;
+    font-size: 12px;
+    line-height: 2;
+    margin: 0;
+    max-width: 470px;
+}
+
+.kd-notes-banner-icon {
+    position: relative;
+    z-index: 1;
+    width: 90px;
+    height: 90px;
+    border-radius: 25px;
+    background: rgba(255,255,255,.13);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 43px;
+    flex-shrink: 0;
+}
+
+/* آمار */
+
+.kd-notes-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 25px;
+}
+
+.kd-notes-stat {
+    background: white;
+    border: 1px solid #e9edf5;
+    border-radius: 17px;
+    padding: 17px;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    min-width: 0;
+}
+
+.kd-notes-stat-icon {
+    width: 43px;
+    height: 43px;
+    border-radius: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+}
+
+.kd-notes-stat:nth-child(1) .kd-notes-stat-icon {
+    background: #f0eafa;
+}
+
+.kd-notes-stat:nth-child(2) .kd-notes-stat-icon {
+    background: #eaf3ff;
+}
+
+.kd-notes-stat:nth-child(3) .kd-notes-stat-icon {
+    background: #fff5df;
+}
+
+.kd-notes-stat-label {
+    color: #8a95a8;
+    font-size: 11px;
+    margin-bottom: 5px;
+}
+
+.kd-notes-stat-value {
+    color: #172544;
+    font-size: 21px;
+    font-weight: 900;
+}
+
+/* جستجو و فیلتر */
+
+.kd-notes-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 18px;
+}
+
+.kd-notes-toolbar h2 {
+    color: #172544;
+    font-size: 17px;
+    font-weight: 900;
+    margin: 0;
+}
+
+.kd-notes-search {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: 290px;
+    max-width: 100%;
+    height: 43px;
+    padding: 0 13px;
+    background: white;
+    border: 1px solid #e3e8f1;
+    border-radius: 11px;
+}
+
+.kd-notes-search span {
+    color: #8c96a8;
+    font-size: 17px;
+}
+
+.kd-notes-search input {
+    width: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: #263650;
+    font-family: inherit;
+    font-size: 12px;
+}
+
+.kd-notes-search input::placeholder {
+    color: #a4adbb;
+}
+
+/* کارت جزوه‌ها */
+
+.kd-notes-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 17px;
+}
+
+.kd-note-card {
+    min-width: 0;
+    padding: 18px;
+    background: white;
+    border: 1px solid #e9edf5;
+    border-radius: 18px;
+    transition: .2s ease;
+    display: flex;
+    flex-direction: column;
+}
+
+.kd-note-card:hover {
+    border-color: #cbb8df;
+    box-shadow: 0 8px 22px rgba(58, 44, 91, .07);
+    transform: translateY(-3px);
+}
+
+.kd-note-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.kd-note-file-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 23px;
+    background: #f0eafa;
+}
+
+.kd-note-file-type {
+    font-size: 10px;
+    font-weight: 900;
+    padding: 6px 9px;
+    border-radius: 8px;
+    background: #f5f2fa;
+    color: #704295;
+    direction: ltr;
+}
+
+.kd-note-title {
+    color: #172544;
+    font-size: 14px;
+    font-weight: 900;
+    line-height: 1.8;
+    margin: 0 0 10px;
+    overflow-wrap: anywhere;
+}
+
+.kd-note-subject {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: #edf4ff;
+    color: #426fae;
+    font-size: 10px;
+    font-weight: 800;
+    margin-bottom: 13px;
+}
+
+.kd-note-info {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 17px;
+}
+
+.kd-note-info-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: #8994a7;
+    font-size: 11px;
+    line-height: 1.8;
+}
+
+.kd-note-info-row strong {
+    color: #526078;
+    font-weight: 700;
+}
+
+.kd-note-download {
+    width: 100%;
+    height: 41px;
+    margin-top: auto;
+    border-radius: 10px;
+    background: #704295;
+    color: white !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-decoration: none !important;
+    font-size: 11px;
+    font-weight: 800;
+    transition: .2s;
+}
+
+.kd-note-download:hover {
+    background: #593477;
+}
+
+/* وضعیت خالی */
+
+.kd-notes-empty {
+    grid-column: 1 / -1;
+    padding: 45px 20px;
+    text-align: center;
+    background: white;
+    border: 1px dashed #dce2ed;
+    border-radius: 18px;
+}
+
+.kd-notes-empty-icon {
+    font-size: 42px;
+    margin-bottom: 12px;
+}
+
+.kd-notes-empty h3 {
+    color: #34445f;
+    font-size: 15px;
+    font-weight: 900;
+    margin: 0 0 8px;
+}
+
+.kd-notes-empty p {
+    color: #9aa4b6;
+    font-size: 12px;
+    margin: 0;
+}
+
+.kd-note-hidden {
+    display: none !important;
+}
+
+.kd-notes-no-search {
+    display: none;
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 30px;
+    color: #929caf;
+    font-size: 13px;
+}
+
+/* موبایل */
+
+@media (max-width: 1000px) {
+    .kd-notes-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 650px) {
+    .kd-notes-header h1 {
+        font-size: 21px;
+    }
+
+    .kd-notes-header-icon {
+        width: 48px;
+        height: 48px;
+        font-size: 22px;
+    }
+
+    .kd-notes-banner {
+        min-height: 145px;
+        padding: 20px;
+        border-radius: 17px;
+    }
+
+    .kd-notes-banner h2 {
+        font-size: 16px;
+    }
+
+    .kd-notes-banner p {
+        font-size: 11px;
+    }
+
+    .kd-notes-banner-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 17px;
+        font-size: 30px;
+    }
+
+    .kd-notes-stats {
+        gap: 8px;
+    }
+
+    .kd-notes-stat {
+        padding: 12px 9px;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+    }
+
+    .kd-notes-stat-icon {
+        width: 35px;
+        height: 35px;
+        font-size: 17px;
+    }
+
+    .kd-notes-stat-value {
+        font-size: 17px;
+    }
+
+    .kd-notes-stat-label {
+        font-size: 10px;
+    }
+
+    .kd-notes-toolbar {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .kd-notes-search {
+        width: 100%;
+    }
+
+    .kd-notes-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .kd-note-card {
+        padding: 15px;
+    }
+}
+</style>
+
+<div class="kd-notes-page">
+
+    <!-- سربرگ -->
+
+    <div class="kd-notes-header">
+
+        <div>
+            <div class="kd-notes-eyebrow">منابع آموزشی</div>
+            <h1>جزوه‌های من 📚</h1>
+            <p>تمام جزوه‌های بارگذاری‌شده توسط استادهایت را اینجا پیدا کن.</p>
+        </div>
+
+        <div class="kd-notes-header-icon">📖</div>
+
+    </div>
+
+    <!-- بنر -->
+
+    <section class="kd-notes-banner">
+
+        <div class="kd-notes-banner-content">
+            <h2>کتابخانه آموزشی کمال دانش</h2>
+            <p>
+                جزوه‌های درسی، فایل‌های آموزشی و منابع موردنیازت را
+                در یک مکان مشاهده کن و هر زمان خواستی دریافت کن.
+            </p>
+        </div>
+
+        <div class="kd-notes-banner-icon">📚</div>
+
+    </section>
+
+    <!-- آمار -->
+
+    <div class="kd-notes-stats">
+
+        <div class="kd-notes-stat">
+            <div class="kd-notes-stat-icon">📄</div>
+            <div>
+                <div class="kd-notes-stat-label">تعداد کل جزوه‌ها</div>
+                <div class="kd-notes-stat-value">{{ notes_count|default:0 }}</div>
+            </div>
+        </div>
+
+        <div class="kd-notes-stat">
+            <div class="kd-notes-stat-icon">📚</div>
+            <div>
+                <div class="kd-notes-stat-label">منابع درسی</div>
+                <div class="kd-notes-stat-value">{{ subjects_count|default:0 }}</div>
+            </div>
+        </div>
+
+        <div class="kd-notes-stat">
+            <div class="kd-notes-stat-icon">⬇️</div>
+            <div>
+                <div class="kd-notes-stat-label">قابل دریافت</div>
+                <div class="kd-notes-stat-value">{{ notes_count|default:0 }}</div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- فهرست -->
+
+    <div class="kd-notes-toolbar">
+
+        <h2>فهرست جزوه‌ها</h2>
+
+        <div class="kd-notes-search">
+            <span>⌕</span>
+            <input
+                type="search"
+                id="notesSearch"
+                placeholder="جستجوی نام جزوه یا درس..."
+                autocomplete="off"
+            >
+        </div>
+
+    </div>
+
+    <div class="kd-notes-grid" id="notesGrid">
+
+        {% for note in notes %}
+
+            <article
+                class="kd-note-card"
+                data-search="{{ note.title|default:''|lower }} {{ note.section.subject.name|default:''|lower }} {{ note.uploaded_by.get_full_name|default:''|lower }}"
+            >
+
+                <div class="kd-note-card-top">
+
+                    <div class="kd-note-file-icon">📄</div>
+
+                    <span class="kd-note-file-type">
+                        {% with file_url=note.file.url %}
+                            {% if ".pdf" in file_url|lower %}
+                                PDF
+                            {% elif ".docx" in file_url|lower %}
+                                DOCX
+                            {% elif ".doc" in file_url|lower %}
+                                DOC
+                            {% elif ".jpg" in file_url|lower or ".jpeg" in file_url|lower %}
+                                IMAGE
+                            {% elif ".png" in file_url|lower %}
+                                PNG
+                            {% else %}
+                                FILE
+                            {% endif %}
+                        {% endwith %}
+                    </span>
+
+                </div>
+
+                <h3 class="kd-note-title">
+                    {{ note.title }}
+                </h3>
+
+                {% if note.section and note.section.subject %}
+                    <span class="kd-note-subject">
+                        {{ note.section.subject.name }}
+                    </span>
+                {% else %}
+                    <span class="kd-note-subject">
+                        جزوه آموزشی
+                    </span>
+                {% endif %}
+
+                <div class="kd-note-info">
+
+                    <div class="kd-note-info-row">
+                        <span>👨‍🏫</span>
+                        <span>
+                            استاد:
+                            <strong>
+                                {% if note.uploaded_by %}
+                                    {{ note.uploaded_by.get_full_name|default:note.uploaded_by.username }}
+                                {% else %}
+                                    نامشخص
+                                {% endif %}
+                            </strong>
+                        </span>
+                    </div>
+
+                    <div class="kd-note-info-row">
+                        <span>📅</span>
+                        <span>
+                            تاریخ بارگذاری:
+                            <strong>{{ note.uploaded_at|date:"Y/m/d" }}</strong>
+                        </span>
+                    </div>
+
+                    {% if note.section %}
+                        <div class="kd-note-info-row">
+                            <span>📂</span>
+                            <span>
+                                بخش:
+                                <strong>{{ note.section.name }}</strong>
+                            </span>
+                        </div>
+                    {% endif %}
+
+                </div>
+
+                {% if note.file %}
+                    <a
+                        href="{{ note.file.url }}"
+                        class="kd-note-download"
+                        target="_blank"
+                        rel="noopener"
+                        download
+                    >
+                        <span>⬇️</span>
+                        دریافت جزوه
+                    </a>
+                {% else %}
+                    <div class="kd-note-download" style="background:#aab3c2;cursor:not-allowed;">
+                        فایل موجود نیست
+                    </div>
+                {% endif %}
+
+            </article>
+
+        {% empty %}
+
+            <div class="kd-notes-empty">
+
+                <div class="kd-notes-empty-icon">📭</div>
+
+                <h3>هنوز جزوه‌ای برایت بارگذاری نشده است</h3>
+
+                <p>
+                    وقتی استادهایت جزوه‌ای بارگذاری کنند،
+                    فایل‌ها در همین صفحه نمایش داده می‌شوند.
+                </p>
+
+            </div>
+
+        {% endfor %}
+
+        <div class="kd-notes-no-search" id="notesNoSearch">
+            جزوه‌ای با این عبارت پیدا نشد.
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const searchInput = document.getElementById("notesSearch");
+    const noteCards = document.querySelectorAll(".kd-note-card");
+    const noSearch = document.getElementById("notesNoSearch");
+
+    function normalizeText(text) {
+        return String(text)
+            .toLowerCase()
+            .replace(/ي/g, "ی")
+            .replace(/ك/g, "ک")
+            .trim();
+    }
+
+    searchInput.addEventListener("input", function () {
+
+        const query = normalizeText(searchInput.value);
+        let visibleCount = 0;
+
+        noteCards.forEach(function (card) {
+
+            const content = normalizeText(
+                card.getAttribute("data-search") || ""
+            );
+
+            const isVisible = content.includes(query);
+
+            card.classList.toggle("kd-note-hidden", !isVisible);
+
+            if (isVisible) {
+                visibleCount++;
+            }
+
+        });
+
+        noSearch.style.display =
+            noteCards.length > 0 && visibleCount === 0
+                ? "block"
+                : "none";
+
+    });
+
+});
+</script>
+
+{% endblock %}

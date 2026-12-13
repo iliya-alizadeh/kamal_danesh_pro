@@ -1,310 +1,517 @@
 
 {% extends "kamal/base.html" %}
 
-{% block title %}پیام‌ها | کمال دانش{% endblock %}
-
-{% block extra_css %}
-<style>
-.messages-page {
-    direction: rtl;
-    padding: 25px 15px 40px;
-    color: var(--text, #f7f8fb);
-}
-
-.messages-page * {
-    box-sizing: border-box;
-}
-
-.messages-heading {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 15px;
-    margin-bottom: 25px;
-    flex-wrap: wrap;
-}
-
-.messages-heading h1 {
-    margin: 0 0 8px;
-    font-size: 25px;
-}
-
-.messages-heading p {
-    margin: 0;
-    opacity: .7;
-    font-size: 13px;
-}
-
-.messages-count {
-    background: rgba(212, 168, 63, .14);
-    color: #d4a83f;
-    padding: 10px 17px;
-    border-radius: 12px;
-    font-size: 13px;
-}
-
-.messages-layout {
-    display: grid;
-    grid-template-columns: 320px minmax(0, 1fr);
-    gap: 20px;
-    min-height: 530px;
-}
-
-.students-panel,
-.empty-chat-panel {
-    background: var(--card, #172544);
-    border: 1px solid rgba(255,255,255,.08);
-    border-radius: 18px;
-    overflow: hidden;
-}
-
-.students-panel-header {
-    padding: 20px;
-    border-bottom: 1px solid rgba(255,255,255,.08);
-}
-
-.students-panel-header h3 {
-    margin: 0 0 6px;
-    font-size: 17px;
-}
-
-.students-panel-header p {
-    margin: 0;
-    font-size: 12px;
-    opacity: .65;
-}
-
-.students-list {
-    padding: 10px;
-    max-height: 560px;
-    overflow-y: auto;
-}
-
-.student-item {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 13px;
-    margin-bottom: 7px;
-    border-radius: 12px;
-    text-decoration: none;
-    color: inherit;
-    transition: .2s;
-}
-
-.student-item:hover {
-    background: rgba(212,168,63,.10);
-}
-
-.student-avatar {
-    width: 43px;
-    height: 43px;
-    min-width: 43px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 50%;
-    background: linear-gradient(135deg,#d4a83f,#f1d98d);
-    color: #172544;
-    font-size: 18px;
-    font-weight: bold;
-}
-
-.student-info {
-    flex: 1;
-    min-width: 0;
-}
-
-.student-info strong {
-    display: block;
-    font-size: 13px;
-    margin-bottom: 5px;
-}
-
-.student-info small {
-    display: block;
-    font-size: 11px;
-    opacity: .6;
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-}
-
-.unread-badge {
-    background: #b52b40;
-    color: white;
-    min-width: 22px;
-    height: 22px;
-    border-radius: 20px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 11px;
-    padding: 0 6px;
-}
-
-.empty-chat-panel {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    padding: 30px;
-}
-
-.empty-chat-content {
-    max-width: 330px;
-}
-
-.empty-chat-icon {
-    width: 90px;
-    height: 90px;
-    margin: 0 auto 20px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 25px;
-    background: rgba(212,168,63,.12);
-    color: #d4a83f;
-    font-size: 40px;
-}
-
-.empty-chat-content h2 {
-    font-size: 20px;
-    margin: 0 0 12px;
-}
-
-.empty-chat-content p {
-    font-size: 13px;
-    line-height: 2;
-    opacity: .65;
-    margin: 0;
-}
-
-.no-students {
-    padding: 35px 15px;
-    text-align: center;
-    opacity: .65;
-    font-size: 13px;
-    line-height: 2;
-}
-
-@media(max-width: 850px) {
-    .messages-layout {
-        grid-template-columns: 1fr;
-    }
-
-    .students-list {
-        max-height: 350px;
-    }
-
-    .empty-chat-panel {
-        min-height: 300px;
-    }
-}
-
-@media(max-width: 500px) {
-    .messages-page {
-        padding: 18px 8px 30px;
-    }
-
-    .messages-heading h1 {
-        font-size: 21px;
-    }
-}
-</style>
-{% endblock %}
+{% block title %}پیام‌های دانش‌آموزان | کمال دانش{% endblock %}
 
 {% block content %}
 
-<div class="messages-page">
+<div class="teacher-messages-page" dir="rtl">
 
-    <div class="messages-heading">
-        <div>
-            <h1>پیام‌های من</h1>
-            <p>ارتباط مستقیم و خصوصی با دانش‌آموزان</p>
-        </div>
+    <style>
+        .teacher-messages-page {
+            padding: 25px;
+            color: #29354b;
+        }
 
-        <div class="messages-count">
-            {{ student_items|length }} دانش‌آموز
-        </div>
+        .teacher-messages-page * {
+            box-sizing: border-box;
+        }
+
+        .tm-header {
+            background: linear-gradient(120deg,#5555c9,#8872e8);
+            color: white;
+            padding: 28px;
+            border-radius: 20px;
+            margin-bottom: 22px;
+        }
+
+        .tm-header h1 {
+            font-size: 24px;
+            margin: 0 0 10px;
+        }
+
+        .tm-header p {
+            font-size: 13px;
+            opacity: .9;
+            margin: 0;
+        }
+
+        .tm-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit,minmax(170px,1fr));
+            gap: 14px;
+            margin-bottom: 22px;
+        }
+
+        .tm-stat {
+            background: white;
+            border: 1px solid #e9edf5;
+            border-radius: 15px;
+            padding: 19px;
+        }
+
+        .tm-stat span {
+            display: block;
+            color: #8993a5;
+            font-size: 12px;
+            margin-bottom: 10px;
+        }
+
+        .tm-stat strong {
+            font-size: 26px;
+            color: #5755c9;
+        }
+
+        .tm-card {
+            background: white;
+            border: 1px solid #e9edf5;
+            border-radius: 17px;
+            padding: 22px;
+            box-shadow: 0 4px 15px rgba(30,45,80,.04);
+            margin-bottom: 22px;
+        }
+
+        .tm-card-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .tm-card-head h2 {
+            font-size: 18px;
+            margin: 0;
+        }
+
+        .tm-badge {
+            display: inline-block;
+            background: #eef0ff;
+            color: #5755c9;
+            padding: 7px 11px;
+            border-radius: 8px;
+            font-size: 11px;
+        }
+
+        .tm-new-chat {
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 19px;
+            border-radius: 11px;
+            background: linear-gradient(120deg,#5555c9,#8872e8);
+            color: white;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .tm-new-chat:hover {
+            opacity: .9;
+        }
+
+        .tm-search {
+            display: flex;
+            gap: 9px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .tm-search input {
+            flex: 1;
+            min-width: 180px;
+            padding: 12px;
+            border: 1px solid #e0e5ef;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 12px;
+            outline: none;
+        }
+
+        .tm-search input:focus {
+            border-color: #7771dc;
+        }
+
+        .tm-search button {
+            border: none;
+            background: #5b59ca;
+            color: white;
+            padding: 11px 18px;
+            border-radius: 10px;
+            font-family: inherit;
+            cursor: pointer;
+        }
+
+        .tm-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .tm-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 17px;
+            border: 1px solid #edf0f5;
+            border-radius: 14px;
+            text-decoration: none;
+            color: inherit;
+            transition: .2s;
+        }
+
+        .tm-item:hover {
+            border-color: #c9c7f5;
+            background: #fafaff;
+            transform: translateY(-2px);
+        }
+
+        .tm-avatar {
+            width: 49px;
+            height: 49px;
+            min-width: 49px;
+            border-radius: 15px;
+            background: linear-gradient(135deg,#6564d3,#9a8af0);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: 800;
+        }
+
+        .tm-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .tm-name {
+            font-size: 14px;
+            font-weight: 800;
+            color: #354158;
+            margin-bottom: 6px;
+        }
+
+        .tm-preview {
+            font-size: 12px;
+            color: #929bad;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .tm-meta {
+            display: flex;
+            align-items: flex-end;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .tm-time {
+            font-size: 10px;
+            color: #9aa3b2;
+            white-space: nowrap;
+        }
+
+        .tm-unread {
+            min-width: 22px;
+            height: 22px;
+            padding: 0 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50px;
+            background: #e85c75;
+            color: white;
+            font-size: 10px;
+            font-weight: 800;
+        }
+
+        .tm-empty {
+            text-align: center;
+            padding: 45px 15px;
+            background: #fafbfe;
+            border-radius: 13px;
+            color: #929bad;
+        }
+
+        .tm-empty-icon {
+            font-size: 42px;
+            margin-bottom: 12px;
+        }
+
+        .tm-student-class {
+            font-size: 11px;
+            color: #929bad;
+            margin-top: 5px;
+        }
+
+        .tm-open-link {
+            font-size: 11px;
+            color: #5755c9;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        @media(max-width:600px) {
+            .teacher-messages-page {
+                padding: 14px;
+            }
+
+            .tm-header {
+                padding: 21px;
+            }
+
+            .tm-card {
+                padding: 14px;
+            }
+
+            .tm-item {
+                gap: 10px;
+                padding: 12px;
+            }
+
+            .tm-avatar {
+                width: 42px;
+                height: 42px;
+                min-width: 42px;
+            }
+
+            .tm-open-link {
+                display: none;
+            }
+        }
+    </style>
+
+    <!-- سربرگ -->
+    <div class="tm-header">
+        <h1>💬 پیام‌های دانش‌آموزان</h1>
+        <p>مدیریت گفت‌وگوها و ارتباط مستقیم با دانش‌آموزان کلاس‌های شما</p>
     </div>
 
-    <div class="messages-layout">
+    <!-- آمار -->
+    <div class="tm-stats">
 
-        <div class="students-panel">
+        <div class="tm-stat">
+            <span>دانش‌آموزان قابل گفتگو</span>
+            <strong>{{ students|length }}</strong>
+        </div>
 
-            <div class="students-panel-header">
-                <h3>دانش‌آموزان</h3>
-                <p>برای شروع گفتگو یک دانش‌آموز را انتخاب کنید.</p>
-            </div>
+        <div class="tm-stat">
+            <span>گفت‌وگوهای موجود</span>
+            <strong>{{ student_items|length }}</strong>
+        </div>
 
-            <div class="students-list">
+    </div>
+
+    <!-- صندوق پیام‌ها -->
+    <div class="tm-card">
+
+        <div class="tm-card-head">
+            <h2>📨 صندوق پیام‌ها</h2>
+
+            <a href="#new-chat" class="tm-new-chat">
+                <span>＋</span>
+                ایجاد گفت‌وگوی جدید
+            </a>
+        </div>
+
+        {% if student_items %}
+
+            <div class="tm-list">
 
                 {% for item in student_items %}
 
                     <a href="{% url 'teacher_chat' item.student.id %}"
-                       class="student-item">
+                       class="tm-item">
 
-                        <div class="student-avatar">
-                            {{ item.student.first_name|default:item.student.username|first }}
+                        <div class="tm-avatar">
+                            {{ item.student.first_name|default:item.student.username|slice:":1" }}
                         </div>
 
-                        <div class="student-info">
-                            <strong>
-                                {{ item.student.get_full_name|default:item.student.username }}
-                            </strong>
+                        <div class="tm-info">
 
-                            <small>
+                            <div class="tm-name">
+                                {{ item.student.get_full_name|default:item.student.username }}
+                            </div>
+
+                            <div class="tm-preview">
                                 {% if item.last_message %}
-                                    {% if item.last_message.sender_id == request.user.id %}
-                                        شما:
-                                    {% endif %}
-                                    {{ item.last_message.body|truncatechars:35 }}
+                                    {{ item.last_message.body|truncatechars:65 }}
                                 {% else %}
                                     هنوز پیامی ارسال نشده است.
                                 {% endif %}
-                            </small>
+                            </div>
+
                         </div>
 
-                        {% if item.unread_count %}
-                            <span class="unread-badge">
-                                {{ item.unread_count }}
+                        <div class="tm-meta">
+
+                            {% if item.last_message %}
+                                <span class="tm-time">
+                                    {{ item.last_message.created_at|date:"Y/m/d H:i" }}
+                                </span>
+                            {% endif %}
+
+                            {% if item.unread_count %}
+                                <span class="tm-unread">
+                                    {{ item.unread_count }}
+                                </span>
+                            {% endif %}
+
+                            <span class="tm-open-link">
+                                مشاهده گفت‌وگو ←
                             </span>
-                        {% endif %}
+
+                        </div>
 
                     </a>
-
-                {% empty %}
-
-                    <div class="no-students">
-                        هنوز دانش‌آموزی در سامانه ثبت نشده است.
-                    </div>
 
                 {% endfor %}
 
             </div>
+
+        {% else %}
+
+            <div class="tm-empty">
+                <div class="tm-empty-icon">💬</div>
+                <strong>هنوز گفت‌وگویی ندارید</strong>
+                <p style="font-size:12px;margin-top:8px">
+                    برای شروع، یک گفت‌وگوی جدید ایجاد کنید.
+                </p>
+            </div>
+
+        {% endif %}
+
+    </div>
+
+    <!-- ایجاد گفت‌وگوی جدید -->
+    <div class="tm-card" id="new-chat">
+
+        <div class="tm-card-head">
+            <h2>✉️ ایجاد گفت‌وگوی جدید</h2>
+            <span class="tm-badge">انتخاب دانش‌آموز</span>
         </div>
 
-        <div class="empty-chat-panel">
+        <p style="font-size:12px;color:#8993a5;margin-bottom:20px;line-height:2">
+            دانش‌آموز موردنظر را انتخاب کنید تا صفحه گفت‌وگوی خصوصی باز شود.
+            می‌توانید حتی اگر قبلاً پیامی ارسال نکرده‌اید، گفت‌وگو را آغاز کنید.
+        </p>
 
-            <div class="empty-chat-content">
+        <form method="GET" class="tm-search">
+            <input
+                type="text"
+                id="studentSearch"
+                placeholder="جستجوی نام یا نام کاربری دانش‌آموز..."
+                autocomplete="off"
+            >
+        </form>
 
-                <div class="empty-chat-icon">✉</div>
+        {% if students %}
 
-                <h2>به بخش پیام‌رسان خوش آمدید</h2>
+            <div class="tm-list" id="newChatStudents">
 
-                <p>
-                    از فهرست سمت راست یک دانش‌آموز را انتخاب کنید
-                    تا بتوانید به‌صورت خصوصی با او گفتگو کنید.
-                    تمام پیام‌های شما ذخیره خواهند شد.
-                </p>
+                {% for student in students %}
+
+                    <a href="{% url 'teacher_chat' student.id %}"
+                       class="tm-item new-chat-student">
+
+                        <div class="tm-avatar">
+                            {{ student.first_name|default:student.username|slice:":1" }}
+                        </div>
+
+                        <div class="tm-info">
+
+                            <div class="tm-name">
+                                {{ student.get_full_name|default:student.username }}
+                            </div>
+
+                            <div class="tm-student-class">
+                                کلاس: {{ student.classroom.name }}
+                            </div>
+
+                        </div>
+
+                        <span class="tm-open-link">
+                            شروع گفت‌وگو ←
+                        </span>
+
+                    </a>
+
+                {% endfor %}
 
             </div>
 
-        </div>
+            <div class="tm-empty" id="noStudentResult" style="display:none">
+                دانش‌آموزی با این مشخصات پیدا نشد.
+            </div>
+
+        {% else %}
+
+            <div class="tm-empty">
+                <div class="tm-empty-icon">👨‍🎓</div>
+                دانش‌آموزی در کلاس‌های اختصاص‌یافته به شما وجود ندارد.
+            </div>
+
+        {% endif %}
 
     </div>
 
 </div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const searchInput = document.getElementById("studentSearch");
+        const studentItems = document.querySelectorAll(".new-chat-student");
+        const noResult = document.getElementById("noStudentResult");
+
+        if (searchInput) {
+            searchInput.addEventListener("input", function () {
+
+                const query = this.value.trim().toLowerCase();
+                let visibleCount = 0;
+
+                studentItems.forEach(function (item) {
+
+                    const text = item.textContent.toLowerCase();
+                    const matched = text.includes(query);
+
+                    item.style.display = matched ? "flex" : "none";
+
+                    if (matched) {
+                        visibleCount++;
+                    }
+
+                });
+
+                if (noResult) {
+                    noResult.style.display =
+                        visibleCount === 0 ? "block" : "none";
+                }
+
+            });
+        }
+
+        if (window.location.hash === "#new-chat") {
+            const newChat = document.getElementById("new-chat");
+
+            if (newChat) {
+                setTimeout(function () {
+                    newChat.scrollIntoView({
+                        behavior: "smooth",
+                        block: "start"
+                    });
+                }, 200);
+            }
+        }
+
+    });
+</script>
 
 {% endblock %}

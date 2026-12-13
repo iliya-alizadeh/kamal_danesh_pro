@@ -24,6 +24,8 @@ from .models import (
     QuizAttempt,
     StudentAnswer,
     Attendance,
+    ClassRoom,
+    ClassTeacher,
 )
 
 
@@ -59,10 +61,6 @@ def admin_user_redirect(role):
 
 
 def get_teacher_subject_ids(request):
-    """
-    دریافت شناسه درس‌ها از فرم.
-    هم subject_ids و هم subject_id پشتیبانی می‌شوند.
-    """
     subject_ids = request.POST.getlist('subject_ids')
 
     if not subject_ids:
@@ -86,7 +84,9 @@ def admin_panel(request):
     teachers = User.objects.filter(
         role='teacher'
     ).prefetch_related(
-        'teaching_subjects'
+        'class_assignments__classroom',
+        'class_assignments__subject',
+        'subjects'
     ).order_by(
         'first_name',
         'last_name',
@@ -115,7 +115,6 @@ def admin_panel(request):
 
     for rank, student in enumerate(ranking_students, start=1):
         student.admin_rank = rank
-
         student.admin_grade_average = (
             round(float(student.admin_grade_average), 2)
             if student.admin_grade_average is not None
@@ -128,15 +127,11 @@ def admin_panel(request):
         'subject_count': Subject.objects.count(),
         'challenge_count': Challenge.objects.count(),
         'note_count': LessonNote.objects.count(),
-
         'teachers': teachers,
         'students': students,
-
-        'subjects': Subject.objects.select_related(
-            'teacher'
-        ).order_by('name'),
-
+        'subjects': Subject.objects.all().order_by('name'),
         'ranking_students': ranking_students,
+        'classroom_count': ClassRoom.objects.count(),
     })
 
     return render(request, 'kamal/admin_panel.html', context)
@@ -153,7 +148,9 @@ def admin_teachers(request):
     teachers = User.objects.filter(
         role='teacher'
     ).prefetch_related(
-        'teaching_subjects'
+        'class_assignments__classroom',
+        'class_assignments__subject',
+        'subjects'
     ).order_by(
         'first_name',
         'last_name',
@@ -180,6 +177,8 @@ def admin_students(request):
 
     students = User.objects.filter(
         role='student'
+    ).select_related(
+        'classroom'
     ).annotate(
         admin_grade_average=Avg('grades__score')
     ).order_by(
@@ -197,7 +196,6 @@ def admin_students(request):
         )['total'] or 0
 
         grade_average = student.admin_grade_average or 0
-
         attempts = QuizAttempt.objects.filter(student=student)
 
         student.admin_study_hours = round(study_minutes / 60, 1)
@@ -225,10 +223,11 @@ def admin_students(request):
 @user_passes_test(is_site_admin, login_url='login')
 def admin_subjects(request):
 
-    subjects = Subject.objects.select_related(
-        'teacher'
-    ).prefetch_related(
-        'sections'
+    subjects = Subject.objects.prefetch_related(
+        'sections',
+        'class_assignments__teacher',
+        'class_assignments__classroom',
+        'assigned_teachers'
     ).order_by('name')
 
     context = admin_base_context(request)
@@ -253,10 +252,7 @@ def admin_create_teacher(request):
         return create_user_account(request, role='teacher')
 
     context = admin_base_context(request)
-
-    context['subjects'] = Subject.objects.filter(
-        teacher__isnull=True
-    ).order_by('name')
+    context['subjects'] = Subject.objects.all().order_by('name')
 
     return render(request, 'kamal/admin_create_teacher.html', context)
 
@@ -273,6 +269,10 @@ def admin_create_student(request):
         return create_user_account(request, role='student')
 
     context = admin_base_context(request)
+
+    context['classrooms'] = ClassRoom.objects.filter(
+        is_active=True
+    ).order_by('grade', 'name')
 
     return render(request, 'kamal/admin_create_student.html', context)
 
@@ -325,25 +325,19 @@ def create_user_account(request, role):
         messages.error(request, 'تکرار رمز عبور مطابقت ندارد.')
         return admin_user_redirect(role)
 
-    selected_subjects = []
+    selected_classroom = None
 
-    if role == 'teacher':
+    if role == 'student':
+        classroom_id = request.POST.get('classroom_id', '').strip()
 
-        subject_ids = get_teacher_subject_ids(request)
+        if classroom_id:
+            selected_classroom = ClassRoom.objects.filter(
+                id=classroom_id,
+                is_active=True
+            ).first()
 
-        if subject_ids:
-            selected_subjects = list(
-                Subject.objects.filter(
-                    id__in=subject_ids,
-                    teacher__isnull=True
-                )
-            )
-
-            if len(selected_subjects) != len(subject_ids):
-                messages.error(
-                    request,
-                    'حداقل یکی از درس‌های انتخاب‌شده معتبر نیست یا به استاد دیگری اختصاص دارد.'
-                )
+            if selected_classroom is None:
+                messages.error(request, 'کلاس انتخاب‌شده معتبر نیست.')
                 return admin_user_redirect(role)
 
     try:
@@ -363,17 +357,19 @@ def create_user_account(request, role):
                 is_active=True,
             )
 
-            if role == 'teacher' and selected_subjects:
-                Subject.objects.filter(
-                    id__in=[subject.id for subject in selected_subjects]
-                ).update(teacher=user)
+            if role == 'student' and selected_classroom:
+                user.classroom = selected_classroom
+                user.save(update_fields=['classroom'])
 
     except Exception:
         messages.error(request, 'هنگام ایجاد حساب خطایی رخ داد.')
         return admin_user_redirect(role)
 
     if role == 'teacher':
-        messages.success(request, 'استاد جدید با موفقیت ایجاد شد.')
+        messages.success(
+            request,
+            'استاد جدید با موفقیت ایجاد شد. اکنون می‌توانید درس‌های او را انتخاب کنید.'
+        )
     else:
         messages.success(request, 'دانش‌آموز جدید با موفقیت ایجاد شد.')
 
@@ -409,65 +405,55 @@ def admin_edit_teacher(request, user_id):
         if User.objects.filter(
             username__iexact=username
         ).exclude(id=teacher.id).exists():
-
             messages.error(request, 'این نام کاربری قبلاً استفاده شده است.')
             return redirect('admin_edit_teacher', user_id=teacher.id)
 
         subject_ids = get_teacher_subject_ids(request)
 
-        selected_subjects = list(
-            Subject.objects.filter(
-                id__in=subject_ids
-            ).filter(
-                models.Q(teacher__isnull=True) |
-                models.Q(teacher=teacher)
-            )
-        )
-
-        if len(selected_subjects) != len(subject_ids):
-            messages.error(
-                request,
-                'یکی از درس‌ها قبلاً به استاد دیگری اختصاص یافته است.'
-            )
+        if any(not subject_id.isdigit() for subject_id in subject_ids):
+            messages.error(request, 'یکی از درس‌های انتخاب‌شده معتبر نیست.')
             return redirect('admin_edit_teacher', user_id=teacher.id)
 
-        with transaction.atomic():
+        subject_ids = [int(subject_id) for subject_id in subject_ids]
 
-            teacher.username = username
-            teacher.first_name = request.POST.get('first_name', '').strip()
-            teacher.last_name = request.POST.get('last_name', '').strip()
-            teacher.email = request.POST.get('email', '').strip()
-            teacher.phone = request.POST.get('phone', '').strip()
-            teacher.school = request.POST.get('school', '').strip()
-            teacher.is_active = request.POST.get('is_active') == 'on'
-
-            teacher.save()
-
-            # آزاد کردن درس‌های قبلی این استاد
+        valid_subject_ids = set(
             Subject.objects.filter(
-                teacher=teacher
-            ).exclude(
-                id__in=[subject.id for subject in selected_subjects]
-            ).update(teacher=None)
+                id__in=subject_ids
+            ).values_list('id', flat=True)
+        )
 
-            # اختصاص درس‌های جدید
-            Subject.objects.filter(
-                id__in=[subject.id for subject in selected_subjects]
-            ).update(teacher=teacher)
+        if valid_subject_ids != set(subject_ids):
+            messages.error(request, 'یکی از درس‌های انتخاب‌شده وجود ندارد.')
+            return redirect('admin_edit_teacher', user_id=teacher.id)
 
-        messages.success(request, 'اطلاعات استاد با موفقیت ویرایش شد.')
+        try:
+            with transaction.atomic():
+
+                teacher.username = username
+                teacher.first_name = request.POST.get('first_name', '').strip()
+                teacher.last_name = request.POST.get('last_name', '').strip()
+                teacher.email = request.POST.get('email', '').strip()
+                teacher.phone = request.POST.get('phone', '').strip()
+                teacher.school = request.POST.get('school', '').strip()
+                teacher.is_active = request.POST.get('is_active') == 'on'
+                teacher.save()
+
+                teacher.subjects.set(subject_ids)
+
+        except Exception:
+            messages.error(request, 'هنگام ذخیره اطلاعات استاد خطایی رخ داد.')
+            return redirect('admin_edit_teacher', user_id=teacher.id)
+
+        messages.success(request, 'اطلاعات و درس‌های استاد با موفقیت ذخیره شدند.')
         return redirect('admin_teachers')
 
     context = admin_base_context(request)
 
     context.update({
         'teacher': teacher,
-        'subjects': Subject.objects.filter(
-            models.Q(teacher__isnull=True) |
-            models.Q(teacher=teacher)
-        ).order_by('name'),
+        'subjects': Subject.objects.all().order_by('name'),
         'selected_subject_ids': list(
-            teacher.teaching_subjects.values_list('id', flat=True)
+            teacher.subjects.values_list('id', flat=True)
         ),
     })
 
@@ -483,7 +469,7 @@ def admin_edit_teacher(request, user_id):
 def admin_edit_student(request, user_id):
 
     student = get_object_or_404(
-        User,
+        User.objects.select_related('classroom'),
         id=user_id,
         role='student'
     )
@@ -507,6 +493,19 @@ def admin_edit_student(request, user_id):
             messages.error(request, 'این نام کاربری قبلاً استفاده شده است.')
             return redirect('admin_edit_student', user_id=student.id)
 
+        classroom_id = request.POST.get('classroom_id', '').strip()
+        selected_classroom = None
+
+        if classroom_id:
+            selected_classroom = ClassRoom.objects.filter(
+                id=classroom_id,
+                is_active=True
+            ).first()
+
+            if selected_classroom is None:
+                messages.error(request, 'کلاس انتخاب‌شده معتبر نیست.')
+                return redirect('admin_edit_student', user_id=student.id)
+
         student.username = username
         student.first_name = request.POST.get('first_name', '').strip()
         student.last_name = request.POST.get('last_name', '').strip()
@@ -515,6 +514,7 @@ def admin_edit_student(request, user_id):
         student.school = request.POST.get('school', '').strip()
         student.grade = request.POST.get('grade', '').strip()
         student.study_field = request.POST.get('study_field', '').strip()
+        student.classroom = selected_classroom
         student.is_active = request.POST.get('is_active') == 'on'
 
         student.save()
@@ -523,7 +523,13 @@ def admin_edit_student(request, user_id):
         return redirect('admin_students')
 
     context = admin_base_context(request)
-    context['student'] = student
+
+    context.update({
+        'student': student,
+        'classrooms': ClassRoom.objects.filter(
+            is_active=True
+        ).order_by('grade', 'name'),
+    })
 
     return render(request, 'kamal/admin_edit_student.html', context)
 
@@ -544,7 +550,6 @@ def admin_toggle_user_status(request, user_id):
     )
 
     target_user.is_active = not target_user.is_active
-
     target_user.save(update_fields=['is_active'])
 
     if target_user.is_active:
@@ -567,7 +572,6 @@ def admin_create_subject(request):
 
         name = request.POST.get('name', '').strip()
         description = request.POST.get('description', '').strip()
-        teacher_id = request.POST.get('teacher_id', '').strip()
         color = request.POST.get('color', '#4F8CFF').strip()
         icon = request.POST.get('icon', '📚').strip()
 
@@ -587,27 +591,18 @@ def admin_create_subject(request):
             messages.error(request, 'کد رنگ معتبر نیست.')
             return redirect('admin_create_subject')
 
-        teacher = None
-
-        if teacher_id:
-            teacher = User.objects.filter(
-                id=teacher_id,
-                role='teacher'
-            ).first()
-
-            if teacher is None:
-                messages.error(request, 'استاد انتخاب‌شده معتبر نیست.')
-                return redirect('admin_create_subject')
-
         Subject.objects.create(
             name=name,
             description=description,
-            teacher=teacher,
+            teacher=None,
             color=color,
             icon=icon or '📚',
         )
 
-        messages.success(request, 'درس جدید با موفقیت ایجاد شد.')
+        messages.success(
+            request,
+            'درس جدید با موفقیت ایجاد شد.'
+        )
         return redirect('admin_subjects')
 
     context = admin_base_context(request)
@@ -634,7 +629,6 @@ def admin_edit_subject(request, subject_id):
 
         name = request.POST.get('name', '').strip()
         description = request.POST.get('description', '').strip()
-        teacher_id = request.POST.get('teacher_id', '').strip()
         color = request.POST.get('color', '#4F8CFF').strip()
         icon = request.POST.get('icon', '📚').strip()
 
@@ -653,24 +647,11 @@ def admin_edit_subject(request, subject_id):
             messages.error(request, 'کد رنگ معتبر نیست.')
             return redirect('admin_edit_subject', subject_id=subject.id)
 
-        teacher = None
-
-        if teacher_id:
-            teacher = User.objects.filter(
-                id=teacher_id,
-                role='teacher'
-            ).first()
-
-            if teacher is None:
-                messages.error(request, 'استاد انتخاب‌شده معتبر نیست.')
-                return redirect('admin_edit_subject', subject_id=subject.id)
-
         subject.name = name
         subject.description = description
-        subject.teacher = teacher
         subject.color = color
         subject.icon = icon or '📚'
-
+        subject.teacher = None
         subject.save()
 
         messages.success(request, 'اطلاعات درس با موفقیت ویرایش شد.')
@@ -706,10 +687,7 @@ def admin_delete_subject(request, subject_id):
     name = subject.name
     subject.delete()
 
-    messages.success(
-        request,
-        f'درس «{name}» حذف شد.'
-    )
+    messages.success(request, f'درس «{name}» حذف شد.')
 
     return redirect('admin_subjects')
 
@@ -774,10 +752,7 @@ def admin_delete_user(request, user_id):
 
     target_user.delete()
 
-    messages.success(
-        request,
-        f'حساب کاربری {username} حذف شد.'
-    )
+    messages.success(request, f'حساب کاربری {username} حذف شد.')
 
     return admin_user_redirect(role)
 
@@ -847,7 +822,6 @@ def admin_upload_note(request):
 def admin_delete_note(request, note_id):
 
     note = get_object_or_404(LessonNote, id=note_id)
-
     title = note.title
 
     if note.file:
@@ -855,10 +829,7 @@ def admin_delete_note(request, note_id):
 
     note.delete()
 
-    messages.success(
-        request,
-        f'جزوه «{title}» با موفقیت حذف شد.'
-    )
+    messages.success(request, f'جزوه «{title}» با موفقیت حذف شد.')
 
     return redirect('admin_panel')
 
@@ -873,13 +844,13 @@ def admin_quizzes(request):
 
     quizzes = Quiz.objects.select_related(
         'subject',
-        'created_by'
+        'created_by',
+        'classroom'
     ).prefetch_related(
         'questions',
         'attempts'
     ).order_by('-created_at')
 
-    # جستجوی آزمون یا نام درس
     search_query = request.GET.get('q', '').strip()
 
     if search_query:
@@ -888,74 +859,51 @@ def admin_quizzes(request):
             models.Q(subject__name__icontains=search_query)
         )
 
-    # آمار جداگانه هر آزمون
     for quiz in quizzes:
 
         attempts = quiz.attempts.all()
 
         quiz.admin_question_count = quiz.questions.count()
-
         quiz.admin_attempt_count = attempts.count()
-
         quiz.admin_completed_count = attempts.filter(
             is_completed=True
         ).count()
-
         quiz.admin_in_progress_count = attempts.filter(
             is_completed=False
         ).count()
-
-        # آزمون دارای حداقل یک شرکت‌کننده، برگزارشده محسوب می‌شود.
         quiz.admin_has_participants = quiz.admin_attempt_count > 0
 
-    # تعداد کل آزمون‌ها
     total_quizzes = Quiz.objects.count()
 
-    # تعداد آزمون‌هایی که حداقل یک شرکت‌کننده داشته‌اند
     held_quizzes = Quiz.objects.filter(
         attempts__isnull=False
     ).distinct().count()
 
-    # تعداد دانش‌آموزان منحصربه‌فرد شرکت‌کننده در تمام آزمون‌ها
     total_participants = QuizAttempt.objects.values(
         'student_id'
     ).distinct().count()
 
-    # تعداد کل تلاش‌هایی که تکمیل شده‌اند
     completed_attempts = QuizAttempt.objects.filter(
         is_completed=True
     ).count()
 
-    # تعداد آزمون‌های فعال و غیرفعال
-    active_quizzes = Quiz.objects.filter(
-        is_active=True
-    ).count()
-
-    inactive_quizzes = Quiz.objects.filter(
-        is_active=False
-    ).count()
+    active_quizzes = Quiz.objects.filter(is_active=True).count()
+    inactive_quizzes = Quiz.objects.filter(is_active=False).count()
 
     context = admin_base_context(request)
 
     context.update({
         'quizzes': quizzes,
-
         'quiz_count': total_quizzes,
         'held_quiz_count': held_quizzes,
         'total_participants': total_participants,
         'completed_attempts': completed_attempts,
-
         'active_quiz_count': active_quizzes,
         'inactive_quiz_count': inactive_quizzes,
-
         'search_query': search_query,
     })
 
-    return render(
-        request,
-        'kamal/admin_quizzes.html',
-        context
-    )
+    return render(request, 'kamal/admin_quizzes.html', context)
 
 
 # ==========================================
@@ -969,7 +917,8 @@ def admin_quiz_detail(request, quiz_id):
     quiz = get_object_or_404(
         Quiz.objects.select_related(
             'subject',
-            'created_by'
+            'created_by',
+            'classroom'
         ).prefetch_related(
             'questions__choices',
             'attempts__student'
@@ -993,11 +942,7 @@ def admin_quiz_detail(request, quiz_id):
         ).count(),
     })
 
-    return render(
-        request,
-        'kamal/admin_quiz_detail.html',
-        context
-    )
+    return render(request, 'kamal/admin_quiz_detail.html', context)
 
 
 # ==========================================
@@ -1007,25 +952,14 @@ def admin_quiz_detail(request, quiz_id):
 @login_required
 @user_passes_test(is_site_admin, login_url='login')
 def admin_attendance(request):
-    """
-    نمایش سوابق حضور و غیاب و ثبت گروهی یک جلسه.
 
-    فیلدهای فرم:
-    subject_id
-    session_title
-    date
-    time
-    description
-    status_<student_id>
-    """
-
-    subjects = Subject.objects.select_related(
-        'teacher'
-    ).order_by('name')
+    subjects = Subject.objects.all().order_by('name')
 
     students = User.objects.filter(
         role='student',
         is_active=True
+    ).select_related(
+        'classroom'
     ).order_by(
         'first_name',
         'last_name',
@@ -1050,11 +984,7 @@ def admin_attendance(request):
             messages.error(request, 'لطفاً یک درس معتبر انتخاب کنید.')
             return redirect('admin_attendance')
 
-        session_title = request.POST.get(
-            'session_title',
-            ''
-        ).strip()
-
+        session_title = request.POST.get('session_title', '').strip()
         date_value = request.POST.get('date', '').strip()
         time_value = request.POST.get('time', '').strip()
         description = request.POST.get('description', '').strip()
@@ -1092,12 +1022,7 @@ def admin_attendance(request):
                 messages.error(request, 'فرمت ساعت معتبر نیست.')
                 return redirect('admin_attendance')
 
-        valid_statuses = {
-            'present',
-            'absent',
-            'late',
-        }
-
+        valid_statuses = {'present', 'absent', 'late'}
         attendance_records = []
 
         for student in students:
@@ -1107,7 +1032,6 @@ def admin_attendance(request):
                 ''
             ).strip()
 
-            # دانش‌آموزانی که وضعیتشان انتخاب نشده، ثبت نمی‌شوند.
             if not status:
                 continue
 
@@ -1122,7 +1046,8 @@ def admin_attendance(request):
                 Attendance(
                     student=student,
                     subject=selected_subject,
-                    teacher=selected_subject.teacher,
+                    teacher=None,
+                    classroom=student.classroom,
                     recorded_by=request.user,
                     session_title=session_title,
                     date=session_date,
@@ -1149,12 +1074,12 @@ def admin_attendance(request):
 
         return redirect('admin_attendance')
 
-    # فیلتر سوابق
     attendances = Attendance.objects.select_related(
         'student',
         'subject',
         'teacher',
-        'recorded_by'
+        'recorded_by',
+        'classroom'
     ).order_by(
         '-date',
         '-time',
@@ -1167,9 +1092,7 @@ def admin_attendance(request):
     search_query = request.GET.get('q', '').strip()
 
     if filter_subject:
-        attendances = attendances.filter(
-            subject_id=filter_subject
-        )
+        attendances = attendances.filter(subject_id=filter_subject)
 
     if filter_date:
         try:
@@ -1177,17 +1100,12 @@ def admin_attendance(request):
                 filter_date,
                 '%Y-%m-%d'
             ).date()
-
-            attendances = attendances.filter(
-                date=parsed_filter_date
-            )
+            attendances = attendances.filter(date=parsed_filter_date)
         except ValueError:
             filter_date = ''
 
     if filter_status in ['present', 'absent', 'late']:
-        attendances = attendances.filter(
-            status=filter_status
-        )
+        attendances = attendances.filter(status=filter_status)
     else:
         filter_status = ''
 
@@ -1199,7 +1117,6 @@ def admin_attendance(request):
             models.Q(subject__name__icontains=search_query)
         )
 
-    # آمار سوابق مطابق فیلترهای انتخاب‌شده
     attendance_stats = attendances.aggregate(
         total=Count('id'),
         present=Count('id', filter=models.Q(status='present')),
@@ -1214,25 +1131,18 @@ def admin_attendance(request):
         'students': students,
         'selected_subject': selected_subject,
         'selected_subject_id': selected_subject_id,
-
         'attendances': attendances[:200],
-
         'total_count': attendance_stats['total'] or 0,
         'present_count': attendance_stats['present'] or 0,
         'absent_count': attendance_stats['absent'] or 0,
         'late_count': attendance_stats['late'] or 0,
-
         'filter_subject': filter_subject,
         'filter_date': filter_date,
         'filter_status': filter_status,
         'search_query': search_query,
     })
 
-    return render(
-        request,
-        'kamal/admin_attendance.html',
-        context
-    )
+    return render(request, 'kamal/admin_attendance.html', context)
 
 
 # ==========================================
@@ -1245,10 +1155,7 @@ def admin_attendance(request):
 def admin_delete_attendance(request, attendance_id):
 
     attendance = get_object_or_404(
-        Attendance.objects.select_related(
-            'student',
-            'subject'
-        ),
+        Attendance.objects.select_related('student', 'subject'),
         id=attendance_id
     )
 
@@ -1256,7 +1163,6 @@ def admin_delete_attendance(request, attendance_id):
         attendance.student.get_full_name()
         or attendance.student.username
     )
-
     subject_name = attendance.subject.name
 
     attendance.delete()
@@ -1267,3 +1173,494 @@ def admin_delete_attendance(request, attendance_id):
     )
 
     return redirect('admin_attendance')
+
+
+# ==========================================
+# ابزارهای مدیریت کلاس‌ها
+# ==========================================
+
+def get_classroom_assignment_data(classroom=None):
+
+    teachers = User.objects.filter(
+        role='teacher',
+        is_active=True
+    ).prefetch_related(
+        'subjects'
+    ).order_by(
+        'first_name',
+        'last_name',
+        'username'
+    )
+
+    subjects = Subject.objects.all().order_by('name')
+
+    students = User.objects.filter(
+        role='student',
+        is_active=True
+    ).select_related(
+        'classroom'
+    ).order_by(
+        'first_name',
+        'last_name',
+        'username'
+    )
+
+    # برای هر درس، فقط استادانی که آن درس را در پروفایلشان دارند.
+    # این فهرست در قالب با subject.eligible_teachers استفاده می‌شود.
+    for subject in subjects:
+        subject.eligible_teachers = teachers.filter(
+            subjects=subject
+        )
+
+    assigned_students = []
+    assigned_pairs = []
+
+    if classroom:
+        assigned_students = list(
+            classroom.students.values_list('id', flat=True)
+        )
+
+        assigned_pairs = list(
+            ClassTeacher.objects.filter(
+                classroom=classroom
+            ).values_list('teacher_id', 'subject_id')
+        )
+
+    return {
+        'teachers': teachers,
+        'subjects': subjects,
+        'students': students,
+        'assigned_students': assigned_students,
+        'assigned_pairs': assigned_pairs,
+        'classrooms': ClassRoom.objects.all().order_by('grade', 'name'),
+    }
+
+
+def parse_classroom_assignments(request):
+    """
+    مقدار هر انتخاب: teacher_id:subject_id
+    گزینه خالی نادیده گرفته می‌شود.
+    """
+
+    raw_assignments = request.POST.getlist('teacher_subjects')
+
+    assignments = []
+    seen = set()
+
+    for item in raw_assignments:
+
+        item = item.strip()
+
+        if not item:
+            continue
+
+        try:
+            teacher_id, subject_id = item.split(':', 1)
+            teacher_id = int(teacher_id)
+            subject_id = int(subject_id)
+
+            if teacher_id <= 0 or subject_id <= 0:
+                raise ValueError
+
+        except (ValueError, TypeError):
+            raise ValueError(
+                'اطلاعات یکی از تخصیص‌های استاد و درس معتبر نیست.'
+            )
+
+        pair = (teacher_id, subject_id)
+
+        if pair not in seen:
+            seen.add(pair)
+            assignments.append(pair)
+
+    return assignments
+
+
+def validate_classroom_assignments(assignments):
+
+    teacher_ids = {
+        teacher_id
+        for teacher_id, subject_id in assignments
+    }
+
+    subject_ids = {
+        subject_id
+        for teacher_id, subject_id in assignments
+    }
+
+    teachers = User.objects.filter(
+        id__in=teacher_ids,
+        role='teacher',
+        is_active=True
+    )
+
+    subjects = Subject.objects.filter(
+        id__in=subject_ids
+    )
+
+    if teachers.count() != len(teacher_ids):
+        raise ValueError('یکی از استادهای انتخاب‌شده معتبر یا فعال نیست.')
+
+    if subjects.count() != len(subject_ids):
+        raise ValueError('یکی از درس‌های انتخاب‌شده وجود ندارد.')
+
+    assigned_subject_ids = [
+        subject_id
+        for teacher_id, subject_id in assignments
+    ]
+
+    if len(assigned_subject_ids) != len(set(assigned_subject_ids)):
+        raise ValueError(
+            'برای هر درس در یک کلاس فقط یک استاد می‌توان انتخاب کرد.'
+        )
+
+    # بررسی واقعی رابطه استاد و درس در دیتابیس
+    for teacher_id, subject_id in assignments:
+
+        teacher = teachers.filter(
+            id=teacher_id
+        ).first()
+
+        if teacher is None:
+            raise ValueError('استاد انتخاب‌شده معتبر نیست.')
+
+        if not teacher.subjects.filter(id=subject_id).exists():
+            subject = subjects.get(id=subject_id)
+
+            raise ValueError(
+                f'استاد انتخاب‌شده برای درس «{subject.name}» ثبت نشده است.'
+            )
+
+    return True
+
+
+def validate_classroom_students(student_ids, classroom=None):
+
+    student_ids = list(dict.fromkeys(student_ids))
+
+    if not student_ids:
+        return []
+
+    students = list(
+        User.objects.filter(
+            id__in=student_ids,
+            role='student',
+            is_active=True
+        )
+    )
+
+    if len(students) != len(student_ids):
+        raise ValueError('یکی از دانش‌آموزان انتخاب‌شده معتبر یا فعال نیست.')
+
+    for student in students:
+
+        if student.classroom_id and (
+            classroom is None or student.classroom_id != classroom.id
+        ):
+            raise ValueError(
+                f'دانش‌آموز {student.get_full_name() or student.username} در کلاس دیگری عضو است.'
+            )
+
+    return students
+
+
+def sync_classroom_assignments(classroom, assignments):
+    """
+    تخصیص‌های موجود حفظ می‌شوند.
+    فقط استاد تغییرکرده به‌روزرسانی می‌شود،
+    تخصیص جدید ساخته و تخصیص حذف‌شده پاک می‌شود.
+    """
+
+    incoming = {
+        subject_id: teacher_id
+        for teacher_id, subject_id in assignments
+    }
+
+    existing = {
+        assignment.subject_id: assignment
+        for assignment in ClassTeacher.objects.select_for_update().filter(
+            classroom=classroom
+        )
+    }
+
+    for subject_id, teacher_id in incoming.items():
+
+        current = existing.get(subject_id)
+
+        if current:
+            if current.teacher_id != teacher_id:
+                current.teacher_id = teacher_id
+                current.save(update_fields=['teacher'])
+        else:
+            ClassTeacher.objects.create(
+                classroom=classroom,
+                subject_id=subject_id,
+                teacher_id=teacher_id
+            )
+
+    removed_subject_ids = set(existing) - set(incoming)
+
+    if removed_subject_ids:
+        ClassTeacher.objects.filter(
+            classroom=classroom,
+            subject_id__in=removed_subject_ids
+        ).delete()
+
+
+# ==========================================
+# فهرست کلاس‌های درس
+# ==========================================
+
+@login_required
+@user_passes_test(is_site_admin, login_url='login')
+def admin_classrooms(request):
+
+    classrooms = ClassRoom.objects.prefetch_related(
+        'students',
+        'class_teachers__teacher',
+        'class_teachers__subject'
+    ).order_by('grade', 'name')
+
+    context = admin_base_context(request)
+
+    context.update({
+        'classrooms': classrooms,
+        'classroom_count': classrooms.count(),
+        'student_count': User.objects.filter(
+            role='student',
+            classroom__isnull=False
+        ).count(),
+    })
+
+    return render(request, 'kamal/admin_classrooms.html', context)
+
+
+# ==========================================
+# ایجاد کلاس درس
+# ==========================================
+
+@login_required
+@user_passes_test(is_site_admin, login_url='login')
+def admin_create_classroom(request):
+
+    if request.method == 'POST':
+
+        name = request.POST.get('name', '').strip()
+        grade = request.POST.get('grade', '').strip()
+
+        if not name:
+            messages.error(request, 'نام کلاس را وارد کنید.')
+            return redirect('admin_create_classroom')
+
+        if len(name) > 100:
+            messages.error(request, 'نام کلاس نباید بیشتر از ۱۰۰ کاراکتر باشد.')
+            return redirect('admin_create_classroom')
+
+        if grade not in ['10', '11', '12']:
+            messages.error(request, 'پایه تحصیلی انتخاب‌شده معتبر نیست.')
+            return redirect('admin_create_classroom')
+
+        if ClassRoom.objects.filter(
+            name__iexact=name,
+            grade=grade
+        ).exists():
+            messages.error(request, 'کلاسی با این نام و پایه قبلاً ایجاد شده است.')
+            return redirect('admin_create_classroom')
+
+        try:
+            assignments = parse_classroom_assignments(request)
+            validate_classroom_assignments(assignments)
+
+            student_ids = request.POST.getlist('student_ids')
+            selected_students = validate_classroom_students(student_ids)
+
+            with transaction.atomic():
+
+                classroom = ClassRoom.objects.create(
+                    name=name,
+                    grade=grade,
+                    is_active=True
+                )
+
+                sync_classroom_assignments(classroom, assignments)
+
+                if selected_students:
+                    User.objects.filter(
+                        id__in=[student.id for student in selected_students]
+                    ).update(classroom=classroom)
+
+        except ValueError as error:
+            messages.error(request, str(error))
+            return redirect('admin_create_classroom')
+
+        except Exception:
+            messages.error(request, 'هنگام ایجاد کلاس خطایی رخ داد.')
+            return redirect('admin_create_classroom')
+
+        messages.success(request, 'کلاس جدید با موفقیت ایجاد شد.')
+        return redirect('admin_classrooms')
+
+    context = admin_base_context(request)
+    context.update(get_classroom_assignment_data())
+
+    return render(
+        request,
+        'kamal/admin_create_classroom.html',
+        context
+    )
+
+
+# ==========================================
+# ویرایش کلاس درس
+# ==========================================
+
+@login_required
+@user_passes_test(is_site_admin, login_url='login')
+def admin_edit_classroom(request, classroom_id):
+
+    classroom = get_object_or_404(
+        ClassRoom,
+        id=classroom_id
+    )
+
+    if request.method == 'POST':
+
+        name = request.POST.get('name', '').strip()
+        grade = request.POST.get('grade', '').strip()
+        is_active = request.POST.get('is_active') == 'on'
+
+        if not name:
+            messages.error(request, 'نام کلاس را وارد کنید.')
+            return redirect(
+                'admin_edit_classroom',
+                classroom_id=classroom.id
+            )
+
+        if len(name) > 100:
+            messages.error(request, 'نام کلاس نباید بیشتر از ۱۰۰ کاراکتر باشد.')
+            return redirect(
+                'admin_edit_classroom',
+                classroom_id=classroom.id
+            )
+
+        if grade not in ['10', '11', '12']:
+            messages.error(request, 'پایه تحصیلی انتخاب‌شده معتبر نیست.')
+            return redirect(
+                'admin_edit_classroom',
+                classroom_id=classroom.id
+            )
+
+        if ClassRoom.objects.filter(
+            name__iexact=name,
+            grade=grade
+        ).exclude(id=classroom.id).exists():
+            messages.error(request, 'کلاس دیگری با این نام و پایه وجود دارد.')
+            return redirect(
+                'admin_edit_classroom',
+                classroom_id=classroom.id
+            )
+
+        try:
+            assignments = parse_classroom_assignments(request)
+            validate_classroom_assignments(assignments)
+
+            student_ids = request.POST.getlist('student_ids')
+
+            selected_students = validate_classroom_students(
+                student_ids,
+                classroom=classroom
+            )
+
+            with transaction.atomic():
+
+                classroom.name = name
+                classroom.grade = grade
+                classroom.is_active = is_active
+                classroom.save()
+
+                sync_classroom_assignments(classroom, assignments)
+
+                selected_student_ids = [
+                    student.id for student in selected_students
+                ]
+
+                User.objects.filter(
+                    role='student',
+                    classroom=classroom
+                ).exclude(
+                    id__in=selected_student_ids
+                ).update(classroom=None)
+
+                if selected_student_ids:
+                    User.objects.filter(
+                        id__in=selected_student_ids,
+                        role='student'
+                    ).update(classroom=classroom)
+
+        except ValueError as error:
+            messages.error(request, str(error))
+            return redirect(
+                'admin_edit_classroom',
+                classroom_id=classroom.id
+            )
+
+        except Exception:
+            messages.error(request, 'هنگام ویرایش کلاس خطایی رخ داد.')
+            return redirect(
+                'admin_edit_classroom',
+                classroom_id=classroom.id
+            )
+
+        messages.success(request, 'اطلاعات کلاس با موفقیت ویرایش شد.')
+        return redirect('admin_classrooms')
+
+    context = admin_base_context(request)
+    context.update(get_classroom_assignment_data(classroom))
+    context['classroom'] = classroom
+
+    return render(
+        request,
+        'kamal/admin_edit_classroom.html',
+        context
+    )
+
+
+# ==========================================
+# حذف کلاس درس
+# ==========================================
+
+@login_required
+@user_passes_test(is_site_admin, login_url='login')
+@require_POST
+def admin_delete_classroom(request, classroom_id):
+
+    classroom = get_object_or_404(
+        ClassRoom,
+        id=classroom_id
+    )
+
+    if request.POST.get('confirmation') != 'DELETE':
+        messages.error(request, 'تأیید حذف معتبر نیست.')
+        return redirect('admin_classrooms')
+
+    classroom_name = classroom.name
+
+    with transaction.atomic():
+
+        User.objects.filter(
+            role='student',
+            classroom=classroom
+        ).update(classroom=None)
+
+        ClassTeacher.objects.filter(
+            classroom=classroom
+        ).delete()
+
+        classroom.delete()
+
+    messages.success(
+        request,
+        f'کلاس «{classroom_name}» با موفقیت حذف شد.'
+    )
+
+    return redirect('admin_classrooms')

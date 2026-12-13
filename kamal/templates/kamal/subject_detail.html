@@ -483,21 +483,21 @@
                 <h3>ارتباط با استاد درس {{ subject.name }}</h3>
 
                 <p>
-                    {% if subject.teacher %}
+                    {% if teacher %}
                         برای پرسیدن سؤالات و دریافت راهنمایی می‌توانی
                         مستقیماً با استاد این درس گفت‌وگو کنی.
                         <br>
                         استاد:
-                        {{ subject.teacher.get_full_name|default:subject.teacher.username }}
+                        {{ teacher.get_full_name|default:teacher.username }}
                     {% else %}
-                        هنوز استادی برای این درس تعیین نشده است.
+                        هنوز استادی برای این درس و کلاس تعیین نشده است.
                     {% endif %}
                 </p>
             </div>
 
-            {% if subject.teacher %}
+            {% if teacher %}
                 <a
-                    href="{% url 'student_chat' subject.teacher.id %}"
+                    href="{% url 'student_chat' teacher.id %}"
                     class="teacher-btn"
                 >
                     💬 چت با استاد
@@ -543,25 +543,71 @@
 
                             <td>{{ quiz.title }}</td>
 
-                            <td>{{ quiz.questions.count }}</td>
-
-                            <td>—</td>
+                            <td>{{ quiz.question_count }}</td>
 
                             <td>
-                                <span class="status-badge">
-                                    بررسی نشده
-                                </span>
+                                {% if quiz.total_points %}
+                                    {{ quiz.total_points }}
+                                {% else %}
+                                    —
+                                {% endif %}
                             </td>
 
-                            <td>—</td>
+                            <td>
+                                {% if quiz.student_attempt %}
+                                    {% if quiz.student_attempt.is_completed %}
+                                        <span class="status-badge">
+                                            شرکت کرده
+                                        </span>
+                                    {% else %}
+                                        <span class="status-badge">
+                                            در حال انجام
+                                        </span>
+                                    {% endif %}
+                                {% else %}
+                                    <span class="status-badge">
+                                        شرکت نکرده
+                                    </span>
+                                {% endif %}
+                            </td>
 
                             <td>
-                                <a
-                                    href="{% url 'student_quiz_start' quiz.id %}"
-                                    class="action-btn exam-btn"
-                                >
-                                    شرکت در آزمون
-                                </a>
+                                {% if quiz.student_attempt and quiz.student_attempt.is_completed %}
+                                    {% if quiz.normalized_score != None %}
+                                        {{ quiz.normalized_score }} از ۲۰
+                                    {% else %}
+                                        بررسی نشده
+                                    {% endif %}
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if quiz.student_attempt %}
+                                    {% if quiz.student_attempt.is_completed %}
+                                        <a
+                                            href="{% url 'quiz_result' quiz.id %}"
+                                            class="action-btn view-btn"
+                                        >
+                                            مشاهده نتیجه
+                                        </a>
+                                    {% else %}
+                                        <a
+                                            href="{% url 'student_quiz_start' quiz.id %}"
+                                            class="action-btn exam-btn"
+                                        >
+                                            ادامه آزمون
+                                        </a>
+                                    {% endif %}
+                                {% else %}
+                                    <a
+                                        href="{% url 'student_quiz_start' quiz.id %}"
+                                        class="action-btn exam-btn"
+                                    >
+                                        شرکت در آزمون
+                                    </a>
+                                {% endif %}
                             </td>
                         </tr>
 

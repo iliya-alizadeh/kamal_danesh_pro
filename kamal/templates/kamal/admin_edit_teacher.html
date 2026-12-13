@@ -1,4 +1,3 @@
-
 {% extends "kamal/base.html" %}
 
 {% block title %}ویرایش استاد | کمال دانش{% endblock %}
@@ -98,7 +97,7 @@
 }
 
 .et-field select[multiple] {
-    min-height: 190px;
+    min-height: 180px;
     padding: 10px;
 }
 
@@ -106,6 +105,7 @@
     color: #9daac0;
     font-size: 11px;
     line-height: 1.8;
+    margin-bottom: 12px;
 }
 
 .et-checkbox {
@@ -319,41 +319,43 @@
             <div class="et-section">
 
                 <div class="et-section-title">
-                    📚 مدیریت درس‌های استاد
+                    📚 انتخاب درس‌های استاد
                 </div>
 
-                <div class="et-grid">
+                <p class="et-help">
+                    درس‌ها از بخش مدیریت درس‌ها نمایش داده می‌شوند.
+                    می‌توانی چند درس را برای این استاد انتخاب کنی.
+                    یک درس مثل فیزیک می‌تواند هم‌زمان به چند استاد اختصاص داده شود.
+                    برای انتخاب چند درس، کلید Ctrl را نگه دار.
+                </p>
 
-                    <div class="et-field full">
+                <div class="et-field full">
 
-                        <label for="subject_ids">
-                            انتخاب درس‌های اختصاص‌یافته
-                        </label>
+                    <label for="subject_ids">
+                        درس‌های استاد
+                    </label>
 
-                        <select
-                            name="subject_ids"
-                            id="subject_ids"
-                            multiple
-                        >
-                            {% for subject in subjects %}
-                                <option
-                                    value="{{ subject.id }}"
-                                    {% if subject.id in selected_subject_ids %}selected{% endif %}
-                                >
-                                    {{ subject.icon }} {{ subject.name }}
-                                </option>
-                            {% endfor %}
-                        </select>
-
-                        <span class="et-help">
-                            می‌توانی چند درس را هم‌زمان انتخاب کنی.
-                            برای انتخاب چند مورد، کلید Ctrl را نگه دار.
-                            با برداشتن انتخاب یک درس، آن درس از استاد گرفته می‌شود.
-                        </span>
-
-                    </div>
+                    <select
+                        name="subject_ids"
+                        id="subject_ids"
+                        multiple
+                    >
+                        {% for subject in subjects %}
+                            <option
+                                value="{{ subject.id }}"
+                                {% if subject.id in selected_subject_ids %}selected{% endif %}
+                            >
+                                {{ subject.icon }} {{ subject.name }}
+                            </option>
+                        {% empty %}
+                            <option disabled>
+                                هنوز در بخش مدیریت درس‌ها درسی ایجاد نشده است.
+                            </option>
+                        {% endfor %}
+                    </select>
 
                 </div>
+
             </div>
 
             <div class="et-actions">

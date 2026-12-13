@@ -118,6 +118,7 @@
 .quiz-btn-success { background: #168b5b; color: #fff; }
 .quiz-btn-warning { background: #bd8730; color: #fff; }
 .quiz-btn-danger { background: #b52b40; color: #fff; }
+.quiz-btn-results { background: #5755c9; color: #fff; }
 
 .question-item {
     background: #f7f9fc;
@@ -146,7 +147,8 @@
     background: #e9f8ef;
 }
 .question-points { color: #718096; font-size: 12px; margin-top: 12px; }
-.quiz-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.quiz-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.quiz-actions form { margin: 0; }
 .quiz-empty { text-align: center; color: #8492a6; padding: 35px 10px; }
 
 .image-preview {
@@ -311,6 +313,12 @@
         <h4>تنظیمات آزمون</h4>
 
         <div class="quiz-actions">
+
+            <a href="{% url 'teacher_quiz_results' quiz.id %}"
+               class="quiz-btn quiz-btn-results">
+                📊 مشاهده نتایج دانش‌آموزان
+            </a>
+
             <form method="POST">
                 {% csrf_token %}
                 <input type="hidden" name="action" value="toggle_active">
@@ -334,6 +342,7 @@
                     حذف آزمون
                 </button>
             </form>
+
         </div>
     </div>
 

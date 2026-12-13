@@ -1,0 +1,396 @@
+
+{% extends 'kamal/base.html' %}
+
+{% block title %}نتایج آزمون | کمال دانش{% endblock %}
+
+{% block content %}
+
+<div class="results-page" dir="rtl">
+
+    <style>
+        .results-page {
+            padding: 25px 15px 50px;
+            color: #263650;
+        }
+
+        .results-page * {
+            box-sizing: border-box;
+        }
+
+        .results-header {
+            background: linear-gradient(120deg,#5555c9,#8872e8);
+            color: white;
+            padding: 25px;
+            border-radius: 18px;
+            margin-bottom: 22px;
+        }
+
+        .results-header h2 {
+            margin: 0 0 10px;
+            font-size: 23px;
+        }
+
+        .results-header p {
+            margin: 0;
+            font-size: 13px;
+            opacity: .9;
+        }
+
+        .results-card {
+            background: white;
+            border: 1px solid #e5eaf2;
+            border-radius: 16px;
+            padding: 22px;
+            margin-bottom: 22px;
+            box-shadow: 0 5px 20px rgba(30,50,80,.04);
+        }
+
+        .results-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit,minmax(150px,1fr));
+            gap: 13px;
+            margin-bottom: 22px;
+        }
+
+        .results-stat {
+            background: white;
+            border: 1px solid #e5eaf2;
+            border-radius: 14px;
+            padding: 19px;
+        }
+
+        .results-stat span {
+            display: block;
+            color: #8793a5;
+            font-size: 12px;
+            margin-bottom: 10px;
+        }
+
+        .results-stat strong {
+            font-size: 25px;
+            color: #5755c9;
+        }
+
+        .results-card h3 {
+            font-size: 17px;
+            margin: 0 0 20px;
+            color: #172544;
+        }
+
+        .results-table-wrapper {
+            overflow-x: auto;
+        }
+
+        .results-table {
+            width: 100%;
+            min-width: 700px;
+            border-collapse: collapse;
+            text-align: right;
+        }
+
+        .results-table th {
+            background: #f3f5fa;
+            color: #64748b;
+            padding: 14px 12px;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .results-table td {
+            padding: 14px 12px;
+            border-bottom: 1px solid #edf0f5;
+            font-size: 13px;
+        }
+
+        .results-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .student-name {
+            font-weight: 800;
+            color: #344158;
+        }
+
+        .rank-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 30px;
+            height: 30px;
+            border-radius: 9px;
+            background: #eef0ff;
+            color: #5755c9;
+            font-weight: 800;
+        }
+
+        .rank-first {
+            background: #fff3cf;
+            color: #a87516;
+        }
+
+        .score-text {
+            font-weight: 800;
+            color: #168b5b;
+        }
+
+        .status-completed {
+            color: #168b5b;
+            background: #e4f7ed;
+            padding: 6px 10px;
+            border-radius: 8px;
+            font-size: 11px;
+        }
+
+        .status-pending {
+            color: #a87317;
+            background: #fff4dc;
+            padding: 6px 10px;
+            border-radius: 8px;
+            font-size: 11px;
+        }
+
+        .result-link {
+            display: inline-block;
+            text-decoration: none;
+            background: #eef0ff;
+            color: #5755c9;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .result-link:hover {
+            background: #dedfff;
+        }
+
+        .results-empty {
+            text-align: center;
+            padding: 35px 15px;
+            color: #8993a5;
+            background: #fafbfe;
+            border-radius: 12px;
+            font-size: 13px;
+        }
+
+        .results-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .results-btn {
+            display: inline-block;
+            padding: 11px 17px;
+            border-radius: 10px;
+            background: #eaf0f8;
+            color: #263c5d;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        @media(max-width:600px) {
+            .results-page {
+                padding: 14px;
+            }
+
+            .results-card {
+                padding: 15px;
+            }
+
+            .results-header {
+                padding: 20px;
+            }
+
+            .results-header h2 {
+                font-size: 20px;
+            }
+        }
+    </style>
+
+    <div class="results-header">
+        <h2>📊 نتایج آزمون</h2>
+        <p>{{ quiz.title }} | {{ quiz.subject.name }}</p>
+    </div>
+
+    <div class="results-actions">
+        <a href="{% url 'teacher_quiz_manage' quiz.id %}"
+           class="results-btn">
+            ← بازگشت به مدیریت آزمون
+        </a>
+    </div>
+
+    <!-- آمار آزمون -->
+    <div class="results-stats">
+
+        <div class="results-stat">
+            <span>کل شرکت‌کنندگان</span>
+            <strong>{{ participant_count }}</strong>
+        </div>
+
+        <div class="results-stat">
+            <span>آزمون‌های تکمیل‌شده</span>
+            <strong>{{ completed_count }}</strong>
+        </div>
+
+        <div class="results-stat">
+            <span>آزمون‌های ناتمام</span>
+            <strong>{{ incomplete_count }}</strong>
+        </div>
+
+        <div class="results-stat">
+            <span>تعداد سؤالات</span>
+            <strong>{{ total_questions }}</strong>
+        </div>
+
+    </div>
+
+    <!-- نتایج تکمیل‌شده -->
+    <div class="results-card">
+
+        <h3>🏆 رتبه‌بندی و نتایج دانش‌آموزان</h3>
+
+        {% if ranked_attempts %}
+
+            <div class="results-table-wrapper">
+
+                <table class="results-table">
+                    <thead>
+                        <tr>
+                            <th>رتبه</th>
+                            <th>دانش‌آموز</th>
+                            <th>نمره ثبت‌شده</th>
+                            <th>پاسخ صحیح</th>
+                            <th>پاسخ اشتباه</th>
+                            <th>تاریخ تکمیل</th>
+                            <th>جزئیات</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for item in ranked_attempts %}
+                            <tr>
+
+                                <td>
+                                    <span class="rank-badge {% if item.rank == 1 %}rank-first{% endif %}">
+                                        {{ item.rank }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <div class="student-name">
+                                        {{ item.attempt.student.get_full_name|default:item.attempt.student.username }}
+                                    </div>
+                                    <small style="color:#929bad">
+                                        {{ item.attempt.student.username }}
+                                    </small>
+                                </td>
+
+                                <td>
+                                    <span class="score-text">
+                                        {{ item.attempt.score }}
+                                    </span>
+                                </td>
+
+                                <td>{{ item.correct_count }}</td>
+
+                                <td>{{ item.wrong_count }}</td>
+
+                                <td>
+                                    {% if item.attempt.completed_at %}
+                                        {{ item.attempt.completed_at|date:"Y/m/d H:i" }}
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    <a href="{% url 'teacher_attempt_detail' item.attempt.id %}"
+                                       class="result-link">
+                                        مشاهده پاسخ‌ها
+                                    </a>
+                                </td>
+
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <div class="results-empty">
+                هنوز هیچ دانش‌آموزی این آزمون را تکمیل نکرده است.
+            </div>
+
+        {% endif %}
+
+    </div>
+
+    <!-- آزمون‌های ناتمام -->
+    <div class="results-card">
+
+        <h3>⏳ آزمون‌های ناتمام</h3>
+
+        {% if incomplete_attempts %}
+
+            <div class="results-table-wrapper">
+
+                <table class="results-table">
+                    <thead>
+                        <tr>
+                            <th>دانش‌آموز</th>
+                            <th>تعداد پاسخ‌های ثبت‌شده</th>
+                            <th>شروع آزمون</th>
+                            <th>وضعیت</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for attempt in incomplete_attempts %}
+                            <tr>
+
+                                <td>
+                                    <div class="student-name">
+                                        {{ attempt.student.get_full_name|default:attempt.student.username }}
+                                    </div>
+                                </td>
+
+                                <td>
+                                    {{ attempt.answered_count }} از {{ total_questions }}
+                                </td>
+
+                                <td>
+                                    {{ attempt.started_at|date:"Y/m/d H:i" }}
+                                </td>
+
+                                <td>
+                                    <span class="status-pending">
+                                        در حال انجام
+                                    </span>
+                                </td>
+
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <div class="results-empty">
+                آزمون ناتمامی وجود ندارد.
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

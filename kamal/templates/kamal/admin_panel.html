@@ -46,7 +46,61 @@
             <small>فایل‌های آموزشی</small>
         </div>
 
+        <div class="kd-admin-stat stat-class">
+            <span>🏫 کلاس‌های درس</span>
+            <strong>{{ classroom_count }}</strong>
+            <small>کلاس‌های ایجادشده</small>
+        </div>
+
     </div>
+
+    <!-- مدیریت کلاس‌ها -->
+    <section class="kd-admin-section kd-classroom-section">
+
+        <div class="kd-admin-section-heading">
+            <div>
+                <h3>🏫 مدیریت کلاس‌های درس</h3>
+                <p>ایجاد کلاس، اختصاص استاد و درس و تعیین دانش‌آموزان هر کلاس</p>
+            </div>
+
+            <div class="kd-admin-actions">
+                <a href="{% url 'admin_create_classroom' %}" class="kd-admin-btn">
+                    ＋ ایجاد کلاس جدید
+                </a>
+
+                <a href="{% url 'admin_classrooms' %}" class="kd-admin-outline-btn">
+                    مشاهده و مدیریت کلاس‌ها
+                </a>
+            </div>
+        </div>
+
+        <div class="kd-classroom-info">
+            <div class="kd-classroom-info-item">
+                <span>👨‍🏫</span>
+                <div>
+                    <strong>تخصیص استادها</strong>
+                    <small>انتخاب استاد و درس مربوط به او در هر کلاس</small>
+                </div>
+            </div>
+
+            <div class="kd-classroom-info-item">
+                <span>👨‍🎓</span>
+                <div>
+                    <strong>مدیریت دانش‌آموزان</strong>
+                    <small>قرار دادن هر دانش‌آموز در یک کلاس مشخص</small>
+                </div>
+            </div>
+
+            <div class="kd-classroom-info-item">
+                <span>📋</span>
+                <div>
+                    <strong>مدیریت کلاس‌ها</strong>
+                    <small>ویرایش، مشاهده و حذف کلاس‌های ایجادشده</small>
+                </div>
+            </div>
+        </div>
+
+    </section>
 
     <!-- مدیریت حضور و غیاب -->
     <section class="kd-admin-section kd-attendance-section">
@@ -385,7 +439,7 @@
 
 .kd-admin-stats {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 15px;
     margin-bottom: 25px;
 }
@@ -435,6 +489,12 @@
     background: #fff6df;
     border-color: #f1e1ad;
     color: #a47b20;
+}
+
+.stat-class {
+    background: #e9f4fb;
+    border-color: #c9e2f1;
+    color: #26749b;
 }
 
 .kd-admin-section {
@@ -616,6 +676,57 @@
     font-size: 13px;
 }
 
+/* بخش کلاس‌ها */
+
+.kd-classroom-section {
+    border-color: #c9e2f1;
+    background: linear-gradient(135deg, #fff 0%, #f5fbff 100%);
+}
+
+.kd-classroom-info {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.kd-classroom-info-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px;
+    background: #fff;
+    border: 1px solid #dcecf5;
+    border-radius: 11px;
+}
+
+.kd-classroom-info-item > span {
+    width: 38px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: #eaf5fc;
+    font-size: 19px;
+    flex-shrink: 0;
+}
+
+.kd-classroom-info-item div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.kd-classroom-info-item strong {
+    font-size: 12px;
+    color: #26749b;
+}
+
+.kd-classroom-info-item small {
+    font-size: 10px;
+    color: var(--muted, #7b8496);
+}
+
 /* بخش حضور و غیاب */
 
 .kd-attendance-section {
@@ -667,6 +778,12 @@
     color: var(--muted, #7b8496);
 }
 
+@media (max-width: 1100px) {
+    .kd-admin-stats {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
 @media (max-width: 900px) {
     .kd-admin-stats {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -704,6 +821,7 @@
         flex: 1;
     }
 
+    .kd-classroom-info,
     .kd-attendance-info {
         grid-template-columns: 1fr;
     }

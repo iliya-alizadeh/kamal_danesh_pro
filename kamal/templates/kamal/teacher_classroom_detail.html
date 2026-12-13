@@ -1,0 +1,314 @@
+
+{% extends "kamal/base.html" %}
+
+{% block title %}جزئیات کلاس | کمال دانش{% endblock %}
+
+{% block content %}
+<div class="teacher-classroom-detail" dir="rtl">
+
+    <style>
+        .teacher-classroom-detail {
+            padding: 25px;
+            color: #263248;
+        }
+
+        .teacher-classroom-detail * {
+            box-sizing: border-box;
+        }
+
+        .tcd-header {
+            background: linear-gradient(120deg, #5555c9, #8171e8);
+            color: white;
+            padding: 28px;
+            border-radius: 20px;
+            margin-bottom: 22px;
+        }
+
+        .tcd-header h1 {
+            margin: 0 0 10px;
+            font-size: 25px;
+        }
+
+        .tcd-header p {
+            margin: 0;
+            opacity: .85;
+            font-size: 14px;
+        }
+
+        .tcd-back {
+            display: inline-block;
+            margin-top: 20px;
+            color: white;
+            text-decoration: none;
+            background: rgba(255,255,255,.17);
+            padding: 9px 15px;
+            border-radius: 10px;
+            font-size: 13px;
+        }
+
+        .tcd-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 15px;
+            margin-bottom: 22px;
+        }
+
+        .tcd-stat {
+            background: white;
+            border: 1px solid #e9edf5;
+            border-radius: 15px;
+            padding: 19px;
+        }
+
+        .tcd-stat span {
+            display: block;
+            color: #8791a2;
+            font-size: 13px;
+            margin-bottom: 10px;
+        }
+
+        .tcd-stat strong {
+            color: #5b59cc;
+            font-size: 25px;
+        }
+
+        .tcd-section {
+            background: white;
+            border: 1px solid #e9edf5;
+            border-radius: 17px;
+            padding: 22px;
+            margin-bottom: 22px;
+            box-shadow: 0 4px 15px rgba(30,45,80,.04);
+        }
+
+        .tcd-section-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .tcd-section-title h2 {
+            margin: 0;
+            font-size: 18px;
+        }
+
+        .tcd-count {
+            background: #eeefff;
+            color: #5755c9;
+            padding: 7px 12px;
+            border-radius: 9px;
+            font-size: 12px;
+        }
+
+        .tcd-subject-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+        }
+
+        .tcd-subject-card {
+            background: #f7f8ff;
+            border: 1px solid #eceeff;
+            border-radius: 13px;
+            padding: 15px;
+        }
+
+        .tcd-subject-card strong {
+            display: block;
+            margin-bottom: 8px;
+            color: #4f51b8;
+        }
+
+        .tcd-subject-card span {
+            color: #8791a2;
+            font-size: 12px;
+        }
+
+        .tcd-table-wrap {
+            overflow-x: auto;
+        }
+
+        .tcd-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 550px;
+        }
+
+        .tcd-table th {
+            background: #f5f6fb;
+            color: #626d82;
+            font-size: 13px;
+            padding: 14px;
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        .tcd-table td {
+            padding: 14px;
+            border-bottom: 1px solid #eff1f6;
+            font-size: 13px;
+            color: #465269;
+        }
+
+        .tcd-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .tcd-student-name {
+            font-weight: 700;
+            color: #303d54;
+        }
+
+        .tcd-number {
+            display: inline-flex;
+            width: 29px;
+            height: 29px;
+            align-items: center;
+            justify-content: center;
+            border-radius: 9px;
+            background: #f0f1ff;
+            color: #5b59cc;
+            font-weight: 700;
+        }
+
+        .tcd-empty {
+            padding: 30px 15px;
+            text-align: center;
+            color: #929bad;
+            background: #fafbfe;
+            border-radius: 12px;
+        }
+
+        @media(max-width:600px) {
+            .teacher-classroom-detail {
+                padding: 14px;
+            }
+
+            .tcd-header {
+                padding: 22px;
+            }
+
+            .tcd-header h1 {
+                font-size: 21px;
+            }
+
+            .tcd-section {
+                padding: 15px;
+            }
+        }
+    </style>
+
+    <div class="tcd-header">
+        <h1>🏫 {{ classroom.name }}</h1>
+
+        <p>
+            پایه تحصیلی:
+            {{ classroom.grade|default:"مشخص نشده" }}
+        </p>
+
+        <a href="{% url 'teacher_classrooms' %}" class="tcd-back">
+            ← بازگشت به فهرست کلاس‌ها
+        </a>
+    </div>
+
+    <div class="tcd-stats">
+        <div class="tcd-stat">
+            <span>تعداد دانش‌آموزان</span>
+            <strong>{{ student_count }}</strong>
+        </div>
+
+        <div class="tcd-stat">
+            <span>تعداد درس‌های اختصاص‌یافته به شما</span>
+            <strong>{{ subjects|length }}</strong>
+        </div>
+
+        <div class="tcd-stat">
+            <span>وضعیت کلاس</span>
+            <strong style="font-size:19px">
+                {% if classroom.is_active %}
+                    فعال
+                {% else %}
+                    غیرفعال
+                {% endif %}
+            </strong>
+        </div>
+    </div>
+
+    <div class="tcd-section">
+        <div class="tcd-section-title">
+            <h2>📚 درس‌های اختصاص‌یافته به من</h2>
+            <span class="tcd-count">{{ subjects|length }} درس</span>
+        </div>
+
+        <div class="tcd-subject-grid">
+            {% for subject in subjects %}
+                <div class="tcd-subject-card">
+                    <strong>{{ subject.name }}</strong>
+                    <span>درس اختصاص‌یافته به شما</span>
+                </div>
+            {% empty %}
+                <div class="tcd-empty">
+                    هنوز درسی به شما در این کلاس اختصاص داده نشده است.
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="tcd-section">
+        <div class="tcd-section-title">
+            <h2>👨‍🎓 دانش‌آموزان این کلاس</h2>
+            <span class="tcd-count">{{ student_count }} دانش‌آموز</span>
+        </div>
+
+        {% if students %}
+            <div class="tcd-table-wrap">
+                <table class="tcd-table">
+                    <thead>
+                        <tr>
+                            <th>ردیف</th>
+                            <th>نام و نام خانوادگی</th>
+                            <th>نام کاربری</th>
+                            <th>ایمیل</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for student in students %}
+                            <tr>
+                                <td>
+                                    <span class="tcd-number">{{ forloop.counter }}</span>
+                                </td>
+
+                                <td class="tcd-student-name">
+                                    {{ student.get_full_name|default:student.username }}
+                                </td>
+
+                                <td>{{ student.username }}</td>
+
+                                <td>
+                                    {{ student.email|default:"ثبت نشده" }}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="tcd-empty">
+                هنوز دانش‌آموزی در این کلاس ثبت نشده است.
+            </div>
+        {% endif %}
+    </div>
+
+    <div style="text-align:center;margin:25px 0">
+        <a href="{% url 'teacher_classrooms' %}"
+           style="display:inline-block;text-decoration:none;background:#5d5bd0;color:white;padding:12px 22px;border-radius:11px;font-size:13px;font-weight:700">
+            بازگشت به کلاس‌های من
+        </a>
+    </div>
+
+</div>
+{% endblock %}

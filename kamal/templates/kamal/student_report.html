@@ -1,0 +1,293 @@
+
+{% extends "kamal/base.html" %}
+{% load static %}
+
+{% block title %}کارنامه من | کمال دانش{% endblock %}
+
+{% block extra_css %}
+<style>
+.student-report {
+    direction: rtl;
+    color: #263650;
+    padding: 12px 0 45px;
+}
+.student-report * { box-sizing: border-box; }
+
+.report-banner {
+    position: relative;
+    height: 190px;
+    overflow: hidden;
+    border-radius: 20px;
+    margin-bottom: 24px;
+    background: #f5f5ff;
+    border: 1px solid #e8e7f5;
+}
+.report-banner img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 12px;
+}
+.report-banner-content {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 30px;
+    color: white;
+    background: linear-gradient(90deg, rgba(38,35,75,.05), rgba(38,35,75,.75));
+}
+.report-banner-content span {
+    font-size: 12px;
+    font-weight: 800;
+    margin-bottom: 9px;
+}
+.report-banner-content h1 {
+    font-size: 25px;
+    margin: 0 0 8px;
+}
+.report-banner-content p {
+    margin: 0;
+    font-size: 12px;
+}
+
+.report-summary {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-bottom: 25px;
+}
+.report-stat {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 19px;
+    background: white;
+    border: 1px solid #e8ebf2;
+    border-radius: 16px;
+    box-shadow: 0 5px 16px rgba(30,40,70,.04);
+}
+.report-stat-icon {
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 14px;
+    font-size: 22px;
+}
+.report-stat strong {
+    display: block;
+    font-size: 21px;
+    font-weight: 900;
+}
+.report-stat small {
+    display: block;
+    margin-top: 5px;
+    color: #8791a3;
+    font-size: 11px;
+}
+
+.report-section {
+    background: white;
+    border: 1px solid #e8ebf2;
+    border-radius: 18px;
+    padding: 23px;
+    box-shadow: 0 5px 18px rgba(30,40,70,.035);
+}
+.report-section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+.report-section-heading h2 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 900;
+}
+.report-section-heading p {
+    margin: 6px 0 0;
+    color: #929aaa;
+    font-size: 11px;
+}
+
+.report-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+.report-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 650px;
+}
+.report-table th {
+    background: #f5f4fc;
+    color: #6652a9;
+    font-size: 12px;
+    font-weight: 900;
+    padding: 15px 12px;
+    text-align: right;
+    white-space: nowrap;
+}
+.report-table th:first-child { border-radius: 0 10px 10px 0; }
+.report-table th:last-child { border-radius: 10px 0 0 10px; }
+
+.report-table td {
+    padding: 16px 12px;
+    border-bottom: 1px solid #edf0f5;
+    font-size: 12px;
+    color: #46536b;
+    white-space: nowrap;
+}
+.report-table tr:last-child td { border-bottom: none; }
+
+.grade-score {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 48px;
+    padding: 7px 10px;
+    border-radius: 9px;
+    font-weight: 900;
+}
+.grade-good {
+    color: #16834b;
+    background: #e7f8ee;
+}
+.grade-medium {
+    color: #a87512;
+    background: #fff4d9;
+}
+.grade-low {
+    color: #c34242;
+    background: #ffeded;
+}
+
+.report-empty {
+    padding: 38px 15px;
+    text-align: center;
+    color: #8992a1;
+    font-size: 12px;
+    line-height: 2;
+    background: #fafbfe;
+    border: 1px dashed #dfe3ed;
+    border-radius: 13px;
+}
+.report-empty span {
+    display: block;
+    font-size: 34px;
+    margin-bottom: 8px;
+}
+
+@media(max-width: 700px) {
+    .report-summary { grid-template-columns: 1fr; }
+    .report-banner { height: 165px; }
+    .report-banner-content { padding: 18px; }
+    .report-banner-content h1 { font-size: 19px; }
+    .report-section { padding: 15px; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="student-report">
+
+    <section class="report-banner">
+        <img src="{% static 'img/download-kamal-lego.jpg' %}" alt="کمال دانش">
+        <div class="report-banner-content">
+            <span>سامانه آموزشی کمال دانش</span>
+            <h1>کارنامه من 📊</h1>
+            <p>اینجا می‌توانی نمرات و وضعیت تحصیلی خودت را بررسی کنی.</p>
+        </div>
+    </section>
+
+    <section class="report-summary">
+        <div class="report-stat">
+            <div class="report-stat-icon" style="background:#e8efff;color:#365bb5;">📝</div>
+            <div>
+                <strong>{{ grades_count|default:0 }}</strong>
+                <small>تعداد نمرات ثبت‌شده</small>
+            </div>
+        </div>
+
+        <div class="report-stat">
+            <div class="report-stat-icon" style="background:#e8f8ef;color:#26945c;">📈</div>
+            <div>
+                <strong>{{ average_grade|default:"0" }}</strong>
+                <small>میانگین نمرات از ۲۰</small>
+            </div>
+        </div>
+
+        <div class="report-stat">
+            <div class="report-stat-icon" style="background:#fff3dc;color:#b17a16;">📚</div>
+            <div>
+                <strong>{{ subjects_count|default:0 }}</strong>
+                <small>تعداد درس‌های دارای نمره</small>
+            </div>
+        </div>
+    </section>
+
+    <section class="report-section">
+        <div class="report-section-heading">
+            <div>
+                <h2>📋 ریز نمرات من</h2>
+                <p>تمام نمراتی که استادها برای شما ثبت کرده‌اند.</p>
+            </div>
+        </div>
+
+        {% if grades %}
+            <div class="report-table-wrapper">
+                <table class="report-table">
+                    <thead>
+                        <tr>
+                            <th>ردیف</th>
+                            <th>عنوان نمره</th>
+                            <th>درس</th>
+                            <th>استاد</th>
+                            <th>نمره</th>
+                            <th>تاریخ ثبت</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for grade in grades %}
+                            <tr>
+                                <td>{{ forloop.counter }}</td>
+                                <td>{{ grade.title|default:"بدون عنوان" }}</td>
+                                <td>{{ grade.subject.name|default:"—" }}</td>
+                                <td>
+                                    {{ grade.teacher.get_full_name|default:grade.teacher.username|default:"—" }}
+                                </td>
+                                <td>
+                                    <span class="grade-score
+                                        {% if grade.score >= 15 %}
+                                            grade-good
+                                        {% elif grade.score >= 10 %}
+                                            grade-medium
+                                        {% else %}
+                                            grade-low
+                                        {% endif %}">
+                                        {{ grade.score }}
+                                    </span>
+                                </td>
+                                <td>{{ grade.date|date:"Y/m/d" }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="report-empty">
+                <span>📭</span>
+                هنوز نمره‌ای برای شما ثبت نشده است.
+                <br>
+                پس از ثبت نمره توسط استاد، اطلاعات این قسمت نمایش داده می‌شود.
+            </div>
+        {% endif %}
+    </section>
+
+</div>
+{% endblock %}

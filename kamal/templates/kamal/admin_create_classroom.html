@@ -1,0 +1,381 @@
+
+{% extends 'kamal/base.html' %}
+
+{% block title %}ایجاد کلاس جدید{% endblock %}
+
+{% block content %}
+<div class="classroom-form-page" dir="rtl">
+
+    <style>
+        .classroom-form-page {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 24px;
+            color: #263248;
+        }
+
+        .classroom-form-page * {
+            box-sizing: border-box;
+        }
+
+        .form-heading {
+            margin-bottom: 25px;
+        }
+
+        .form-heading h1 {
+            margin: 0 0 8px;
+            font-size: 24px;
+        }
+
+        .form-heading p {
+            color: #7b8495;
+            margin: 0;
+        }
+
+        .classroom-form-card {
+            background: white;
+            border: 1px solid #e8eaf2;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 5px 18px rgba(30, 40, 70, .04);
+        }
+
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 9px;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .form-control {
+            display: block;
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid #dfe3ed;
+            border-radius: 10px;
+            background: #fff;
+            font-family: inherit;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .form-control:focus {
+            border-color: #6558e8;
+            box-shadow: 0 0 0 3px rgba(101, 88, 232, .1);
+        }
+
+        select.form-control[multiple] {
+            min-height: 210px;
+            padding: 8px;
+        }
+
+        .form-help {
+            display: block;
+            margin-top: 8px;
+            color: #8992a2;
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        .form-section-title {
+            border-top: 1px solid #edf0f5;
+            padding-top: 22px;
+            margin: 25px 0 18px;
+            font-size: 17px;
+        }
+
+        .subject-assignment-list {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .subject-assignment-item {
+            padding: 15px;
+            border: 1px solid #e8eaf2;
+            border-radius: 12px;
+            background: #fafbff;
+        }
+
+        .subject-assignment-item label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .subject-assignment-item select {
+            width: 100%;
+        }
+
+        .empty-message {
+            padding: 15px;
+            border-radius: 10px;
+            background: #fff8e8;
+            color: #8a641c;
+            font-size: 13px;
+            line-height: 1.9;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 25px;
+        }
+
+        .form-btn {
+            border: none;
+            border-radius: 10px;
+            padding: 12px 20px;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .form-btn-primary {
+            background: #5146e5;
+            color: white;
+        }
+
+        .form-btn-secondary {
+            background: #eef0f5;
+            color: #505b70;
+        }
+
+        @media (max-width: 700px) {
+            .subject-assignment-list {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .classroom-form-page {
+                padding: 14px;
+            }
+
+            .classroom-form-card {
+                padding: 17px;
+            }
+        }
+    </style>
+
+    <div class="form-heading">
+        <h1>ایجاد کلاس جدید</h1>
+        <p>مشخصات کلاس، رشته تحصیلی، استاد هر درس و دانش‌آموزان آن را انتخاب کن.</p>
+    </div>
+
+    <div class="classroom-form-card">
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="empty-message">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="id_name">نام کلاس</label>
+                <input
+                    type="text"
+                    name="name"
+                    id="id_name"
+                    class="form-control"
+                    placeholder="مثلاً کلاس دهم الف"
+                    maxlength="100"
+                    required
+                    value="{{ request.POST.name|default:'' }}"
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="id_grade">پایه تحصیلی</label>
+                <select
+                    name="grade"
+                    id="id_grade"
+                    class="form-control"
+                    required
+                >
+                    <option value="">انتخاب پایه</option>
+
+                    <option value="10"
+                        {% if request.POST.grade == '10' %}selected{% endif %}>
+                        دهم
+                    </option>
+
+                    <option value="11"
+                        {% if request.POST.grade == '11' %}selected{% endif %}>
+                        یازدهم
+                    </option>
+
+                    <option value="12"
+                        {% if request.POST.grade == '12' %}selected{% endif %}>
+                        دوازدهم
+                    </option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="id_field_of_study">رشته تحصیلی کلاس</label>
+                <select
+                    name="field_of_study"
+                    id="id_field_of_study"
+                    class="form-control"
+                    required
+                >
+                    <option value="">انتخاب رشته</option>
+
+                    <option value="math_physics"
+                        {% if request.POST.field_of_study == 'math_physics' %}selected{% endif %}>
+                        ریاضی و فیزیک
+                    </option>
+
+                    <option value="experimental"
+                        {% if request.POST.field_of_study == 'experimental' %}selected{% endif %}>
+                        علوم تجربی
+                    </option>
+
+                    <option value="humanities"
+                        {% if request.POST.field_of_study == 'humanities' %}selected{% endif %}>
+                        علوم انسانی
+                    </option>
+                </select>
+            </div>
+
+            <h3 class="form-section-title">
+                تخصیص استاد به درس‌ها
+            </h3>
+
+            <span class="form-help">
+                در فهرست هر درس، فقط استادانی نمایش داده می‌شوند که آن درس در پروفایلشان ثبت شده باشد.
+                برای هر درس فقط یک استاد می‌توان انتخاب کرد.
+            </span>
+
+            {% if subjects %}
+                <div class="subject-assignment-list">
+
+                    {% for subject in subjects %}
+                        <div class="subject-assignment-item">
+
+                            <label for="subject_teacher_{{ subject.id }}">
+                                {{ subject.icon|default:"📚" }}
+                                {{ subject.name }}
+                            </label>
+
+                            <select
+                                name="teacher_subjects"
+                                id="subject_teacher_{{ subject.id }}"
+                                class="form-control"
+                            >
+                                <option value="">
+                                    انتخاب استاد {{ subject.name }}
+                                </option>
+
+                                {% for teacher in subject.eligible_teachers %}
+                                    <option
+                                        value="{{ teacher.id }}:{{ subject.id }}"
+                                        {% if request.POST.teacher_subjects %}
+                                            {% if request.POST.teacher_subjects == teacher.id|stringformat:"s"|add:":"|add:subject.id|stringformat:"s" %}
+                                                selected
+                                            {% endif %}
+                                        {% endif %}
+                                    >
+                                        {{ teacher.get_full_name|default:teacher.username }}
+                                    </option>
+                                {% empty %}
+                                    <option value="" disabled>
+                                        هیچ استادی برای این درس ثبت نشده است.
+                                    </option>
+                                {% endfor %}
+
+                            </select>
+
+                            <span class="form-help">
+                                فقط استادان دارای درس {{ subject.name }} نمایش داده می‌شوند.
+                            </span>
+
+                        </div>
+                    {% endfor %}
+
+                </div>
+            {% else %}
+                <div class="empty-message">
+                    هنوز درسی ثبت نشده است. ابتدا از بخش مدیریت درس‌ها، درس‌های موردنیاز را ایجاد کن.
+                </div>
+            {% endif %}
+
+            <h3 class="form-section-title">
+                انتخاب دانش‌آموزان
+            </h3>
+
+            <div class="form-group">
+                <label for="id_student_ids">
+                    دانش‌آموزان کلاس
+                </label>
+
+                <select
+                    name="student_ids"
+                    id="id_student_ids"
+                    class="form-control"
+                    multiple
+                >
+                    {% for student in students %}
+                        <option
+                            value="{{ student.id }}"
+                            {% if student.classroom %}
+                                disabled
+                            {% endif %}
+                        >
+                            {{ student.get_full_name|default:student.username }}
+
+                            {% if student.classroom %}
+                                — عضو کلاس {{ student.classroom.name }}
+                            {% else %}
+                                — بدون کلاس
+                            {% endif %}
+                        </option>
+                    {% empty %}
+                        <option disabled>
+                            هنوز دانش‌آموزی ثبت نشده است.
+                        </option>
+                    {% endfor %}
+                </select>
+
+                <span class="form-help">
+                    برای انتخاب چند دانش‌آموز، کلید Ctrl را نگه دار.
+                    دانش‌آموزانی که عضو کلاس دیگری هستند قابل انتخاب نیستند.
+                </span>
+            </div>
+
+            <div class="form-actions">
+                <button
+                    type="submit"
+                    class="form-btn form-btn-primary"
+                >
+                    ایجاد کلاس
+                </button>
+
+                <a
+                    href="{% url 'admin_classrooms' %}"
+                    class="form-btn form-btn-secondary"
+                >
+                    بازگشت
+                </a>
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+{% endblock %}

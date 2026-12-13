@@ -1,0 +1,496 @@
+
+{% extends "kamal/base.html" %}
+
+{% block title %}جزئیات آزمون | کمال دانش{% endblock %}
+
+{% block content %}
+
+<div class="teacher-attempt-page" dir="rtl">
+
+    <style>
+        .teacher-attempt-page {
+            padding: 25px;
+            color: #29354b;
+        }
+
+        .teacher-attempt-page * {
+            box-sizing: border-box;
+        }
+
+        .ta-header {
+            background: linear-gradient(120deg, #5555c9, #8872e8);
+            color: white;
+            padding: 27px;
+            border-radius: 20px;
+            margin-bottom: 22px;
+        }
+
+        .ta-header h1 {
+            margin: 0 0 10px;
+            font-size: 23px;
+        }
+
+        .ta-header p {
+            margin: 5px 0;
+            font-size: 13px;
+            opacity: .9;
+        }
+
+        .ta-back {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 9px 15px;
+            color: white;
+            background: rgba(255,255,255,.17);
+            text-decoration: none;
+            border-radius: 9px;
+            font-size: 12px;
+        }
+
+        .ta-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 14px;
+            margin-bottom: 22px;
+        }
+
+        .ta-stat {
+            background: white;
+            border: 1px solid #e9edf5;
+            border-radius: 15px;
+            padding: 19px;
+        }
+
+        .ta-stat span {
+            display: block;
+            color: #8791a2;
+            font-size: 12px;
+            margin-bottom: 10px;
+        }
+
+        .ta-stat strong {
+            font-size: 25px;
+            color: #5755c9;
+        }
+
+        .ta-card {
+            background: white;
+            border: 1px solid #e9edf5;
+            border-radius: 17px;
+            padding: 22px;
+            margin-bottom: 22px;
+            box-shadow: 0 4px 15px rgba(30,45,80,.04);
+        }
+
+        .ta-card h2 {
+            font-size: 18px;
+            margin: 0 0 18px;
+        }
+
+        .ta-info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 12px;
+        }
+
+        .ta-info {
+            background: #f7f8fc;
+            padding: 14px;
+            border-radius: 11px;
+        }
+
+        .ta-info span {
+            display: block;
+            color: #8993a5;
+            font-size: 11px;
+            margin-bottom: 7px;
+        }
+
+        .ta-info strong {
+            color: #354158;
+            font-size: 13px;
+        }
+
+        .ta-question {
+            border: 1px solid #e9edf5;
+            border-radius: 14px;
+            padding: 19px;
+            margin-bottom: 15px;
+        }
+
+        .ta-question:last-child {
+            margin-bottom: 0;
+        }
+
+        .ta-question-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+
+        .ta-question-number {
+            color: #5755c9;
+            font-weight: 800;
+            font-size: 13px;
+        }
+
+        .ta-status {
+            padding: 7px 11px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .ta-correct {
+            background: #e8f8ef;
+            color: #25845d;
+        }
+
+        .ta-wrong {
+            background: #fff0f0;
+            color: #d34b4b;
+        }
+
+        .ta-question-text {
+            font-size: 14px;
+            line-height: 2;
+            font-weight: 700;
+            color: #354158;
+            margin-bottom: 15px;
+        }
+
+        .ta-question-image {
+            max-width: 100%;
+            max-height: 300px;
+            object-fit: contain;
+            display: block;
+            margin: 12px 0;
+            border-radius: 12px;
+        }
+
+        .ta-answer-box {
+            padding: 13px 15px;
+            border-radius: 10px;
+            margin-top: 10px;
+            font-size: 12px;
+            line-height: 2;
+        }
+
+        .ta-answer-box span {
+            display: block;
+            font-size: 11px;
+            margin-bottom: 4px;
+            opacity: .75;
+        }
+
+        .ta-selected {
+            background: #f3f4ff;
+            color: #5352b7;
+        }
+
+        .ta-correct-answer {
+            background: #eaf8f0;
+            color: #25845d;
+        }
+
+        .ta-no-answer {
+            background: #fff7e8;
+            color: #aa7a22;
+        }
+
+        .ta-points {
+            margin-top: 12px;
+            color: #68748a;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .ta-feedback textarea {
+            width: 100%;
+            min-height: 140px;
+            padding: 14px;
+            border: 1px solid #dfe4ef;
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 13px;
+            line-height: 2;
+            resize: vertical;
+            outline: none;
+        }
+
+        .ta-feedback textarea:focus {
+            border-color: #7771dc;
+            box-shadow: 0 0 0 3px rgba(100,90,210,.08);
+        }
+
+        .ta-feedback button {
+            margin-top: 14px;
+            padding: 12px 22px;
+            background: #5b59ca;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .ta-feedback button:hover {
+            background: #4846b2;
+        }
+
+        .ta-reviewed {
+            display: inline-block;
+            background: #eaf8f0;
+            color: #25845d;
+            padding: 8px 12px;
+            border-radius: 9px;
+            font-size: 12px;
+            margin-bottom: 15px;
+        }
+
+        .ta-empty {
+            padding: 30px;
+            text-align: center;
+            color: #929bad;
+            background: #fafbfe;
+            border-radius: 12px;
+            font-size: 13px;
+        }
+
+        @media(max-width:600px) {
+            .teacher-attempt-page {
+                padding: 14px;
+            }
+
+            .ta-header {
+                padding: 20px;
+            }
+
+            .ta-card {
+                padding: 15px;
+            }
+        }
+    </style>
+
+    <!-- سربرگ -->
+    <div class="ta-header">
+        <h1>🧠 بررسی نتیجه آزمون</h1>
+
+        <p>آزمون: {{ quiz.title }}</p>
+        <p>
+            دانش‌آموز:
+            {{ student.get_full_name|default:student.username }}
+        </p>
+
+        <a href="{% url 'teacher_grade_list' %}" class="ta-back">
+            ← بازگشت به فهرست نمرات
+        </a>
+    </div>
+
+    <!-- آمار -->
+    <div class="ta-stats">
+
+        <div class="ta-stat">
+            <span>نمره کسب‌شده</span>
+            <strong>{{ attempt.score }}</strong>
+        </div>
+
+        <div class="ta-stat">
+            <span>تعداد پاسخ‌های صحیح</span>
+            <strong style="color:#26956a">{{ correct_count }}</strong>
+        </div>
+
+        <div class="ta-stat">
+            <span>تعداد پاسخ‌های غلط</span>
+            <strong style="color:#d34b4b">{{ wrong_count }}</strong>
+        </div>
+
+        <div class="ta-stat">
+            <span>مجموع امتیاز سؤالات</span>
+            <strong>{{ total_points }}</strong>
+        </div>
+
+    </div>
+
+    <!-- اطلاعات آزمون -->
+    <div class="ta-card">
+
+        <h2>📋 اطلاعات آزمون و دانش‌آموز</h2>
+
+        <div class="ta-info-grid">
+
+            <div class="ta-info">
+                <span>نام دانش‌آموز</span>
+                <strong>
+                    {{ student.get_full_name|default:student.username }}
+                </strong>
+            </div>
+
+            <div class="ta-info">
+                <span>نام کاربری</span>
+                <strong>{{ student.username }}</strong>
+            </div>
+
+            <div class="ta-info">
+                <span>عنوان آزمون</span>
+                <strong>{{ quiz.title }}</strong>
+            </div>
+
+            <div class="ta-info">
+                <span>درس</span>
+                <strong>{{ quiz.subject.name }}</strong>
+            </div>
+
+            <div class="ta-info">
+                <span>کلاس</span>
+                <strong>
+                    {% if quiz.classroom %}
+                        {{ quiz.classroom.name }}
+                    {% else %}
+                        نامشخص
+                    {% endif %}
+                </strong>
+            </div>
+
+            <div class="ta-info">
+                <span>زمان تکمیل آزمون</span>
+                <strong>
+                    {{ attempt.completed_at|date:"Y/m/d - H:i" }}
+                </strong>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- پاسخ‌ها -->
+    <div class="ta-card">
+
+        <h2>📝 بررسی پاسخ‌های دانش‌آموز</h2>
+
+        {% if answer_details %}
+
+            {% for item in answer_details %}
+
+                <div class="ta-question">
+
+                    <div class="ta-question-head">
+
+                        <span class="ta-question-number">
+                            سؤال {{ forloop.counter }}
+                        </span>
+
+                        {% if item.is_correct %}
+                            <span class="ta-status ta-correct">
+                                ✓ پاسخ صحیح
+                            </span>
+                        {% else %}
+                            <span class="ta-status ta-wrong">
+                                ✕ پاسخ غلط
+                            </span>
+                        {% endif %}
+
+                    </div>
+
+                    <div class="ta-question-text">
+                        {{ item.question.text }}
+                    </div>
+
+                    {% if item.question.image %}
+                        <img
+                            src="{{ item.question.image.url }}"
+                            alt="تصویر سؤال"
+                            class="ta-question-image"
+                        >
+                    {% endif %}
+
+                    <!-- پاسخ انتخابی -->
+                    {% if item.selected_choice %}
+
+                        <div class="ta-answer-box ta-selected">
+                            <span>پاسخ انتخاب‌شده توسط دانش‌آموز</span>
+                            {{ item.selected_choice.text }}
+                        </div>
+
+                    {% else %}
+
+                        <div class="ta-answer-box ta-no-answer">
+                            دانش‌آموز به این سؤال پاسخی نداده است.
+                        </div>
+
+                    {% endif %}
+
+                    <!-- پاسخ صحیح -->
+                    {% if item.correct_choice %}
+
+                        <div class="ta-answer-box ta-correct-answer">
+                            <span>پاسخ صحیح</span>
+                            {{ item.correct_choice.text }}
+                        </div>
+
+                    {% endif %}
+
+                    <div class="ta-points">
+                        امتیاز کسب‌شده: {{ item.points }}
+                        از {{ item.question.points }}
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="ta-empty">
+                پاسخی برای نمایش وجود ندارد.
+            </div>
+
+        {% endif %}
+
+    </div>
+
+    <!-- بازخورد استاد -->
+    <div class="ta-card ta-feedback">
+
+        <h2>💬 بازخورد و نظر استاد</h2>
+
+        {% if attempt.teacher_reviewed_at %}
+            <div class="ta-reviewed">
+                ✓ این آزمون قبلاً بررسی شده است.
+                زمان بررسی:
+                {{ attempt.teacher_reviewed_at|date:"Y/m/d - H:i" }}
+            </div>
+        {% else %}
+            <p style="font-size:12px;color:#8993a5;margin-bottom:15px">
+                هنوز بازخوردی برای این آزمون ثبت نشده است.
+            </p>
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <label style="display:block;font-size:13px;font-weight:700;margin-bottom:10px">
+                نظر و توضیحات شما برای دانش‌آموز
+            </label>
+
+            <textarea
+                name="teacher_comment"
+                placeholder="مثلاً عملکرد خوبی داشتی؛ بهتر است فصل دوم را بیشتر مرور کنی..."
+            >{{ attempt.teacher_comment }}</textarea>
+
+            <button type="submit">
+                💾 ثبت بازخورد
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -5,24 +5,22 @@
 
 {% block content %}
 
-<div class="teacher-dashboard">
+<div class="teacher-dashboard" dir="rtl">
 
     <!-- عنوان صفحه -->
     <div class="teacher-page-heading">
         <div>
             <span class="teacher-eyebrow">TEACHER DASHBOARD</span>
             <h1>پنل اختصاصی استاد</h1>
-            <p>مدیریت درس‌ها، آزمون‌ها، جزوه‌ها و دانش‌آموزان</p>
+            <p>مدیریت کلاس‌ها، درس‌ها، آزمون‌ها، جزوه‌ها و دانش‌آموزان</p>
         </div>
     </div>
 
     <!-- اطلاعات استاد -->
     <section class="teacher-profile-panel">
-
-        <h2>اطلاعات استاد گرامی</h2>
+        <h2>اطلاعات استاد</h2>
 
         <div class="teacher-profile-content">
-
             <div class="teacher-profile-details">
 
                 <div class="teacher-info-row">
@@ -48,7 +46,9 @@
                 <div class="teacher-info-row">
                     <span>رمز عبور:</span>
                     <strong class="teacher-password">••••••••</strong>
-                    <span class="teacher-password-note">رمز عبور به‌صورت امن ذخیره شده است.</span>
+                    <span class="teacher-password-note">
+                        رمز عبور به‌صورت امن ذخیره شده است.
+                    </span>
                 </div>
 
             </div>
@@ -58,13 +58,20 @@
                 <strong>{{ teacher.get_full_name|default:teacher.username }}</strong>
                 <small>استاد کمال دانش</small>
             </div>
-
         </div>
-
     </section>
 
     <!-- آمار -->
     <section class="teacher-stats-grid">
+
+        <div class="teacher-stat-card">
+            <div class="teacher-stat-icon">🏫</div>
+            <div>
+                <span>کلاس‌های من</span>
+                <strong>{{ classrooms.count }}</strong>
+                <small>کلاس‌های اختصاص‌یافته به شما</small>
+            </div>
+        </div>
 
         <div class="teacher-stat-card">
             <div class="teacher-stat-icon">📝</div>
@@ -80,7 +87,7 @@
             <div>
                 <span>جزوه‌های آپلودشده</span>
                 <strong>{{ notes.count }}</strong>
-                <small>تعداد جزوه‌های ثبت‌شده</small>
+                <small>جزوه‌های ثبت‌شده</small>
             </div>
         </div>
 
@@ -89,24 +96,22 @@
             <div>
                 <span>دانش‌آموزان</span>
                 <strong>{{ students.count }}</strong>
-                <small>دانش‌آموزان ثبت‌نام‌شده</small>
+                <small>دانش‌آموزان کلاس‌های شما</small>
             </div>
         </div>
 
-        <!-- مدیریت نمرات -->
         <div class="teacher-stat-card teacher-grades-stat">
             <div class="teacher-stat-icon">📊</div>
             <div>
-                <span>مدیریت نمرات</span>
+                <span>نمرات ثبت‌شده</span>
                 <strong>{{ teacher_grades_count }}</strong>
-                <small>تعداد نمرات ثبت‌شده توسط شما</small>
-                <a href="{% url 'teacher_grades' %}" class="teacher-action-link">
-                    ورود به مدیریت نمرات ←
+                <small>مدیریت نمرات دانش‌آموزان</small>
+                <a href="{% url 'teacher_grade_list' %}" class="teacher-action-link">
+                    مشاهده نمرات ←
                 </a>
             </div>
         </div>
 
-        <!-- دسترسی حضور و غیاب -->
         <div class="teacher-stat-card teacher-attendance-stat">
             <div class="teacher-stat-icon">📋</div>
             <div>
@@ -114,76 +119,241 @@
                 <strong class="teacher-attendance-title">مدیریت جلسات</strong>
                 <small>ثبت و مشاهده وضعیت حضور دانش‌آموزان</small>
                 <a href="{% url 'teacher_attendance' %}" class="teacher-action-link">
-                    ورود به بخش حضور و غیاب ←
+                    ورود به حضور و غیاب ←
                 </a>
             </div>
         </div>
 
     </section>
 
-    <!-- درس‌های استاد -->
+    <!-- دسترسی سریع -->
+    <section class="teacher-table-panel">
+        <div class="teacher-section-heading">
+            <div>
+                <span class="teacher-eyebrow">QUICK ACCESS</span>
+                <h2>دسترسی سریع</h2>
+            </div>
+        </div>
+
+        <div class="teacher-shortcuts">
+
+            <a href="{% url 'teacher_classrooms' %}" class="teacher-shortcut">
+                <span>🏫</span>
+                <strong>کلاس‌های من</strong>
+                <small>مشاهده کلاس‌ها و دانش‌آموزان</small>
+            </a>
+
+            <a href="{% url 'teacher_notes' %}" class="teacher-shortcut">
+                <span>📂</span>
+                <strong>مدیریت جزوه‌ها</strong>
+                <small>مشاهده و مدیریت فایل‌ها</small>
+            </a>
+
+            <a href="{% url 'teacher_grade_entry' %}" class="teacher-shortcut">
+                <span>➕</span>
+                <strong>ثبت نمره</strong>
+                <small>ثبت نمره برای دانش‌آموز</small>
+            </a>
+
+            <a href="{% url 'teacher_grade_list' %}" class="teacher-shortcut">
+                <span>📊</span>
+                <strong>مشاهده نمرات</strong>
+                <small>نمرات و نتایج آزمون‌ها</small>
+            </a>
+
+            <a href="{% url 'create_quiz' %}" class="teacher-shortcut">
+                <span>📝</span>
+                <strong>ایجاد آزمون</strong>
+                <small>ساخت آزمون برای کلاس</small>
+            </a>
+
+            <a href="{% url 'teacher_messages' %}" class="teacher-shortcut">
+                <span>💬</span>
+                <strong>پیام‌ها</strong>
+                <small>ارتباط با دانش‌آموزان</small>
+            </a>
+
+        </div>
+    </section>
+
+    <!-- کلاس‌های اختصاص‌یافته -->
+    <section class="teacher-table-panel">
+
+        <div class="teacher-section-heading">
+            <div>
+                <span class="teacher-eyebrow">MY CLASSROOMS</span>
+                <h2>کلاس‌های اختصاص‌یافته به من</h2>
+                <p class="teacher-section-description">
+                    کلاس‌هایی که مدیر مدرسه به شما اختصاص داده است.
+                </p>
+            </div>
+
+            <a href="{% url 'teacher_classrooms' %}" class="teacher-primary-button">
+                مشاهده همه کلاس‌ها
+            </a>
+        </div>
+
+        <div class="teacher-classroom-grid">
+
+            {% for classroom in classrooms %}
+
+                <div class="teacher-classroom-card">
+
+                    <div class="teacher-classroom-header">
+                        <div class="teacher-classroom-icon">🏫</div>
+
+                        <div>
+                            <h3>{{ classroom.name }}</h3>
+                            <span>
+                                پایه
+                                {% if classroom.grade == "10" %}
+                                    دهم
+                                {% elif classroom.grade == "11" %}
+                                    یازدهم
+                                {% elif classroom.grade == "12" %}
+                                    دوازدهم
+                                {% else %}
+                                    {{ classroom.grade }}
+                                {% endif %}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="teacher-classroom-details">
+
+                        <div>
+                            <span>تعداد دانش‌آموزان</span>
+                            <strong>{{ classroom.students.count }}</strong>
+                        </div>
+
+                        <div>
+                            <span>تعداد تخصیص‌های درسی</span>
+                            <strong>{{ classroom.class_teachers.count }}</strong>
+                        </div>
+
+                    </div>
+
+                    <div class="teacher-classroom-subjects">
+                        <strong>درس‌هایی که شما در این کلاس تدریس می‌کنید</strong>
+
+                        <div class="teacher-subject-tags">
+
+                            {% for assignment in classroom.class_teachers.all %}
+                                {% if assignment.teacher_id == teacher.id %}
+                                    <span>{{ assignment.subject.name }}</span>
+                                {% endif %}
+                            {% endfor %}
+
+                        </div>
+                    </div>
+
+                    <a
+                        href="{% url 'teacher_classroom_detail' classroom.id %}"
+                        class="teacher-primary-button teacher-classroom-button"
+                    >
+                        مشاهده بیشتر کلاس ←
+                    </a>
+
+                </div>
+
+            {% empty %}
+
+                <div class="teacher-empty-card">
+                    هنوز کلاسی توسط مدیر به شما اختصاص داده نشده است.
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+    <!-- درس‌ها به تفکیک کلاس -->
     <section class="teacher-table-panel">
 
         <div class="teacher-section-heading">
             <div>
                 <span class="teacher-eyebrow">MY SUBJECTS</span>
-                <h2>درس‌های اختصاص‌یافته به من</h2>
+                <h2>درس‌های من در کلاس‌های مختلف</h2>
             </div>
         </div>
 
-        <div class="teacher-table-scroll">
+        {% for classroom in classrooms %}
 
-            <table class="teacher-table">
+            <div class="teacher-class-subject-group">
 
-                <thead>
-                    <tr>
-                        <th>ردیف</th>
-                        <th>نام درس</th>
-                        <th>توضیحات</th>
-                        <th>تعداد بخش‌ها</th>
-                        <th>مشاهده درس</th>
-                    </tr>
-                </thead>
+                <h3>🏫 {{ classroom.name }}</h3>
 
-                <tbody>
+                <div class="teacher-table-scroll">
+                    <table class="teacher-table">
 
-                    {% for subject in subjects %}
+                        <thead>
+                            <tr>
+                                <th>ردیف</th>
+                                <th>نام درس</th>
+                                <th>توضیحات</th>
+                                <th>تعداد بخش‌ها</th>
+                                <th>مشاهده درس</th>
+                            </tr>
+                        </thead>
 
-                        <tr>
-                            <td>{{ forloop.counter }}</td>
+                        <tbody>
 
-                            <td>
-                                <strong>{{ subject.name }}</strong>
-                            </td>
+                            {% for assignment in classroom.class_teachers.all %}
 
-                            <td>
-                                {{ subject.description|default:"—" }}
-                            </td>
+                                {% if assignment.teacher_id == teacher.id %}
 
-                            <td>{{ subject.sections.count }}</td>
+                                    <tr>
+                                        <td>{{ forloop.counter }}</td>
 
-                            <td>
-                                <a href="{% url 'subject_detail' subject.id %}" class="teacher-action-link">
-                                    مشاهده درس
-                                </a>
-                            </td>
-                        </tr>
+                                        <td>
+                                            <strong>{{ assignment.subject.name }}</strong>
+                                        </td>
 
-                    {% empty %}
+                                        <td>
+                                            {{ assignment.subject.description|default:"—" }}
+                                        </td>
 
-                        <tr>
-                            <td colspan="5" class="teacher-empty">
-                                هنوز درسی به شما اختصاص داده نشده است.
-                            </td>
-                        </tr>
+                                        <td>
+                                            {{ assignment.subject.sections.count }}
+                                        </td>
 
-                    {% endfor %}
+                                        <td>
+                                            <a
+                                                href="{% url 'subject_detail' assignment.subject.id %}"
+                                                class="teacher-action-link"
+                                            >
+                                                مشاهده درس
+                                            </a>
+                                        </td>
+                                    </tr>
 
-                </tbody>
+                                {% endif %}
 
-            </table>
+                            {% empty %}
 
-        </div>
+                                <tr>
+                                    <td colspan="5" class="teacher-empty">
+                                        درسی برای این کلاس اختصاص داده نشده است.
+                                    </td>
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <div class="teacher-empty-card">
+                هنوز کلاسی برای نمایش وجود ندارد.
+            </div>
+
+        {% endfor %}
 
     </section>
 
@@ -197,8 +367,7 @@
             </div>
 
             <a href="{% url 'create_quiz' %}" class="teacher-primary-button">
-                <span>＋</span>
-                ایجاد آزمون
+                ＋ ایجاد آزمون
             </a>
         </div>
 
@@ -210,11 +379,12 @@
                     <tr>
                         <th>ردیف</th>
                         <th>نام آزمون</th>
+                        <th>کلاس</th>
                         <th>درس</th>
                         <th>تعداد شرکت‌کنندگان</th>
                         <th>تاریخ ایجاد</th>
                         <th>وضعیت</th>
-                        <th>مشاهده جزئیات</th>
+                        <th>جزئیات</th>
                     </tr>
                 </thead>
 
@@ -225,28 +395,39 @@
                         <tr>
                             <td>{{ forloop.counter }}</td>
 
+                            <td><strong>{{ quiz.title }}</strong></td>
+
                             <td>
-                                <strong>{{ quiz.title }}</strong>
+                                {% if quiz.classroom %}
+                                    {{ quiz.classroom.name }}
+                                {% else %}
+                                    —
+                                {% endif %}
                             </td>
 
                             <td>{{ quiz.subject.name }}</td>
 
-                            <td>
-                                {{ quiz.participant_count|default:"۰" }}
-                            </td>
+                            <td>{{ quiz.participant_count|default:"۰" }}</td>
 
                             <td>{{ quiz.created_at|date:"Y/m/d" }}</td>
 
                             <td>
                                 {% if quiz.is_active %}
-                                    <span class="teacher-status status-active">منتشرشده</span>
+                                    <span class="teacher-status status-active">
+                                        منتشرشده
+                                    </span>
                                 {% else %}
-                                    <span class="teacher-status status-inactive">پیش‌نویس</span>
+                                    <span class="teacher-status status-inactive">
+                                        پیش‌نویس
+                                    </span>
                                 {% endif %}
                             </td>
 
                             <td>
-                                <a href="{% url 'teacher_quiz_manage' quiz.id %}" class="teacher-action-link">
+                                <a
+                                    href="{% url 'teacher_quiz_manage' quiz.id %}"
+                                    class="teacher-action-link"
+                                >
                                     مشاهده جزئیات
                                 </a>
                             </td>
@@ -255,7 +436,7 @@
                     {% empty %}
 
                         <tr>
-                            <td colspan="7" class="teacher-empty">
+                            <td colspan="8" class="teacher-empty">
                                 هنوز آزمونی ایجاد نکرده‌اید.
                             </td>
                         </tr>
@@ -277,10 +458,17 @@
             <div>
                 <span class="teacher-eyebrow">LESSON NOTES</span>
                 <h2>مدیریت جزوه‌ها</h2>
+                <p class="teacher-section-description">
+                    آپلود جزوه برای کلاس‌های اختصاص‌یافته به شما
+                </p>
             </div>
+
+            <a href="{% url 'teacher_notes' %}" class="teacher-primary-button">
+                صفحه مستقل مدیریت جزوه‌ها
+            </a>
         </div>
 
-        <!-- فرم آپلود -->
+        <!-- فرم آپلود جزوه در صفحه اصلی -->
         <div class="teacher-upload-box">
 
             <h3>آپلود جزوه جدید</h3>
@@ -290,6 +478,7 @@
                 action="{% url 'upload_note' %}"
                 enctype="multipart/form-data"
                 class="teacher-upload-form"
+                id="teacherNoteForm"
             >
 
                 {% csrf_token %}
@@ -307,14 +496,18 @@
                 </div>
 
                 <div class="teacher-form-group">
-                    <label for="note-section">درس و بخش آموزشی</label>
+                    <label for="note-classroom">انتخاب کلاس</label>
 
-                    <select id="note-section" name="section_id" required>
-                        <option value="">انتخاب بخش آموزشی</option>
+                    <select
+                        id="note-classroom"
+                        name="classroom_id"
+                        required
+                    >
+                        <option value="">ابتدا کلاس را انتخاب کنید</option>
 
-                        {% for section in teacher_sections %}
-                            <option value="{{ section.id }}">
-                                {{ section.subject.name }} - {{ section.title }}
+                        {% for classroom in classrooms %}
+                            <option value="{{ classroom.id }}">
+                                {{ classroom.name }}
                             </option>
                         {% endfor %}
 
@@ -322,7 +515,45 @@
                 </div>
 
                 <div class="teacher-form-group">
+                    <label for="note-section">درس و بخش آموزشی</label>
+
+                    <select
+                        id="note-section"
+                        name="section_id"
+                        required
+                        disabled
+                    >
+                        <option value="">ابتدا کلاس را انتخاب کنید</option>
+
+                        {% for classroom in classrooms %}
+
+                            {% for assignment in classroom.class_teachers.all %}
+
+                                {% if assignment.teacher_id == teacher.id %}
+
+                                    {% for section in assignment.subject.sections.all %}
+
+                                        <option
+                                            value="{{ section.id }}"
+                                            data-classroom="{{ classroom.id }}"
+                                        >
+                                            {{ assignment.subject.name }} - {{ section.title }}
+                                        </option>
+
+                                    {% endfor %}
+
+                                {% endif %}
+
+                            {% endfor %}
+
+                        {% endfor %}
+
+                    </select>
+                </div>
+
+                <div class="teacher-form-group">
                     <label for="note-file">فایل جزوه</label>
+
                     <input
                         type="file"
                         id="note-file"
@@ -330,6 +561,7 @@
                         accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
                         required
                     >
+
                     <small>حداکثر حجم فایل: ۱۰ مگابایت</small>
                 </div>
 
@@ -341,7 +573,11 @@
 
         </div>
 
-        <!-- جدول جزوه‌ها -->
+        <!-- جدول جزوه‌های آپلودشده -->
+        <div class="teacher-section-heading teacher-notes-heading">
+            <h3>جزوه‌های آپلودشده توسط شما</h3>
+        </div>
+
         <div class="teacher-table-scroll">
 
             <table class="teacher-table">
@@ -350,9 +586,10 @@
                     <tr>
                         <th>ردیف</th>
                         <th>نام جزوه</th>
+                        <th>کلاس</th>
                         <th>درس</th>
                         <th>تاریخ آپلود</th>
-                        <th>مشاهده جزوه</th>
+                        <th>مشاهده</th>
                         <th>حذف</th>
                     </tr>
                 </thead>
@@ -366,19 +603,31 @@
 
                             <td><strong>{{ note.title }}</strong></td>
 
+                            <td>
+                                {% if note.classroom %}
+                                    {{ note.classroom.name }}
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+
                             <td>{{ note.section.subject.name }}</td>
 
                             <td>{{ note.uploaded_at|date:"Y/m/d - H:i" }}</td>
 
                             <td>
-                                <a
-                                    href="{{ note.file.url }}"
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    class="teacher-action-link"
-                                >
-                                    مشاهده فایل
-                                </a>
+                                {% if note.file %}
+                                    <a
+                                        href="{{ note.file.url }}"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        class="teacher-action-link"
+                                    >
+                                        مشاهده فایل
+                                    </a>
+                                {% else %}
+                                    —
+                                {% endif %}
                             </td>
 
                             <td>
@@ -388,7 +637,11 @@
                                     onsubmit="return confirm('آیا از حذف این جزوه مطمئن هستید؟');"
                                 >
                                     {% csrf_token %}
-                                    <button type="submit" class="teacher-delete-button">
+
+                                    <button
+                                        type="submit"
+                                        class="teacher-delete-button"
+                                    >
                                         حذف
                                     </button>
                                 </form>
@@ -398,7 +651,7 @@
                     {% empty %}
 
                         <tr>
-                            <td colspan="6" class="teacher-empty">
+                            <td colspan="7" class="teacher-empty">
                                 هنوز جزوه‌ای آپلود نشده است.
                             </td>
                         </tr>
@@ -418,9 +671,13 @@
 
         <div class="teacher-section-heading">
             <div>
-                <span class="teacher-eyebrow">STUDENTS</span>
-                <h2>فهرست دانش‌آموزان</h2>
+                <span class="teacher-eyebrow">MY STUDENTS</span>
+                <h2>فهرست دانش‌آموزان کلاس‌های من</h2>
             </div>
+
+            <a href="{% url 'teacher_classrooms' %}" class="teacher-primary-button">
+                مشاهده کلاس‌ها و دانش‌آموزان
+            </a>
         </div>
 
         <div class="teacher-table-scroll">
@@ -431,6 +688,7 @@
                     <tr>
                         <th>ردیف</th>
                         <th>نام دانش‌آموز</th>
+                        <th>کلاس</th>
                         <th>پایه تحصیلی</th>
                         <th>رشته تحصیلی</th>
                     </tr>
@@ -449,6 +707,14 @@
                                 </strong>
                             </td>
 
+                            <td>
+                                {% if student.classroom %}
+                                    {{ student.classroom.name }}
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+
                             <td>{{ student.grade|default:"ثبت نشده" }}</td>
 
                             <td>{{ student.study_field|default:"ثبت نشده" }}</td>
@@ -457,8 +723,8 @@
                     {% empty %}
 
                         <tr>
-                            <td colspan="4" class="teacher-empty">
-                                دانش‌آموزی ثبت‌نام نکرده است.
+                            <td colspan="5" class="teacher-empty">
+                                دانش‌آموزی در کلاس‌های شما ثبت نشده است.
                             </td>
                         </tr>
 
@@ -480,7 +746,7 @@
                 <span class="teacher-eyebrow">EXAM LEADERBOARD</span>
                 <h2>رتبه‌بندی دانش‌آموزان</h2>
                 <p class="teacher-section-description">
-                    رتبه‌بندی بر اساس مجموع امتیاز آزمون‌های برگزارشده توسط شما
+                    رتبه‌بندی بر اساس نتایج آزمون‌های کلاس‌های شما
                 </p>
             </div>
         </div>
@@ -493,8 +759,9 @@
                     <tr>
                         <th>رتبه</th>
                         <th>نام دانش‌آموز</th>
+                        <th>کلاس</th>
                         <th>پایه تحصیلی</th>
-                        <th>تعداد آزمون‌های شرکت‌کرده</th>
+                        <th>تعداد آزمون‌ها</th>
                         <th>مجموع امتیاز</th>
                     </tr>
                 </thead>
@@ -516,6 +783,14 @@
                                 </strong>
                             </td>
 
+                            <td>
+                                {% if item.student.classroom %}
+                                    {{ item.student.classroom.name }}
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+
                             <td>{{ item.student.grade|default:"ثبت نشده" }}</td>
 
                             <td>{{ item.completed_quiz_count }}</td>
@@ -530,7 +805,7 @@
                     {% empty %}
 
                         <tr>
-                            <td colspan="5" class="teacher-empty">
+                            <td colspan="6" class="teacher-empty">
                                 هنوز نتیجه تکمیل‌شده‌ای برای رتبه‌بندی وجود ندارد.
                             </td>
                         </tr>
@@ -613,7 +888,6 @@
     flex: 1;
     display: flex;
     flex-direction: column;
-    gap: 0;
 }
 
 .teacher-info-row {
@@ -674,11 +948,11 @@
     font-size: 11px;
 }
 
-/* کارت‌های آماری */
+/* آمار */
 
 .teacher-stats-grid {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 16px;
     margin-bottom: 24px;
 }
@@ -727,12 +1001,14 @@
     color: var(--muted, #8992a1);
 }
 
-.teacher-attendance-stat {
+.teacher-attendance-stat,
+.teacher-grades-stat {
     border-color: #cce8d8;
     background: linear-gradient(145deg, #ffffff, #f1faf5);
 }
 
-.teacher-attendance-stat .teacher-stat-icon {
+.teacher-attendance-stat .teacher-stat-icon,
+.teacher-grades-stat .teacher-stat-icon {
     background: #d9f1e3;
 }
 
@@ -740,18 +1016,7 @@
     font-size: 17px !important;
 }
 
-/* کارت مدیریت نمرات */
-
-.teacher-grades-stat {
-    border-color: #cce8d8;
-    background: linear-gradient(145deg, #ffffff, #f1faf5);
-}
-
-.teacher-grades-stat .teacher-stat-icon {
-    background: #d9f1e3;
-}
-
-/* پنل جدول‌ها */
+/* پنل‌ها */
 
 .teacher-table-panel {
     background: var(--surface, #fff);
@@ -777,6 +1042,161 @@
 
 .teacher-section-description {
     margin-top: 8px;
+}
+
+/* دسترسی سریع */
+
+.teacher-shortcuts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 13px;
+}
+
+.teacher-shortcut {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 18px;
+    background: #f5fbf7;
+    border: 1px solid #dcece2;
+    border-radius: 13px;
+    color: var(--text, #263650);
+    text-decoration: none;
+    transition: .2s ease;
+}
+
+.teacher-shortcut:hover {
+    transform: translateY(-3px);
+    border-color: #8bc9a6;
+    background: #edf8f1;
+}
+
+.teacher-shortcut > span {
+    font-size: 25px;
+}
+
+.teacher-shortcut strong {
+    font-size: 13px;
+}
+
+.teacher-shortcut small {
+    color: var(--muted, #788397);
+    font-size: 10px;
+}
+
+/* کارت کلاس */
+
+.teacher-classroom-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.teacher-classroom-card {
+    border: 1px solid #dcece2;
+    border-radius: 14px;
+    padding: 18px;
+    background: linear-gradient(145deg, #fff, #f5fbf7);
+}
+
+.teacher-classroom-header {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin-bottom: 18px;
+}
+
+.teacher-classroom-icon {
+    width: 45px;
+    height: 45px;
+    display: grid;
+    place-items: center;
+    background: #e2f4e9;
+    border-radius: 12px;
+    font-size: 22px;
+}
+
+.teacher-classroom-header h3 {
+    font-size: 15px;
+    margin: 0 0 5px;
+}
+
+.teacher-classroom-header span {
+    font-size: 11px;
+    color: var(--muted, #788397);
+}
+
+.teacher-classroom-details {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 17px;
+}
+
+.teacher-classroom-details > div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    background: #f0f7f2;
+    padding: 12px;
+    border-radius: 10px;
+}
+
+.teacher-classroom-details span {
+    font-size: 11px;
+    color: var(--muted, #788397);
+}
+
+.teacher-classroom-details strong {
+    font-size: 19px;
+    color: #258354;
+}
+
+.teacher-classroom-subjects {
+    border-top: 1px solid #e1eee5;
+    padding-top: 13px;
+    margin-bottom: 15px;
+}
+
+.teacher-classroom-subjects > strong {
+    display: block;
+    font-size: 11px;
+    margin-bottom: 10px;
+}
+
+.teacher-subject-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.teacher-subject-tags span {
+    background: #e5f5ec;
+    color: #21834f;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 10px;
+}
+
+.teacher-classroom-button {
+    width: 100%;
+}
+
+.teacher-class-subject-group {
+    margin-bottom: 25px;
+}
+
+.teacher-class-subject-group:last-child {
+    margin-bottom: 0;
+}
+
+.teacher-class-subject-group > h3 {
+    padding: 12px 15px;
+    background: #edf6f0;
+    color: #245b40;
+    border-radius: 9px;
+    font-size: 14px;
+    margin-bottom: 12px;
 }
 
 /* جدول */
@@ -829,6 +1249,15 @@
     color: var(--muted, #8992a1) !important;
 }
 
+.teacher-empty-card {
+    padding: 25px;
+    border: 1px dashed #cbded1;
+    border-radius: 12px;
+    text-align: center;
+    color: var(--muted, #8992a1);
+    font-size: 12px;
+}
+
 /* دکمه‌ها */
 
 .teacher-primary-button {
@@ -847,10 +1276,12 @@
     font-weight: 700;
     cursor: pointer;
     white-space: nowrap;
+    transition: .2s ease;
 }
 
 .teacher-primary-button:hover {
     background: #1c6d44;
+    color: #fff;
 }
 
 .teacher-action-link {
@@ -859,6 +1290,7 @@
     text-decoration: none;
     font-weight: 700;
     white-space: nowrap;
+    font-size: 11px;
 }
 
 .teacher-action-link:hover {
@@ -897,7 +1329,7 @@
     color: #9b701e;
 }
 
-/* فرم آپلود */
+/* فرم جزوه */
 
 .teacher-upload-box {
     padding: 20px;
@@ -923,6 +1355,7 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
+    min-width: 0;
 }
 
 .teacher-form-group label {
@@ -952,6 +1385,15 @@
     min-height: 44px;
 }
 
+.teacher-upload-form select:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+.teacher-notes-heading {
+    margin-top: 25px;
+}
+
 /* رتبه‌بندی */
 
 .teacher-rank-number {
@@ -975,6 +1417,20 @@
 @media (max-width: 1000px) {
     .teacher-stats-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .teacher-shortcuts {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 700px) {
+    .teacher-classroom-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .teacher-shortcuts {
+        grid-template-columns: 1fr 1fr;
     }
 }
 
@@ -1016,6 +1472,77 @@
     }
 }
 
+@media (max-width: 420px) {
+    .teacher-shortcuts {
+        grid-template-columns: 1fr;
+    }
+
+    .teacher-classroom-details {
+        grid-template-columns: 1fr;
+    }
+}
+
 </style>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const classroomSelect = document.getElementById("note-classroom");
+    const sectionSelect = document.getElementById("note-section");
+
+    if (!classroomSelect || !sectionSelect) {
+        return;
+    }
+
+    const allSectionOptions = Array.from(sectionSelect.options);
+
+    function updateSections() {
+
+        const selectedClassroom = classroomSelect.value;
+
+        sectionSelect.innerHTML = "";
+
+        const defaultOption = document.createElement("option");
+        defaultOption.value = "";
+
+        if (!selectedClassroom) {
+            defaultOption.textContent = "ابتدا کلاس را انتخاب کنید";
+            sectionSelect.appendChild(defaultOption);
+            sectionSelect.disabled = true;
+            return;
+        }
+
+        defaultOption.textContent = "انتخاب بخش آموزشی";
+        sectionSelect.appendChild(defaultOption);
+
+        let visibleCount = 0;
+
+        allSectionOptions.forEach(function (option) {
+
+            const optionClassroom = option.getAttribute("data-classroom");
+
+            if (optionClassroom === selectedClassroom) {
+
+                const clonedOption = option.cloneNode(true);
+                sectionSelect.appendChild(clonedOption);
+                visibleCount++;
+
+            }
+
+        });
+
+        sectionSelect.disabled = visibleCount === 0;
+
+        if (visibleCount === 0) {
+            defaultOption.textContent = "برای این کلاس بخشی ثبت نشده است";
+        }
+    }
+
+    classroomSelect.addEventListener("change", updateSections);
+
+    updateSections();
+
+});
+</script>
 
 {% endblock %}

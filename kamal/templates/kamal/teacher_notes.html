@@ -1,0 +1,508 @@
+
+{% extends "kamal/base.html" %}
+
+{% block title %}مدیریت جزوه‌ها | کمال دانش{% endblock %}
+
+{% block content %}
+<div class="teacher-notes-page" dir="rtl">
+
+    <style>
+        .teacher-notes-page {
+            padding: 25px;
+            color: #263248;
+        }
+
+        .teacher-notes-page * {
+            box-sizing: border-box;
+        }
+
+        .tn-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
+        .tn-header h1 {
+            font-size: 25px;
+            margin: 0 0 8px;
+        }
+
+        .tn-header p {
+            color: #8791a2;
+            font-size: 14px;
+            margin: 0;
+        }
+
+        .tn-back {
+            text-decoration: none;
+            background: #eef0ff;
+            color: #5755c9;
+            padding: 11px 17px;
+            border-radius: 11px;
+            font-weight: 700;
+            font-size: 13px;
+        }
+
+        .tn-layout {
+            display: grid;
+            grid-template-columns: minmax(280px, 350px) minmax(0, 1fr);
+            gap: 20px;
+            align-items: start;
+        }
+
+        .tn-card {
+            background: white;
+            border: 1px solid #e9edf5;
+            border-radius: 17px;
+            padding: 22px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(30,45,80,.04);
+        }
+
+        .tn-card h2 {
+            font-size: 17px;
+            margin: 0 0 20px;
+        }
+
+        .tn-form-group {
+            margin-bottom: 16px;
+        }
+
+        .tn-form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #465269;
+        }
+
+        .tn-form-group input,
+        .tn-form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #e0e5ef;
+            border-radius: 10px;
+            background: #fbfcff;
+            color: #344158;
+            font-family: inherit;
+            font-size: 13px;
+            outline: none;
+        }
+
+        .tn-form-group input:focus,
+        .tn-form-group select:focus {
+            border-color: #7773dc;
+            box-shadow: 0 0 0 3px rgba(99,95,210,.08);
+        }
+
+        .tn-file-input {
+            padding: 10px !important;
+            background: #f7f8ff !important;
+        }
+
+        .tn-submit {
+            width: 100%;
+            border: none;
+            border-radius: 11px;
+            padding: 13px;
+            background: linear-gradient(135deg,#5b59ca,#8271e7);
+            color: white;
+            font-family: inherit;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .tn-submit:hover {
+            opacity: .92;
+        }
+
+        .tn-hint {
+            color: #929bad;
+            font-size: 11px;
+            line-height: 1.9;
+            margin-top: 12px;
+        }
+
+        .tn-filter {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+        }
+
+        .tn-filter select {
+            flex: 1;
+            min-width: 180px;
+            padding: 11px;
+            border: 1px solid #e0e5ef;
+            border-radius: 10px;
+            background: white;
+            font-family: inherit;
+            color: #344158;
+        }
+
+        .tn-filter button {
+            border: none;
+            padding: 11px 18px;
+            border-radius: 10px;
+            background: #5b59ca;
+            color: white;
+            font-family: inherit;
+            cursor: pointer;
+        }
+
+        .tn-table-wrap {
+            overflow-x: auto;
+        }
+
+        .tn-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        .tn-table th {
+            background: #f5f6fb;
+            color: #68748a;
+            font-size: 12px;
+            padding: 14px;
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        .tn-table td {
+            padding: 14px;
+            border-bottom: 1px solid #eff1f6;
+            font-size: 12px;
+            color: #465269;
+        }
+
+        .tn-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .tn-note-title {
+            font-weight: 700;
+            color: #344158;
+        }
+
+        .tn-subject {
+            display: inline-block;
+            background: #f0f1ff;
+            color: #5755c9;
+            padding: 6px 9px;
+            border-radius: 7px;
+            font-size: 11px;
+        }
+
+        .tn-class {
+            display: inline-block;
+            background: #eef9f4;
+            color: #25845d;
+            padding: 6px 9px;
+            border-radius: 7px;
+            font-size: 11px;
+        }
+
+        .tn-actions {
+            display: flex;
+            gap: 7px;
+            flex-wrap: wrap;
+        }
+
+        .tn-action {
+            display: inline-block;
+            text-decoration: none;
+            border: none;
+            padding: 7px 10px;
+            border-radius: 7px;
+            font-family: inherit;
+            font-size: 11px;
+            cursor: pointer;
+        }
+
+        .tn-view {
+            background: #eef0ff;
+            color: #5555bd;
+        }
+
+        .tn-delete {
+            background: #fff0f0;
+            color: #d34b4b;
+        }
+
+        .tn-empty {
+            text-align: center;
+            padding: 40px 15px;
+            background: #fafbfe;
+            border-radius: 12px;
+            color: #929bad;
+        }
+
+        .tn-empty-icon {
+            font-size: 36px;
+            margin-bottom: 12px;
+        }
+
+        .tn-count {
+            background: #eeefff;
+            color: #5755c9;
+            padding: 7px 12px;
+            border-radius: 9px;
+            font-size: 12px;
+        }
+
+        .tn-section-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .tn-section-heading h2 {
+            margin: 0;
+        }
+
+        @media(max-width:900px) {
+            .tn-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media(max-width:600px) {
+            .teacher-notes-page {
+                padding: 14px;
+            }
+
+            .tn-header h1 {
+                font-size: 21px;
+            }
+
+            .tn-card {
+                padding: 16px;
+            }
+        }
+    </style>
+
+    <div class="tn-header">
+        <div>
+            <h1>📚 مدیریت جزوه‌ها</h1>
+            <p>آپلود، مشاهده و مدیریت جزوه‌های کلاس‌های اختصاص‌یافته به شما</p>
+        </div>
+
+        <a href="{% url 'teacher_panel' %}" class="tn-back">
+            بازگشت به پنل استاد
+        </a>
+    </div>
+
+    <div class="tn-layout">
+
+        <!-- فرم آپلود جزوه -->
+        <div>
+            <div class="tn-card">
+                <h2>📤 آپلود جزوه جدید</h2>
+
+                {% if selected_classroom %}
+                    <form method="POST"
+                          action="{% url 'teacher_notes' %}"
+                          enctype="multipart/form-data">
+
+                        {% csrf_token %}
+
+                        <input type="hidden"
+                               name="classroom_id"
+                               value="{{ selected_classroom.id }}">
+
+                        <div class="tn-form-group">
+                            <label for="note-title">عنوان جزوه</label>
+                            <input type="text"
+                                   id="note-title"
+                                   name="title"
+                                   placeholder="مثلاً جزوه فصل اول فیزیک"
+                                   required>
+                        </div>
+
+                        <div class="tn-form-group">
+                            <label for="note-section">انتخاب درس و بخش</label>
+
+                            <select name="section_id"
+                                    id="note-section"
+                                    required>
+                                <option value="">انتخاب کنید</option>
+
+                                {% for section in sections %}
+                                    <option value="{{ section.id }}">
+                                        {{ section.subject.name }} - {{ section.title }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="tn-form-group">
+                            <label for="note-file">انتخاب فایل جزوه</label>
+                            <input type="file"
+                                   id="note-file"
+                                   name="file"
+                                   class="tn-file-input"
+                                   accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
+                                   required>
+                        </div>
+
+                        <button type="submit" class="tn-submit">
+                            آپلود جزوه
+                        </button>
+
+                        <div class="tn-hint">
+                            فرمت‌های مجاز: PDF، Word و تصویر
+                            <br>
+                            حداکثر حجم فایل: ۱۰ مگابایت
+                        </div>
+
+                    </form>
+                {% else %}
+                    <div class="tn-empty">
+                        <div class="tn-empty-icon">🏫</div>
+                        ابتدا باید کلاسی به شما اختصاص داده شود.
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="tn-card">
+                <h2>💡 راهنمای مدیریت جزوه</h2>
+
+                <div class="tn-hint">
+                    ۱. ابتدا کلاس موردنظر را انتخاب کن.
+                    <br><br>
+                    ۲. عنوان جزوه و بخش مربوط به آن را مشخص کن.
+                    <br><br>
+                    ۳. فایل را انتخاب و آپلود کن.
+                    <br><br>
+                    ۴. جزوه‌های آپلودشده را در جدول کنار صفحه مشاهده کن.
+                </div>
+            </div>
+        </div>
+
+        <!-- فهرست جزوه‌ها -->
+        <div>
+            <div class="tn-card">
+
+                <div class="tn-section-heading">
+                    <h2>📁 جزوه‌های آپلودشده</h2>
+                    <span class="tn-count">{{ notes|length }} فایل</span>
+                </div>
+
+                <form method="GET"
+                      action="{% url 'teacher_notes' %}"
+                      class="tn-filter">
+
+                    <select name="classroom">
+                        <option value="">همه کلاس‌ها</option>
+
+                        {% for classroom in classrooms %}
+                            <option value="{{ classroom.id }}"
+                                {% if selected_classroom.id == classroom.id %}
+                                    selected
+                                {% endif %}>
+                                {{ classroom.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+
+                    <button type="submit">اعمال فیلتر</button>
+                </form>
+
+                {% if notes %}
+                    <div class="tn-table-wrap">
+                        <table class="tn-table">
+                            <thead>
+                                <tr>
+                                    <th>ردیف</th>
+                                    <th>عنوان جزوه</th>
+                                    <th>درس</th>
+                                    <th>کلاس</th>
+                                    <th>تاریخ آپلود</th>
+                                    <th>عملیات</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {% for note in notes %}
+                                    <tr>
+                                        <td>{{ forloop.counter }}</td>
+
+                                        <td class="tn-note-title">
+                                            {{ note.title }}
+                                        </td>
+
+                                        <td>
+                                            <span class="tn-subject">
+                                                {{ note.section.subject.name }}
+                                            </span>
+                                        </td>
+
+                                        <td>
+                                            {% if note.classroom %}
+                                                <span class="tn-class">
+                                                    {{ note.classroom.name }}
+                                                </span>
+                                            {% else %}
+                                                نامشخص
+                                            {% endif %}
+                                        </td>
+
+                                        <td>
+                                            {{ note.uploaded_at|date:"Y/m/d - H:i" }}
+                                        </td>
+
+                                        <td>
+                                            <div class="tn-actions">
+
+                                                {% if note.file %}
+                                                    <a href="{{ note.file.url }}"
+                                                       target="_blank"
+                                                       rel="noopener noreferrer"
+                                                       class="tn-action tn-view">
+                                                        مشاهده فایل
+                                                    </a>
+                                                {% endif %}
+
+                                                <form method="POST"
+                                                      action="{% url 'teacher_note_delete' note.id %}"
+                                                      onsubmit="return confirm('آیا از حذف این جزوه مطمئن هستید؟');">
+
+                                                    {% csrf_token %}
+
+                                                    <button type="submit"
+                                                            class="tn-action tn-delete">
+                                                        حذف
+                                                    </button>
+                                                </form>
+
+                                            </div>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="tn-empty">
+                        <div class="tn-empty-icon">📂</div>
+                        <h3>هنوز جزوه‌ای ثبت نشده است.</h3>
+                        <p>پس از آپلود جزوه، فایل‌های شما در این قسمت نمایش داده می‌شوند.</p>
+                    </div>
+                {% endif %}
+
+            </div>
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}

@@ -355,7 +355,8 @@
 
                         <td>
                             <div class="teacher-subjects">
-                                {% for subject in teacher.teaching_subjects.all %}
+
+                                {% for subject in teacher.subjects.all %}
                                     <span class="teacher-subject-tag">
                                         {{ subject.icon }} {{ subject.name }}
                                     </span>
@@ -364,6 +365,7 @@
                                         درسی اختصاص داده نشده
                                     </span>
                                 {% endfor %}
+
                             </div>
                         </td>
 

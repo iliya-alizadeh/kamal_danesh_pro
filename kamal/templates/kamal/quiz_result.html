@@ -8,154 +8,256 @@
 <style>
 .quiz-result-page {
     direction: rtl;
-    max-width: 850px;
-    margin: 35px auto;
-    padding: 20px;
-    color: #f7f8fb;
+    max-width: 1000px;
+    margin: 30px auto;
+    padding: 15px;
+    color: #263650;
+}
+
+.quiz-result-page * {
+    box-sizing: border-box;
 }
 
 .result-card {
-    background: #172544;
-    border: 1px solid rgba(212,168,63,.2);
-    border-radius: 22px;
-    padding: 32px;
+    background: #fff;
+    border: 1px solid #e8eaf2;
+    border-radius: 24px;
+    padding: 30px;
+    box-shadow: 0 12px 35px rgba(28, 39, 70, .07);
 }
 
 .result-header {
     text-align: center;
-    padding: 20px 0 30px;
+    padding: 15px 0 28px;
 }
 
 .result-icon {
     width: 85px;
     height: 85px;
-    background: rgba(212,168,63,.12);
-    color: #f1d98d;
-    border-radius: 50%;
+    background: #fff5d9;
+    color: #d4a83f;
+    border-radius: 25px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 38px;
-    margin: 0 auto 20px;
+    font-size: 40px;
+    margin: 0 auto 18px;
 }
 
 .result-header h1 {
-    font-size: 26px;
+    font-size: 25px;
+    color: #172544;
     margin-bottom: 12px;
 }
 
 .result-header p {
-    color: #aab6ca;
+    color: #758198;
     line-height: 2;
 }
 
 .result-score {
     text-align: center;
-    background: #101b35;
-    padding: 25px;
-    border-radius: 18px;
-    margin-bottom: 25px;
+    background: linear-gradient(135deg, #172544, #293d68);
+    padding: 28px;
+    border-radius: 20px;
+    margin-bottom: 22px;
+    color: white;
 }
 
 .result-score span {
     display: block;
-    color: #aab6ca;
+    color: #c4cde0;
     margin-bottom: 12px;
 }
 
 .result-score strong {
-    font-size: 45px;
+    font-size: 48px;
     color: #f1d98d;
 }
 
 .result-score small {
-    color: #aab6ca;
+    color: #c4cde0;
     font-size: 17px;
 }
 
 .result-progress {
     height: 12px;
-    background: #263653;
+    background: rgba(255,255,255,.15);
     border-radius: 20px;
     overflow: hidden;
-    margin-top: 18px;
+    margin-top: 20px;
 }
 
 .result-progress-fill {
     height: 100%;
-    background: #d4a83f;
+    background: #f1d98d;
     border-radius: 20px;
+}
+
+.result-percentage {
+    margin-top: 12px;
+    color: #f1d98d;
 }
 
 .result-stats {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 12px;
+    gap: 14px;
     margin-bottom: 30px;
 }
 
 .result-stat {
-    background: #101b35;
-    border-radius: 14px;
-    padding: 18px;
+    background: #f7f8fc;
+    border: 1px solid #edf0f6;
+    border-radius: 16px;
+    padding: 20px;
     text-align: center;
 }
 
 .result-stat span {
     display: block;
-    color: #aab6ca;
+    color: #7b879b;
     font-size: 13px;
     margin-bottom: 10px;
 }
 
 .result-stat strong {
-    font-size: 23px;
-    color: #f1d98d;
+    font-size: 25px;
+    color: #172544;
 }
 
-.result-answers-title {
+.result-section-title {
     font-size: 19px;
-    margin-bottom: 18px;
+    color: #172544;
+    margin: 30px 0 17px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
 }
 
 .result-answer-item {
-    background: #101b35;
-    border-radius: 13px;
-    padding: 17px;
-    margin-bottom: 12px;
-    border-right: 4px solid #d4a83f;
+    background: #f8f9fc;
+    border: 1px solid #edf0f6;
+    border-right: 5px solid #d4a83f;
+    border-radius: 15px;
+    padding: 20px;
+    margin-bottom: 14px;
 }
 
 .result-answer-item.correct {
-    border-right-color: #2ecc71;
+    border-right-color: #22a06b;
 }
 
 .result-answer-item.wrong {
-    border-right-color: #b52b40;
+    border-right-color: #d94b5b;
 }
 
-.result-answer-item p {
-    line-height: 1.9;
+.question-title {
+    color: #172544;
+    font-size: 15px;
+    line-height: 2;
+    margin-bottom: 15px;
+}
+
+.answer-line {
+    line-height: 2;
     margin: 8px 0;
+    color: #536078;
 }
 
-.result-answer-item .answer-status {
-    font-size: 13px;
-    color: #aab6ca;
+.answer-correct {
+    color: #168653;
+    font-weight: bold;
 }
 
-.result-answer-item .answer-correct {
-    color: #2ecc71;
+.answer-wrong {
+    color: #cf394e;
+    font-weight: bold;
 }
 
-.result-answer-item .answer-wrong {
-    color: #ff6578;
+.correct-answer-box {
+    background: #eaf8f0;
+    border: 1px solid #ccebd9;
+    color: #168653;
+    padding: 12px 14px;
+    border-radius: 10px;
+    margin-top: 12px;
+    line-height: 1.9;
+}
+
+.result-teacher-review {
+    background: #f3f0ff;
+    border: 1px solid #e4dcff;
+    border-radius: 18px;
+    padding: 22px;
+    margin-top: 30px;
+}
+
+.review-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 15px;
+}
+
+.review-icon {
+    width: 45px;
+    height: 45px;
+    border-radius: 13px;
+    background: #e4dcff;
+    color: #704295;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+}
+
+.review-header h3 {
+    color: #49316f;
+    font-size: 17px;
+    margin: 0;
+}
+
+.review-content {
+    color: #594b70;
+    line-height: 2.2;
+    white-space: pre-line;
+}
+
+.review-empty {
+    color: #83779a;
+    line-height: 2;
+}
+
+.review-actions {
+    margin-top: 17px;
+}
+
+.review-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: #704295;
+    color: white;
+    padding: 11px 20px;
+    border-radius: 11px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: bold;
+    transition: .2s;
+}
+
+.review-button:hover {
+    background: #593477;
+    color: white;
+    transform: translateY(-2px);
 }
 
 .result-actions {
     display: flex;
     gap: 12px;
-    margin-top: 25px;
+    margin-top: 30px;
 }
 
 .result-button {
@@ -165,19 +267,37 @@
     border-radius: 12px;
     text-decoration: none;
     font-weight: bold;
+    transition: .2s;
 }
 
 .result-button.primary {
     background: #d4a83f;
-    color: #101b35;
+    color: #172544;
 }
 
 .result-button.secondary {
-    background: #263653;
-    color: #f7f8fb;
+    background: #edf0f7;
+    color: #263650;
 }
 
-@media(max-width:600px) {
+.result-button:hover {
+    transform: translateY(-2px);
+    opacity: .9;
+}
+
+.result-empty {
+    background: #f8f9fc;
+    border-radius: 13px;
+    padding: 20px;
+    color: #7b879b;
+    text-align: center;
+}
+
+@media(max-width:650px) {
+    .result-card {
+        padding: 18px;
+    }
+
     .result-stats {
         grid-template-columns: 1fr;
     }
@@ -186,8 +306,12 @@
         flex-direction: column;
     }
 
-    .result-card {
-        padding: 20px;
+    .result-header h1 {
+        font-size: 21px;
+    }
+
+    .result-score strong {
+        font-size: 38px;
     }
 }
 </style>
@@ -197,19 +321,18 @@
     <div class="result-card">
 
         <div class="result-header">
-
             <div class="result-icon">🏆</div>
 
-            <h1>آزمون به پایان رسید!</h1>
+            <h1>نتیجه آزمون شما</h1>
 
             <p>
                 {{ quiz.title }}
                 <br>
                 درس {{ quiz.subject.name }}
             </p>
-
         </div>
 
+        <!-- امتیاز -->
         <div class="result-score">
 
             <span>امتیاز کسب‌شده</span>
@@ -225,21 +348,22 @@
                 ></div>
             </div>
 
-            <p style="margin-top:12px;color:#f1d98d;">
+            <p class="result-percentage">
                 درصد موفقیت: {{ percentage }}٪
             </p>
 
         </div>
 
+        <!-- آمار آزمون -->
         <div class="result-stats">
 
             <div class="result-stat">
-                <span>پاسخ صحیح</span>
+                <span>پاسخ‌های صحیح</span>
                 <strong>{{ correct_count }}</strong>
             </div>
 
             <div class="result-stat">
-                <span>پاسخ اشتباه</span>
+                <span>پاسخ‌های اشتباه</span>
                 <strong>{{ wrong_count }}</strong>
             </div>
 
@@ -250,8 +374,9 @@
 
         </div>
 
-        <h2 class="result-answers-title">
-            بررسی پاسخ‌های شما
+        <!-- پاسخ‌ها -->
+        <h2 class="result-section-title">
+            📝 بررسی پاسخ‌های شما
         </h2>
 
         {% for answer in answers %}
@@ -264,12 +389,12 @@
                 {% endif %}
             ">
 
-                <strong>
+                <div class="question-title">
                     سؤال {{ forloop.counter }}:
                     {{ answer.question.text }}
-                </strong>
+                </div>
 
-                <p>
+                <p class="answer-line">
                     پاسخ شما:
                     {% if answer.selected_choice %}
                         {{ answer.selected_choice.text }}
@@ -280,24 +405,25 @@
 
                 {% if answer.is_correct %}
 
-                    <div class="answer-status answer-correct">
-                        ✓ پاسخ صحیح
+                    <div class="answer-correct">
+                        ✓ پاسخ شما صحیح است.
                     </div>
 
                 {% else %}
 
-                    <div class="answer-status answer-wrong">
-                        ✕ پاسخ اشتباه
+                    <div class="answer-wrong">
+                        ✕ پاسخ شما اشتباه است.
                     </div>
 
-                    <p>
-                        پاسخ صحیح:
+                    <div class="correct-answer-box">
+                        <strong>پاسخ صحیح:</strong>
+
                         {% for choice in answer.question.choices.all %}
                             {% if choice.is_correct %}
                                 {{ choice.text }}
                             {% endif %}
                         {% endfor %}
-                    </p>
+                    </div>
 
                 {% endif %}
 
@@ -305,10 +431,53 @@
 
         {% empty %}
 
-            <p>پاسخی برای نمایش وجود ندارد.</p>
+            <div class="result-empty">
+                پاسخی برای نمایش وجود ندارد.
+            </div>
 
         {% endfor %}
 
+        <!-- نظر استاد -->
+        <h2 class="result-section-title">
+            👨‍🏫 نظر استاد درباره آزمون
+        </h2>
+
+        <div class="result-teacher-review">
+
+            <div class="review-header">
+                <div class="review-icon">💬</div>
+
+                <h3>بازخورد و توضیحات استاد</h3>
+            </div>
+
+            {% if attempt.teacher_comment %}
+
+                <div class="review-content">
+                    {{ attempt.teacher_comment }}
+                </div>
+
+                <div class="review-actions">
+                    <a
+                        href="{% url 'student_chat' quiz.created_by.id %}"
+                        class="review-button"
+                    >
+                        پاسخ به نظر استاد
+                        <span>←</span>
+                    </a>
+                </div>
+
+            {% else %}
+
+                <p class="review-empty">
+                    استاد هنوز نظری برای این آزمون ثبت نکرده است.
+                    پس از ثبت نظر، می‌توانید آن را در همین قسمت مشاهده کنید.
+                </p>
+
+            {% endif %}
+
+        </div>
+
+        <!-- دکمه‌های پایین صفحه -->
         <div class="result-actions">
 
             <a
@@ -322,7 +491,7 @@
                 href="{% url 'dashboard' %}"
                 class="result-button secondary"
             >
-                داشبورد
+                بازگشت به داشبورد
             </a>
 
         </div>

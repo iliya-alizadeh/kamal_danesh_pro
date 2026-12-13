@@ -1,0 +1,405 @@
+
+{% extends 'kamal/base.html' %}
+
+{% block title %}ویرایش کلاس{% endblock %}
+
+{% block content %}
+<div class="classroom-form-page" dir="rtl">
+
+    <style>
+        .classroom-form-page {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 24px;
+            color: #263248;
+        }
+
+        .classroom-form-page * {
+            box-sizing: border-box;
+        }
+
+        .form-heading {
+            margin-bottom: 25px;
+        }
+
+        .form-heading h1 {
+            margin: 0 0 8px;
+            font-size: 24px;
+        }
+
+        .form-heading p {
+            color: #7b8495;
+            margin: 0;
+        }
+
+        .classroom-form-card {
+            background: white;
+            border: 1px solid #e8eaf2;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 5px 18px rgba(30, 40, 70, .04);
+        }
+
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        .form-group > label {
+            display: block;
+            margin-bottom: 9px;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .form-control {
+            display: block;
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid #dfe3ed;
+            border-radius: 10px;
+            background: #fff;
+            font-family: inherit;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .form-control:focus {
+            border-color: #6558e8;
+            box-shadow: 0 0 0 3px rgba(101, 88, 232, .1);
+        }
+
+        .form-help {
+            display: block;
+            margin-top: 8px;
+            color: #8992a2;
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        .form-section-title {
+            border-top: 1px solid #edf0f5;
+            padding-top: 22px;
+            margin: 25px 0 18px;
+            font-size: 17px;
+        }
+
+        .subject-assignment-list {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .subject-assignment {
+            padding: 15px;
+            border: 1px solid #e8eaf2;
+            border-radius: 12px;
+            background: #fafbff;
+        }
+
+        .subject-assignment label {
+            display: block;
+            margin-bottom: 9px;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 25px;
+        }
+
+        .form-btn {
+            border: none;
+            border-radius: 10px;
+            padding: 12px 20px;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .form-btn-primary {
+            background: #5146e5;
+            color: white;
+        }
+
+        .form-btn-secondary {
+            background: #eef0f5;
+            color: #505b70;
+        }
+
+        .form-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            margin-top: 10px;
+        }
+
+        .form-checkbox input {
+            width: 17px;
+            height: 17px;
+        }
+
+        select[multiple].form-control {
+            min-height: 220px;
+        }
+
+        .empty-message {
+            padding: 15px;
+            border-radius: 10px;
+            background: #fff8e8;
+            color: #8a641c;
+            font-size: 13px;
+            line-height: 1.9;
+        }
+
+        @media (max-width: 700px) {
+            .subject-assignment-list {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .classroom-form-page {
+                padding: 14px;
+            }
+
+            .classroom-form-card {
+                padding: 17px;
+            }
+        }
+    </style>
+
+    <div class="form-heading">
+        <h1>ویرایش کلاس {{ classroom.name }}</h1>
+        <p>مشخصات، استادها، درس‌ها و اعضای این کلاس را تغییر بده.</p>
+    </div>
+
+    <div class="classroom-form-card">
+
+        <form method="post">
+            {% csrf_token %}
+
+            <!-- نام کلاس -->
+            <div class="form-group">
+                <label for="id_name">نام کلاس</label>
+
+                <input
+                    type="text"
+                    name="name"
+                    id="id_name"
+                    class="form-control"
+                    maxlength="100"
+                    required
+                    value="{{ classroom.name }}"
+                >
+            </div>
+
+            <!-- پایه تحصیلی -->
+            <div class="form-group">
+                <label for="id_grade">پایه تحصیلی</label>
+
+                <select
+                    name="grade"
+                    id="id_grade"
+                    class="form-control"
+                    required
+                >
+                    <option value="10"
+                        {% if classroom.grade == '10' %}selected{% endif %}>
+                        دهم
+                    </option>
+
+                    <option value="11"
+                        {% if classroom.grade == '11' %}selected{% endif %}>
+                        یازدهم
+                    </option>
+
+                    <option value="12"
+                        {% if classroom.grade == '12' %}selected{% endif %}>
+                        دوازدهم
+                    </option>
+                </select>
+            </div>
+
+            <!-- وضعیت کلاس -->
+            <div class="form-group">
+                <label>وضعیت کلاس</label>
+
+                <div class="form-checkbox">
+                    <input
+                        type="checkbox"
+                        name="is_active"
+                        id="id_is_active"
+                        value="on"
+                        {% if classroom.is_active %}checked{% endif %}
+                    >
+
+                    <label for="id_is_active">
+                        کلاس فعال باشد
+                    </label>
+                </div>
+            </div>
+
+            <!-- تخصیص استاد و درس -->
+            <h3 class="form-section-title">
+                تخصیص استاد و درس
+            </h3>
+
+            <p class="form-help">
+                برای هر درس فقط یک استاد انتخاب کن.
+                یک درس می‌تواند در کلاس‌های مختلف استادهای متفاوتی داشته باشد.
+            </p>
+
+            {% if subjects and teachers %}
+
+                <div class="subject-assignment-list">
+
+                    {% for subject in subjects %}
+
+                        <div class="subject-assignment">
+
+                            <label for="teacher_subject_{{ subject.id }}">
+                                {{ subject.icon|default:"📚" }}
+                                استاد درس {{ subject.name }}
+                            </label>
+
+                            <select
+                                name="teacher_subjects"
+                                id="teacher_subject_{{ subject.id }}"
+                                class="form-control"
+                            >
+
+                                <option value=""
+                                    {% if subject.id not in assigned_pairs|dictsort:"1" %}
+                                    {% endif %}
+                                >
+                                    بدون استاد
+                                </option>
+
+                                {% for teacher in teachers %}
+
+                                    <option
+                                        value="{{ teacher.id }}:{{ subject.id }}"
+                                        {% for pair in assigned_pairs %}
+                                            {% if pair.0 == teacher.id and pair.1 == subject.id %}
+                                                selected
+                                            {% endif %}
+                                        {% endfor %}
+                                    >
+                                        {{ teacher.get_full_name|default:teacher.username }}
+                                    </option>
+
+                                {% endfor %}
+
+                            </select>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            {% elif not subjects %}
+
+                <div class="empty-message">
+                    هنوز درسی ثبت نشده است.
+                    ابتدا از بخش مدیریت درس‌ها، درس‌های موردنیاز را ایجاد کن.
+                </div>
+
+            {% else %}
+
+                <div class="empty-message">
+                    هنوز استادی ثبت نشده است.
+                    ابتدا از بخش مدیریت استادها، استادهای موردنیاز را ایجاد کن.
+                </div>
+
+            {% endif %}
+
+            <!-- دانش‌آموزان -->
+            <h3 class="form-section-title">
+                دانش‌آموزان کلاس
+            </h3>
+
+            <div class="form-group">
+
+                <label for="id_student_ids">
+                    اعضای کلاس
+                </label>
+
+                <select
+                    name="student_ids"
+                    id="id_student_ids"
+                    class="form-control"
+                    multiple
+                >
+
+                    {% for student in students %}
+
+                        <option
+                            value="{{ student.id }}"
+                            {% for assigned_id in assigned_students %}
+                                {% if assigned_id == student.id %}
+                                    selected
+                                {% endif %}
+                            {% endfor %}
+                            {% if student.classroom and student.classroom.id != classroom.id %}
+                                disabled
+                            {% endif %}
+                        >
+                            {{ student.get_full_name|default:student.username }}
+
+                            {% if student.classroom and student.classroom.id != classroom.id %}
+                                — عضو کلاس {{ student.classroom.name }}
+                            {% elif student.classroom.id == classroom.id %}
+                                — عضو همین کلاس
+                            {% else %}
+                                — بدون کلاس
+                            {% endif %}
+                        </option>
+
+                    {% empty %}
+
+                        <option disabled>
+                            هنوز دانش‌آموزی ثبت نشده است.
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+                <span class="form-help">
+                    برای انتخاب چند دانش‌آموز، کلید Ctrl را نگه دار.
+                    دانش‌آموز عضو کلاس دیگر را نمی‌توان به این کلاس اضافه کرد.
+                </span>
+
+            </div>
+
+            <!-- دکمه‌ها -->
+            <div class="form-actions">
+
+                <button
+                    type="submit"
+                    class="form-btn form-btn-primary"
+                >
+                    ذخیره تغییرات
+                </button>
+
+                <a
+                    href="{% url 'admin_classrooms' %}"
+                    class="form-btn form-btn-secondary"
+                >
+                    بازگشت
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+{% endblock %}

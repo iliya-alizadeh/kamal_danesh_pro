@@ -1,3 +1,4 @@
+
 {% extends "kamal/base.html" %}
 
 {% block title %}گفتگو با استاد | کمال دانش{% endblock %}
@@ -6,390 +7,579 @@
 <style>
 .student-chat-page {
     direction: rtl;
-    padding: 25px 15px 40px;
-    color: var(--text, #263650);
+    padding: 22px 15px 45px;
+    color: #263650;
+    max-width: 1500px;
+    margin: auto;
 }
+.student-chat-page * { box-sizing: border-box; }
 
-.student-chat-page * {
-    box-sizing: border-box;
-}
-
-.student-chat-back {
-    display: inline-flex;
-    margin-bottom: 17px;
-    text-decoration: none;
-    color: #7058a8;
-    font-size: 13px;
-}
-
-.student-chat-heading {
+.chat-hero {
+    position: relative;
+    overflow: hidden;
+    padding: 30px;
     margin-bottom: 22px;
+    border-radius: 22px;
+    color: white;
+    background: linear-gradient(120deg,#292e68,#6253a5 60%,#8878c8);
+    box-shadow: 0 12px 30px rgba(65,58,130,.17);
 }
-
-.student-chat-heading h1 {
-    margin: 0 0 8px;
-    font-size: 24px;
-    color: #514078;
+.chat-hero::before,
+.chat-hero::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255,255,255,.07);
 }
+.chat-hero::before {
+    width: 220px;
+    height: 220px;
+    left: -55px;
+    top: -110px;
+}
+.chat-hero::after {
+    width: 130px;
+    height: 130px;
+    left: 180px;
+    bottom: -90px;
+}
+.chat-hero-content { position: relative; z-index: 1; }
 
-.student-chat-heading p {
+.chat-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: rgba(255,255,255,.85);
+    text-decoration: none;
+    font-size: 12px;
+    margin-bottom: 17px;
+}
+.chat-back:hover { color: white; }
+
+.chat-hero h1 {
+    margin: 0 0 9px;
+    font-size: 25px;
+    font-weight: 900;
+}
+.chat-hero p {
     margin: 0;
     font-size: 13px;
-    opacity: .7;
+    color: rgba(255,255,255,.78);
+    line-height: 2;
 }
 
-.student-chat-layout {
+.chat-layout {
     display: grid;
-    grid-template-columns: 300px minmax(0, 1fr);
+    grid-template-columns: 300px minmax(0,1fr);
     gap: 18px;
-    min-height: 620px;
+    min-height: 650px;
 }
 
-.student-teachers,
-.student-chat-main {
-    background: var(--card, #fff);
-    border: 1px solid rgba(101,84,157,.15);
-    border-radius: 18px;
+.chat-sidebar,
+.chat-main {
+    background: #fff;
+    border: 1px solid #e9e7f2;
+    border-radius: 20px;
     overflow: hidden;
     min-width: 0;
+    box-shadow: 0 5px 20px rgba(43,48,91,.045);
 }
 
-.student-teachers-header {
-    padding: 19px;
-    border-bottom: 1px solid rgba(101,84,157,.12);
+.chat-sidebar {
+    display: flex;
+    flex-direction: column;
 }
 
-.student-teachers-header h3 {
+.chat-sidebar-header {
+    padding: 21px 19px;
+    border-bottom: 1px solid #efedf5;
+    background: #fbfaff;
+}
+.chat-sidebar-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+.chat-sidebar-title h3 {
     margin: 0;
-    font-size: 16px;
-    color: #514078;
+    color: #37345f;
+    font-size: 15px;
+    font-weight: 900;
+}
+.chat-sidebar-title span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 28px;
+    height: 25px;
+    padding: 0 7px;
+    border-radius: 8px;
+    background: #eeeaff;
+    color: #6856a8;
+    font-size: 11px;
+    font-weight: bold;
+}
+.chat-sidebar-subtitle {
+    margin: 8px 0 0;
+    color: #9995aa;
+    font-size: 11px;
 }
 
-.student-teacher-list {
-    padding: 10px;
+.chat-teacher-list {
+    padding: 11px;
+    overflow-y: auto;
+    max-height: 550px;
+}
+.chat-teacher-link {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 13px 11px;
+    margin-bottom: 7px;
+    border: 1px solid transparent;
+    border-radius: 13px;
+    color: #45445b;
+    text-decoration: none;
+    transition: .2s ease;
+}
+.chat-teacher-link:hover {
+    background: #f7f5ff;
+    border-color: #ece7ff;
+    transform: translateX(-2px);
+}
+.chat-teacher-link.active {
+    background: linear-gradient(110deg,#f0edff,#f8f6ff);
+    border-color: #ded7ff;
+}
+.chat-avatar {
+    width: 43px;
+    height: 43px;
+    min-width: 43px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 13px;
+    color: #fff;
+    font-size: 17px;
+    font-weight: 900;
+    background: linear-gradient(135deg,#6253a5,#9b8cdb);
+    box-shadow: 0 4px 10px rgba(98,83,165,.16);
+}
+.chat-teacher-info { flex: 1; min-width: 0; }
+.chat-teacher-name {
+    display: block;
+    font-size: 12px;
+    font-weight: 900;
+    color: #3c3b59;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+.chat-teacher-caption {
+    display: block;
+    margin-top: 5px;
+    font-size: 10px;
+    color: #9995aa;
+}
+.chat-unread {
+    min-width: 21px;
+    height: 21px;
+    padding: 0 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 20px;
+    background: #e94d68;
+    color: white;
+    font-size: 10px;
+    font-weight: bold;
+}
+.chat-sidebar-empty {
+    padding: 35px 15px;
+    text-align: center;
+    font-size: 12px;
+    line-height: 2.2;
+    color: #aaa5b7;
+}
+
+/* پنجره گفتگو */
+
+.chat-main {
+    display: flex;
+    flex-direction: column;
+    min-height: 650px;
+}
+.chat-header {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 19px 22px;
+    background: linear-gradient(110deg,#faf9ff,#f5f3ff);
+    border-bottom: 1px solid #eeebf7;
+}
+.chat-header-avatar {
+    width: 49px;
+    height: 49px;
+    min-width: 49px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 15px;
+    background: linear-gradient(135deg,#6253a5,#a293df);
+    color: white;
+    font-size: 19px;
+    font-weight: 900;
+}
+.chat-header-info { min-width: 0; }
+.chat-header-info strong {
+    display: block;
+    color: #39365e;
+    font-size: 14px;
+    font-weight: 900;
+}
+.chat-header-info small {
+    display: block;
+    margin-top: 6px;
+    color: #9994aa;
+    font-size: 11px;
+    line-height: 1.8;
+}
+.chat-header-badge {
+    margin-right: auto;
+    padding: 7px 11px;
+    border-radius: 9px;
+    background: #eaf8f1;
+    color: #32946b;
+    font-size: 10px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+/* تاریخچه پیام‌ها */
+
+.chat-history {
+    flex: 1;
+    min-height: 390px;
     max-height: 550px;
     overflow-y: auto;
-}
-
-.student-teacher-link {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 12px;
-    margin-bottom: 6px;
-    border-radius: 12px;
-    text-decoration: none;
-    color: inherit;
-    transition: .2s;
-}
-
-.student-teacher-link:hover,
-.student-teacher-link.active {
-    background: rgba(169,155,232,.18);
-}
-
-.student-teacher-avatar {
-    width: 40px;
-    height: 40px;
-    min-width: 40px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: linear-gradient(135deg,#d8ccf5,#eee8ff);
-    color: #514078;
-    font-weight: bold;
-}
-
-.student-teacher-name {
-    flex: 1;
-    min-width: 0;
-    font-size: 13px;
-    font-weight: bold;
-}
-
-.student-unread {
-    background: #b52b40;
-    color: white;
-    border-radius: 20px;
-    padding: 3px 7px;
-    font-size: 10px;
-}
-
-.student-chat-main {
+    padding: 27px 25px;
     display: flex;
     flex-direction: column;
-    min-height: 620px;
+    gap: 13px;
+    background-color: #fafaff;
+    background-image: radial-gradient(#e9e6f4 .7px,transparent .7px);
+    background-size: 19px 19px;
 }
 
-.student-chat-header {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 17px 20px;
-    border-bottom: 1px solid rgba(101,84,157,.12);
-    background: rgba(216,204,245,.13);
-}
-
-.student-chat-header-avatar {
-    width: 45px;
-    height: 45px;
-    border-radius: 50%;
-    background: linear-gradient(135deg,#d8ccf5,#eee8ff);
-    color: #514078;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: bold;
-    font-size: 19px;
-}
-
-.student-chat-header-info strong {
-    display: block;
-    font-size: 14px;
-    margin-bottom: 5px;
-    color: #514078;
-}
-
-.student-chat-header-info small {
-    font-size: 11px;
-    opacity: .65;
-}
-
-.student-chat-history {
-    flex: 1;
-    min-height: 350px;
-    max-height: 520px;
-    overflow-y: auto;
-    padding: 25px;
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-    background: rgba(216,204,245,.08);
-}
-
-.student-chat-empty {
-    margin: auto;
-    text-align: center;
-    opacity: .65;
-    font-size: 13px;
-    line-height: 2;
-}
-
-.student-message-row {
+.chat-message-row {
     display: flex;
     width: 100%;
+    align-items: flex-start;
 }
+.chat-message-row.mine { justify-content: flex-start; }
+.chat-message-row.theirs { justify-content: flex-end; }
 
-.student-message-row.mine {
-    justify-content: flex-start;
-}
+/* باکس افقی و متناسب با طول متن */
 
-.student-message-row.theirs {
-    justify-content: flex-end;
-}
-
-.student-message-bubble {
+.chat-message-bubble {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: stretch;
     width: fit-content;
-    min-width: 220px;
-    max-width: min(85%, 600px);
-    padding: 18px 22px;
-    border-radius: 17px;
-    line-height: 2;
-    font-size: 14px;
+    min-width: 0;
+    max-width: 65%;
+    padding: 5px 10px 4px;
+    border-radius: 9px;
+    font-size: 13px;
+    line-height: 1.7;
     overflow-wrap: anywhere;
     white-space: pre-wrap;
-    box-shadow: 0 4px 12px rgba(0,0,0,.06);
+    box-shadow: 0 2px 6px rgba(42,43,78,.04);
 }
 
-.student-message-row.mine .student-message-bubble {
-    background: linear-gradient(135deg,#d8ccf5,#eee8ff);
-    color: #514078;
-    border-bottom-left-radius: 5px;
+.chat-message-row.mine .chat-message-bubble {
+    background: linear-gradient(135deg,#6657ad,#8272c7);
+    color: white;
+    border-bottom-left-radius: 3px;
 }
 
-.student-message-row.theirs .student-message-bubble {
-    background: #fff;
-    color: #263650;
-    border: 1px solid rgba(101,84,157,.13);
-    border-bottom-right-radius: 5px;
+.chat-message-row.theirs .chat-message-bubble {
+    background: white;
+    color: #34354e;
+    border: 1px solid #eceaf3;
+    border-bottom-right-radius: 3px;
 }
 
-.student-message-meta {
+/* متن پیام جدا از اطلاعات تاریخ */
+
+.chat-message-text {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+}
+
+/* اطلاعات پیام کوچک و در یک خط */
+
+.chat-message-meta {
     display: flex;
-    justify-content: flex-end;
     align-items: center;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 13px;
-    padding-top: 9px;
-    border-top: 1px solid rgba(0,0,0,.10);
-    font-size: 11px;
+    justify-content: flex-end;
+    flex-wrap: nowrap;
+    gap: 5px;
+    width: 100%;
+    margin-top: 3px;
+    padding-top: 2px;
+    border-top: 1px solid rgba(120,110,160,.13);
+    font-size: 8px;
+    line-height: 1.4;
+    white-space: nowrap;
     opacity: .7;
 }
+.chat-message-row.mine .chat-message-meta {
+    border-color: rgba(255,255,255,.2);
+}
 
-.student-chat-form {
-    padding: 16px;
-    border-top: 1px solid rgba(101,84,157,.12);
+.chat-empty {
+    margin: auto;
+    max-width: 300px;
+    padding: 25px;
+    text-align: center;
+    color: #9995aa;
+    font-size: 12px;
+    line-height: 2.3;
+}
+.chat-empty-icon {
+    width: 65px;
+    height: 65px;
+    margin: 0 auto 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 22px;
+    background: #eeeaff;
+    color: #7765b7;
+    font-size: 27px;
+}
+
+/* فرم ارسال پیام */
+
+.chat-compose {
+    padding: 17px 19px;
+    border-top: 1px solid #eeebf5;
+    background: #fff;
+}
+.chat-compose-hint {
+    margin-bottom: 10px;
+    color: #a09bae;
+    font-size: 10px;
+}
+.chat-form {
     display: flex;
     align-items: flex-end;
-    gap: 10px;
-    background: rgba(216,204,245,.08);
+    gap: 11px;
 }
-
-.student-chat-input {
+.chat-input {
     flex: 1;
     min-width: 0;
-    min-height: 48px;
-    max-height: 130px;
-    resize: vertical;
-    padding: 13px 15px;
-    border: 1px solid rgba(101,84,157,.2);
-    border-radius: 12px;
-    background: #fff;
-    color: #263650;
+    min-height: 49px;
+    max-height: 140px;
+    resize: none;
+    overflow-y: auto;
+    padding: 13px 16px;
+    border: 1px solid #e5e1f1;
+    border-radius: 13px;
+    background: #fbfaff;
+    color: #34354e;
     font-family: inherit;
     font-size: 13px;
+    line-height: 1.9;
     outline: none;
-}
-
-.student-chat-input:focus {
-    border-color: #9c87d3;
-}
-
-.student-chat-input::placeholder {
-    color: #9290a0;
-}
-
-.student-chat-send {
-    border: none;
-    border-radius: 12px;
-    padding: 0 20px;
-    height: 48px;
-    background: linear-gradient(135deg,#bba9e8,#d8ccf5);
-    color: #514078;
-    font-family: inherit;
-    font-size: 13px;
-    font-weight: bold;
-    cursor: pointer;
     transition: .2s;
 }
+.chat-input:focus {
+    border-color: #9584d0;
+    background: white;
+    box-shadow: 0 0 0 3px rgba(126,108,190,.09);
+}
+.chat-input::placeholder { color: #aaa6b7; }
 
-.student-chat-send:hover {
+.chat-send {
+    height: 49px;
+    min-width: 115px;
+    padding: 0 17px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: none;
+    border-radius: 13px;
+    background: linear-gradient(135deg,#6253a5,#8272c7);
+    color: white;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 5px 13px rgba(98,83,165,.19);
+    transition: .2s;
+}
+.chat-send:hover {
     transform: translateY(-2px);
-    filter: brightness(1.04);
+    box-shadow: 0 8px 17px rgba(98,83,165,.25);
+}
+.chat-send:active { transform: scale(.97); }
+.chat-send-icon { font-size: 16px; }
+
+/* واکنش‌گرایی */
+
+@media(max-width:900px) {
+    .chat-layout { grid-template-columns: 1fr; }
+    .chat-sidebar { min-height: auto; }
+    .chat-teacher-list {
+        display: flex;
+        gap: 8px;
+        max-height: none;
+        overflow-x: auto;
+        padding: 12px;
+    }
+    .chat-teacher-link {
+        min-width: 210px;
+        margin: 0;
+    }
+    .chat-main { min-height: 600px; }
 }
 
-@media(max-width:850px) {
-    .student-chat-layout {
-        grid-template-columns: 1fr;
+@media(max-width:550px) {
+    .student-chat-page { padding: 13px 7px 30px; }
+    .chat-hero {
+        padding: 23px 19px;
+        border-radius: 17px;
     }
-
-    .student-teacher-list {
-        max-height: 250px;
-    }
-
-    .student-chat-main {
-        min-height: 560px;
-    }
-}
-
-@media(max-width:500px) {
-    .student-chat-page {
-        padding: 18px 8px 30px;
-    }
-
-    .student-chat-heading h1 {
-        font-size: 21px;
-    }
-
-    .student-chat-history {
-        padding: 15px 10px;
-    }
-
-    .student-message-bubble {
-        min-width: 180px;
-        max-width: 92%;
-        padding: 14px 16px;
-    }
-
-    .student-chat-form {
+    .chat-hero h1 { font-size: 21px; }
+    .chat-hero p { font-size: 11px; }
+    .chat-layout { gap: 12px; }
+    .chat-sidebar,
+    .chat-main { border-radius: 15px; }
+    .chat-sidebar-header { padding: 16px; }
+    .chat-teacher-link {
+        min-width: 190px;
         padding: 10px;
-        gap: 7px;
     }
-
-    .student-chat-send {
-        padding: 0 13px;
+    .chat-main { min-height: 570px; }
+    .chat-header {
+        padding: 14px;
+        gap: 10px;
     }
+    .chat-header-avatar {
+        width: 42px;
+        height: 42px;
+        min-width: 42px;
+    }
+    .chat-header-info strong { font-size: 12px; }
+    .chat-header-badge { display: none; }
+    .chat-history {
+        min-height: 350px;
+        padding: 17px 10px;
+        gap: 11px;
+    }
+    .chat-message-bubble {
+        max-width: 85%;
+        padding: 5px 9px 4px;
+        font-size: 12px;
+        line-height: 1.7;
+    }
+    .chat-message-meta {
+        font-size: 7px;
+        gap: 4px;
+    }
+    .chat-compose { padding: 12px 9px; }
+    .chat-form { gap: 7px; }
+    .chat-input {
+        padding: 11px;
+        font-size: 12px;
+    }
+    .chat-send {
+        min-width: 78px;
+        padding: 0 10px;
+        font-size: 11px;
+    }
+    .chat-compose-hint { font-size: 9px; }
 }
 </style>
 {% endblock %}
 
-{% block content %}
 
+{% block content %}
 <div class="student-chat-page">
 
-    <a href="{% url 'student_messages' %}" class="student-chat-back">
-        ← بازگشت به فهرست استادها
-    </a>
+    <section class="chat-hero">
+        <div class="chat-hero-content">
+            <a href="{% url 'student_messages' %}" class="chat-back">
+                ← بازگشت به فهرست استادها
+            </a>
+            <h1>پیام‌رسان خصوصی</h1>
+            <p>
+                ارتباط مستقیم با استادهای کمال دانش؛
+                سؤال‌هایت را بپرس و پاسخ‌ها را دریافت کن.
+            </p>
+        </div>
+    </section>
 
-    <div class="student-chat-heading">
-        <h1>پیام‌رسان خصوصی</h1>
-        <p>گفتگوی مستقیم با استادها</p>
-    </div>
+    <div class="chat-layout">
 
-    <div class="student-chat-layout">
-
-        <aside class="student-teachers">
-
-            <div class="student-teachers-header">
-                <h3>استادهای من</h3>
+        <aside class="chat-sidebar">
+            <div class="chat-sidebar-header">
+                <div class="chat-sidebar-title">
+                    <h3>استادهای من</h3>
+                    <span>{{ teacher_items|length }}</span>
+                </div>
+                <p class="chat-sidebar-subtitle">
+                    برای شروع یا ادامه گفتگو یک استاد را انتخاب کن.
+                </p>
             </div>
 
-            <div class="student-teacher-list">
-
+            <div class="chat-teacher-list">
                 {% for item in teacher_items %}
-
                     <a href="{% url 'student_chat' item.teacher.id %}"
-                       class="student-teacher-link {% if item.teacher.id == teacher.id %}active{% endif %}">
+                       class="chat-teacher-link {% if item.teacher.id == teacher.id %}active{% endif %}">
 
-                        <div class="student-teacher-avatar">
+                        <div class="chat-avatar">
                             {{ item.teacher.first_name|default:item.teacher.username|first }}
                         </div>
 
-                        <div class="student-teacher-name">
-                            {{ item.teacher.get_full_name|default:item.teacher.username }}
+                        <div class="chat-teacher-info">
+                            <span class="chat-teacher-name">
+                                {{ item.teacher.get_full_name|default:item.teacher.username }}
+                            </span>
+                            <span class="chat-teacher-caption">
+                                استاد کمال دانش
+                            </span>
                         </div>
 
                         {% if item.unread_count %}
-                            <span class="student-unread">
+                            <span class="chat-unread">
                                 {{ item.unread_count }}
                             </span>
                         {% endif %}
-
                     </a>
-
                 {% empty %}
-
-                    <div class="student-chat-empty">
-                        استادی برای گفت‌وگو وجود ندارد.
+                    <div class="chat-sidebar-empty">
+                        هنوز استادی برای گفت‌وگو وجود ندارد.
                     </div>
-
                 {% endfor %}
-
             </div>
-
         </aside>
 
-        <section class="student-chat-main">
+        <section class="chat-main">
 
-            <div class="student-chat-header">
-
-                <div class="student-chat-header-avatar">
+            <div class="chat-header">
+                <div class="chat-header-avatar">
                     {{ teacher.first_name|default:teacher.username|first }}
                 </div>
 
-                <div class="student-chat-header-info">
+                <div class="chat-header-info">
                     <strong>
                         {{ teacher.get_full_name|default:teacher.username }}
                     </strong>
@@ -402,98 +592,116 @@
                     </small>
                 </div>
 
+                <div class="chat-header-badge">
+                    گفتگوی خصوصی
+                </div>
             </div>
 
-            <div class="student-chat-history" id="studentChatHistory">
-
+            <div class="chat-history" id="studentChatHistory">
                 {% for message in conversation %}
+                    <div class="chat-message-row {% if message.sender_id == request.user.id %}mine{% else %}theirs{% endif %}">
 
-                    <div class="student-message-row {% if message.sender_id == request.user.id %}mine{% else %}theirs{% endif %}">
+                        <div class="chat-message-bubble">
 
-                        <div class="student-message-bubble">
+                            <div class="chat-message-text">{{ message.body }}</div>
 
-                            {{ message.body }}
-
-                            <div class="student-message-meta">
+                            <div class="chat-message-meta">
                                 <span>{{ message.created_at|date:"H:i" }}</span>
                                 <span>{{ message.created_at|date:"Y/m/d" }}</span>
 
                                 {% if message.sender_id == request.user.id %}
                                     {% if message.is_read %}
-                                        <span>خوانده شد</span>
+                                        <span>✓✓ خوانده شد</span>
                                     {% else %}
-                                        <span>ارسال شد</span>
+                                        <span>✓ ارسال شد</span>
                                     {% endif %}
                                 {% endif %}
                             </div>
 
                         </div>
-
                     </div>
-
                 {% empty %}
-
-                    <div class="student-chat-empty">
-                        هنوز گفتگویی با این استاد شروع نشده است.
-                        <br>
-                        اولین پیام را ارسال کن.
+                    <div class="chat-empty">
+                        <div class="chat-empty-icon">✉</div>
+                        <strong>هنوز گفتگویی شروع نشده است</strong>
+                        <div>
+                            می‌توانی اولین پیام را برای این استاد ارسال کنی.
+                        </div>
                     </div>
-
                 {% endfor %}
-
             </div>
 
-            <form method="POST" class="student-chat-form">
-                {% csrf_token %}
+            <div class="chat-compose">
+                <div class="chat-compose-hint">
+                    برای ارسال پیام Enter و برای رفتن به خط بعد Shift + Enter را بزن.
+                </div>
 
-                <textarea
-                    name="body"
-                    class="student-chat-input"
-                    placeholder="پیام خود را بنویسید..."
-                    rows="1"
-                    maxlength="10000"
-                    required
-                ></textarea>
+                <form method="POST" class="chat-form">
+                    {% csrf_token %}
 
-                <button type="submit" class="student-chat-send">
-                    ارسال پیام ↗
-                </button>
+                    <textarea
+                        name="body"
+                        class="chat-input"
+                        id="studentChatInput"
+                        placeholder="پیام خود را اینجا بنویس..."
+                        rows="1"
+                        maxlength="10000"
+                        required
+                    ></textarea>
 
-            </form>
+                    <button type="submit" class="chat-send">
+                        <span class="chat-send-icon">➤</span>
+                        ارسال
+                    </button>
+                </form>
+            </div>
 
         </section>
-
     </div>
-
 </div>
-
 {% endblock %}
+
 
 {% block extra_js %}
 <script>
 document.addEventListener("DOMContentLoaded", function () {
 
     const history = document.getElementById("studentChatHistory");
+    const input = document.getElementById("studentChatInput");
 
     if (history) {
         history.scrollTop = history.scrollHeight;
     }
 
-    const input = document.querySelector(".student-chat-input");
-
-    if (input) {
-        input.addEventListener("keydown", function(event) {
-
-            if (event.key === "Enter" && !event.shiftKey) {
-                event.preventDefault();
-
-                if (input.value.trim()) {
-                    input.closest("form").requestSubmit();
-                }
-            }
-
-        });
+    if (!input) {
+        return;
     }
+
+    function resizeInput() {
+        input.style.height = "auto";
+
+        const newHeight = Math.min(input.scrollHeight, 140);
+        input.style.height = newHeight + "px";
+
+        input.style.overflowY =
+            input.scrollHeight > 140 ? "auto" : "hidden";
+    }
+
+    input.addEventListener("input", resizeInput);
+
+    input.addEventListener("keydown", function (event) {
+        if (
+            event.key === "Enter" &&
+            !event.shiftKey &&
+            !event.isComposing
+        ) {
+            event.preventDefault();
+
+            if (input.value.trim()) {
+                input.closest("form").requestSubmit();
+            }
+        }
+    });
 
 });
 </script>

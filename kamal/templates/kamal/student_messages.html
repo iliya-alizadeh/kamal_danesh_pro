@@ -6,86 +6,218 @@
 <style>
 .student-chat-page {
     direction: rtl;
-    padding: 25px 15px 40px;
-    color: var(--text, #263650);
+    padding: 22px 15px 45px;
+    color: #263650;
+    max-width: 1450px;
+    margin: auto;
 }
 
 .student-chat-page * {
     box-sizing: border-box;
 }
 
-.student-chat-heading {
+.messages-hero {
+    position: relative;
+    overflow: hidden;
+    padding: 30px;
+    margin-bottom: 23px;
+    border-radius: 22px;
+    color: white;
+    background: linear-gradient(120deg, #292e68, #6253a5 60%, #8878c8);
+    box-shadow: 0 12px 30px rgba(65,58,130,.16);
+}
+
+.messages-hero::before,
+.messages-hero::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255,255,255,.07);
+}
+
+.messages-hero::before {
+    width: 220px;
+    height: 220px;
+    left: -55px;
+    top: -110px;
+}
+
+.messages-hero::after {
+    width: 130px;
+    height: 130px;
+    left: 180px;
+    bottom: -90px;
+}
+
+.messages-hero-content {
+    position: relative;
+    z-index: 1;
+}
+
+.messages-hero h1 {
+    margin: 0 0 10px;
+    font-size: 25px;
+    font-weight: 900;
+}
+
+.messages-hero p {
+    margin: 0;
+    color: rgba(255,255,255,.8);
+    font-size: 13px;
+    line-height: 2;
+}
+
+.messages-summary {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
     margin-bottom: 22px;
 }
 
-.student-chat-heading h1 {
-    margin: 0 0 8px;
-    font-size: 24px;
-    color: #514078;
+.messages-summary-card {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 17px;
+    background: white;
+    border: 1px solid #eceaf4;
+    border-radius: 16px;
+    box-shadow: 0 4px 15px rgba(43,48,91,.035);
 }
 
-.student-chat-heading p {
-    margin: 0;
-    font-size: 13px;
-    opacity: .7;
+.summary-icon {
+    width: 45px;
+    height: 45px;
+    min-width: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 13px;
+    font-size: 20px;
 }
+
+.summary-icon.purple {
+    background: #eeeaff;
+    color: #715db2;
+}
+
+.summary-icon.blue {
+    background: #e8f2ff;
+    color: #4784c5;
+}
+
+.summary-icon.red {
+    background: #fff0f2;
+    color: #d34b65;
+}
+
+.summary-info strong {
+    display: block;
+    font-size: 20px;
+    color: #37345f;
+    font-weight: 900;
+}
+
+.summary-info small {
+    display: block;
+    margin-top: 4px;
+    font-size: 11px;
+    color: #9995aa;
+}
+
+/* کارت اصلی */
 
 .teacher-list-card {
-    background: var(--card, #fff);
-    border: 1px solid rgba(101,84,157,.15);
-    border-radius: 18px;
+    background: white;
+    border: 1px solid #e9e7f2;
+    border-radius: 20px;
     overflow: hidden;
+    box-shadow: 0 5px 20px rgba(43,48,91,.045);
 }
 
 .teacher-list-header {
-    padding: 20px;
-    border-bottom: 1px solid rgba(101,84,157,.12);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 21px;
+    border-bottom: 1px solid #efedf5;
+    background: #fbfaff;
 }
 
 .teacher-list-header h3 {
     margin: 0;
-    font-size: 16px;
-    color: #514078;
+    color: #37345f;
+    font-size: 15px;
+    font-weight: 900;
+}
+
+.teacher-list-header small {
+    color: #9995aa;
+    font-size: 11px;
 }
 
 .teacher-list {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
-    gap: 14px;
-    padding: 18px;
+    grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+    gap: 15px;
+    padding: 20px;
 }
 
+/* کارت استاد */
+
 .teacher-card {
+    position: relative;
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: 13px;
-    padding: 16px;
-    border: 1px solid rgba(101,84,157,.15);
-    border-radius: 15px;
+    padding: 17px;
+    min-width: 0;
+    border: 1px solid #eceaf3;
+    border-radius: 16px;
     text-decoration: none;
     color: inherit;
-    transition: .2s;
-    min-width: 0;
+    background: white;
+    transition: .22s ease;
 }
 
 .teacher-card:hover {
-    background: #f5f1ff;
-    border-color: #bca9e9;
-    transform: translateY(-2px);
+    background: #faf9ff;
+    border-color: #bdb0e8;
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(98,83,165,.09);
+}
+
+.teacher-card.has-unread {
+    border-color: #ded7f5;
 }
 
 .teacher-avatar {
-    width: 48px;
-    height: 48px;
-    min-width: 48px;
-    border-radius: 50%;
+    position: relative;
+    width: 58px;
+    height: 58px;
+    min-width: 58px;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: linear-gradient(135deg,#d8ccf5,#eee8ff);
-    color: #514078;
-    font-weight: bold;
-    font-size: 19px;
+    border-radius: 17px;
+    background: linear-gradient(135deg,#6253a5,#a293df);
+    color: white;
+    font-size: 22px;
+    font-weight: 900;
+    box-shadow: 0 5px 12px rgba(98,83,165,.16);
+}
+
+.teacher-avatar::after {
+    content: "";
+    position: absolute;
+    width: 11px;
+    height: 11px;
+    left: -2px;
+    bottom: -2px;
+    border: 2px solid white;
+    border-radius: 50%;
+    background: #36b77c;
 }
 
 .teacher-card-info {
@@ -93,124 +225,342 @@
     min-width: 0;
 }
 
-.teacher-card-info strong {
+.teacher-name {
     display: block;
+    margin: 2px 0 7px;
+    color: #39365e;
     font-size: 14px;
-    margin-bottom: 6px;
-    color: #514078;
+    font-weight: 900;
+    overflow-wrap: anywhere;
 }
 
-.teacher-card-info small {
+.teacher-subjects {
     display: block;
+    color: #8575b9;
     font-size: 11px;
-    opacity: .7;
-    line-height: 1.8;
+    line-height: 1.9;
+    margin-bottom: 10px;
 }
 
 .teacher-last-message {
-    margin-top: 5px;
+    padding-top: 9px;
+    border-top: 1px solid #f0eef6;
+    color: #88869a;
+    font-size: 11px;
+    line-height: 1.9;
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
 }
 
+.teacher-last-message strong {
+    color: #6253a5;
+}
+
+.teacher-no-message {
+    color: #aaa6b5;
+}
+
+.teacher-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 11px;
+}
+
+.teacher-last-time {
+    color: #aaa6b5;
+    font-size: 10px;
+}
+
 .teacher-unread {
-    background: #b52b40;
-    color: white;
+    min-width: 23px;
+    height: 23px;
+    padding: 0 7px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     border-radius: 20px;
-    padding: 4px 8px;
-    font-size: 11px;
+    background: #e94d68;
+    color: white;
+    font-size: 10px;
+    font-weight: 900;
+}
+
+.teacher-open-label {
+    color: #7564b2;
+    font-size: 10px;
+    font-weight: bold;
 }
 
 .teacher-list-empty {
-    padding: 45px 20px;
+    grid-column: 1 / -1;
+    padding: 55px 20px;
     text-align: center;
-    color: #777;
-    line-height: 2;
+    color: #9995aa;
+    line-height: 2.2;
     font-size: 13px;
+}
+
+.empty-icon {
+    width: 65px;
+    height: 65px;
+    margin: 0 auto 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 20px;
+    background: #eeeaff;
+    color: #7765b7;
+    font-size: 27px;
+}
+
+@media(max-width:850px) {
+    .messages-summary {
+        grid-template-columns: repeat(2, 1fr);
+    }
 }
 
 @media(max-width:600px) {
     .student-chat-page {
-        padding: 18px 8px 30px;
+        padding: 15px 8px 30px;
+    }
+
+    .messages-hero {
+        padding: 23px 18px;
+        border-radius: 17px;
+    }
+
+    .messages-hero h1 {
+        font-size: 21px;
+    }
+
+    .messages-hero p {
+        font-size: 11px;
+    }
+
+    .messages-summary {
+        gap: 9px;
+    }
+
+    .messages-summary-card {
+        padding: 12px 9px;
+        gap: 8px;
+    }
+
+    .summary-icon {
+        width: 37px;
+        height: 37px;
+        min-width: 37px;
+        font-size: 16px;
+    }
+
+    .summary-info strong {
+        font-size: 17px;
+    }
+
+    .summary-info small {
+        font-size: 9px;
     }
 
     .teacher-list {
         grid-template-columns: 1fr;
         padding: 12px;
+        gap: 11px;
+    }
+
+    .teacher-card {
+        padding: 14px;
+    }
+
+    .teacher-list-header {
+        padding: 16px;
     }
 }
 </style>
 {% endblock %}
 
+
 {% block content %}
+
 <div class="student-chat-page">
 
-    <div class="student-chat-heading">
-        <h1>💬 چت با استاد</h1>
-        <p>استاد درس موردنظرت را انتخاب کن و گفت‌وگوی خصوصی را شروع کن.</p>
+    <section class="messages-hero">
+        <div class="messages-hero-content">
+
+            <h1>💬 پیام‌رسان دانش‌آموز</h1>
+
+            <p>
+                ارتباط مستقیم با استادهای خودت؛
+                پیام‌هایت را پیگیری کن و پاسخ سؤال‌هایت را دریافت کن.
+            </p>
+
+        </div>
+    </section>
+
+
+    <!-- آمار پیام‌رسان -->
+
+    <div class="messages-summary">
+
+        <div class="messages-summary-card">
+
+            <div class="summary-icon purple">👨‍🏫</div>
+
+            <div class="summary-info">
+                <strong>{{ teacher_items|length }}</strong>
+                <small>استادهای من</small>
+            </div>
+
+        </div>
+
+
+        <div class="messages-summary-card">
+
+            <div class="summary-icon blue">💬</div>
+
+            <div class="summary-info">
+                <strong>{{ teacher_items|length }}</strong>
+                <small>گفتگوها</small>
+            </div>
+
+        </div>
+
+
+        <div class="messages-summary-card">
+
+            <div class="summary-icon red">✉️</div>
+
+            <div class="summary-info">
+                <strong>{{ unread_total|default:0 }}</strong>
+                <small>پیام‌های خوانده‌نشده</small>
+            </div>
+
+        </div>
+
     </div>
+
+
+    <!-- فهرست استادها -->
 
     <section class="teacher-list-card">
 
         <div class="teacher-list-header">
+
             <h3>استادهای سامانه</h3>
+
+            <small>
+                برای ورود به گفت‌وگو، استاد موردنظر را انتخاب کن.
+            </small>
+
         </div>
+
 
         <div class="teacher-list">
 
             {% for item in teacher_items %}
 
                 <a href="{% url 'student_chat' item.teacher.id %}"
-                   class="teacher-card">
+                   class="teacher-card {% if item.unread_count %}has-unread{% endif %}">
 
                     <div class="teacher-avatar">
+
                         {{ item.teacher.first_name|default:item.teacher.username|first }}
+
                     </div>
+
 
                     <div class="teacher-card-info">
 
-                        <strong>
+                        <strong class="teacher-name">
                             {{ item.teacher.get_full_name|default:item.teacher.username }}
                         </strong>
 
-                        <small>
+
+                        <span class="teacher-subjects">
+
                             {% for subject in item.subjects %}
                                 {{ subject.name }}{% if not forloop.last %}، {% endif %}
                             {% empty %}
-                                استاد
+                                استاد کمال دانش
                             {% endfor %}
-                        </small>
+
+                        </span>
+
 
                         {% if item.last_message %}
-                            <small class="teacher-last-message">
+
+                            <div class="teacher-last-message">
+
                                 {% if item.last_message.sender_id == request.user.id %}
-                                    شما:
+                                    <strong>شما:</strong>
                                 {% else %}
-                                    استاد:
+                                    <strong>استاد:</strong>
                                 {% endif %}
+
                                 {{ item.last_message.body }}
-                            </small>
+
+                            </div>
+
                         {% else %}
-                            <small class="teacher-last-message">
+
+                            <div class="teacher-last-message teacher-no-message">
                                 هنوز پیامی ارسال نشده است.
-                            </small>
+                            </div>
+
                         {% endif %}
 
-                    </div>
 
-                    {% if item.unread_count %}
-                        <span class="teacher-unread">
-                            {{ item.unread_count }}
-                        </span>
-                    {% endif %}
+                        <div class="teacher-card-footer">
+
+                            {% if item.last_message %}
+
+                                <span class="teacher-last-time">
+                                    {{ item.last_message.created_at|date:"Y/m/d - H:i" }}
+                                </span>
+
+                            {% else %}
+
+                                <span class="teacher-last-time">
+                                    گفتگوی جدید
+                                </span>
+
+                            {% endif %}
+
+
+                            {% if item.unread_count %}
+
+                                <span class="teacher-unread">
+                                    {{ item.unread_count }}
+                                </span>
+
+                            {% else %}
+
+                                <span class="teacher-open-label">
+                                    ورود به گفتگو ←
+                                </span>
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
 
                 </a>
 
             {% empty %}
 
                 <div class="teacher-list-empty">
-                    در حال حاضر استادی برای گفت‌وگو ثبت نشده است.
+
+                    <div class="empty-icon">💬</div>
+
+                    <strong>هنوز استادی برای گفت‌وگو ثبت نشده است.</strong>
+
+                    <div>
+                        پس از اختصاص استاد به کلاس، می‌توانی از این بخش با او ارتباط برقرار کنی.
+                    </div>
+
                 </div>
 
             {% endfor %}
@@ -220,4 +570,5 @@
     </section>
 
 </div>
+
 {% endblock %}

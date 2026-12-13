@@ -1,0 +1,270 @@
+
+{% extends 'kamal/base.html' %}
+
+{% block title %}مدیریت کلاس‌های درس{% endblock %}
+
+{% block content %}
+<div class="classroom-page" dir="rtl">
+
+    <style>
+        .classroom-page {
+            padding: 24px;
+            color: #263248;
+        }
+
+        .classroom-page * {
+            box-sizing: border-box;
+        }
+
+        .classroom-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
+        .classroom-header h1 {
+            font-size: 25px;
+            margin: 0 0 8px;
+        }
+
+        .classroom-header p {
+            color: #7b8495;
+            margin: 0;
+        }
+
+        .classroom-btn {
+            display: inline-block;
+            border: none;
+            border-radius: 10px;
+            padding: 11px 18px;
+            text-decoration: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-family: inherit;
+            font-weight: 600;
+        }
+
+        .classroom-btn-primary {
+            background: #5146e5;
+            color: white;
+        }
+
+        .classroom-btn-edit {
+            background: #e9edff;
+            color: #5146e5;
+        }
+
+        .classroom-btn-delete {
+            background: #ffe8e8;
+            color: #c62828;
+        }
+
+        .classroom-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .classroom-card {
+            background: white;
+            border: 1px solid #e8eaf2;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 5px 18px rgba(30, 40, 70, .04);
+        }
+
+        .classroom-card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .classroom-card h3 {
+            margin: 0 0 8px;
+            font-size: 19px;
+        }
+
+        .classroom-grade {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            background: #f0edff;
+            color: #5b4acb;
+            font-size: 12px;
+        }
+
+        .classroom-status {
+            font-size: 12px;
+            padding: 5px 9px;
+            border-radius: 20px;
+        }
+
+        .classroom-active {
+            background: #e2f8eb;
+            color: #16834a;
+        }
+
+        .classroom-inactive {
+            background: #ffe9e9;
+            color: #c62828;
+        }
+
+        .classroom-section {
+            border-top: 1px solid #edf0f5;
+            margin-top: 18px;
+            padding-top: 15px;
+        }
+
+        .classroom-section h4 {
+            font-size: 14px;
+            margin: 0 0 10px;
+        }
+
+        .classroom-list {
+            margin: 0;
+            padding-right: 18px;
+            color: #687386;
+            font-size: 13px;
+            line-height: 2;
+        }
+
+        .classroom-empty {
+            color: #9aa2b1;
+            font-size: 13px;
+        }
+
+        .classroom-actions {
+            display: flex;
+            gap: 9px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .classroom-actions form {
+            margin: 0;
+        }
+
+        .classroom-empty-state {
+            background: white;
+            border: 1px dashed #cbd0df;
+            border-radius: 16px;
+            padding: 45px 20px;
+            text-align: center;
+            color: #7b8495;
+            grid-column: 1 / -1;
+        }
+
+        @media (max-width: 600px) {
+            .classroom-page {
+                padding: 14px;
+            }
+
+            .classroom-header h1 {
+                font-size: 21px;
+            }
+        }
+    </style>
+
+    <div class="classroom-header">
+        <div>
+            <h1>مدیریت کلاس‌های درس</h1>
+            <p>ایجاد کلاس، تخصیص استادها و مدیریت اعضای هر کلاس</p>
+        </div>
+
+        <a href="{% url 'admin_create_classroom' %}"
+           class="classroom-btn classroom-btn-primary">
+            + ایجاد کلاس جدید
+        </a>
+    </div>
+
+    <div class="classroom-grid">
+
+        {% for classroom in classrooms %}
+            <div class="classroom-card">
+
+                <div class="classroom-card-top">
+                    <div>
+                        <h3>{{ classroom.name }}</h3>
+                        <span class="classroom-grade">
+                            پایه {{ classroom.get_grade_display }}
+                        </span>
+                    </div>
+
+                    {% if classroom.is_active %}
+                        <span class="classroom-status classroom-active">فعال</span>
+                    {% else %}
+                        <span class="classroom-status classroom-inactive">غیرفعال</span>
+                    {% endif %}
+                </div>
+
+                <div class="classroom-section">
+                    <h4>استادها و درس‌ها</h4>
+
+                    {% with assignments=classroom.class_teachers.all %}
+                        {% if assignments %}
+                            <ul class="classroom-list">
+                                {% for assignment in assignments %}
+                                    <li>
+                                        {{ assignment.subject.name }}
+                                        — {{ assignment.teacher.get_full_name|default:assignment.teacher.username }}
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        {% else %}
+                            <p class="classroom-empty">هنوز استادی به این کلاس اختصاص داده نشده است.</p>
+                        {% endif %}
+                    {% endwith %}
+                </div>
+
+                <div class="classroom-section">
+                    <h4>دانش‌آموزان</h4>
+
+                    {% with members=classroom.students.all %}
+                        {% if members %}
+                            <ul class="classroom-list">
+                                {% for student in members %}
+                                    <li>
+                                        {{ student.get_full_name|default:student.username }}
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        {% else %}
+                            <p class="classroom-empty">هنوز دانش‌آموزی عضو این کلاس نیست.</p>
+                        {% endif %}
+                    {% endwith %}
+                </div>
+
+                <div class="classroom-actions">
+                    <a href="{% url 'admin_edit_classroom' classroom.id %}"
+                       class="classroom-btn classroom-btn-edit">
+                        ویرایش کلاس
+                    </a>
+
+                    <form method="post"
+                          action="{% url 'admin_delete_classroom' classroom.id %}"
+                          onsubmit="return confirm('آیا از حذف این کلاس مطمئن هستید؟ دانش‌آموزان از کلاس جدا می‌شوند.');">
+                        {% csrf_token %}
+                        <input type="hidden" name="confirmation" value="DELETE">
+
+                        <button type="submit"
+                                class="classroom-btn classroom-btn-delete">
+                            حذف کلاس
+                        </button>
+                    </form>
+                </div>
+
+            </div>
+        {% empty %}
+            <div class="classroom-empty-state">
+                <h3>هنوز کلاسی ایجاد نشده است.</h3>
+                <p>برای شروع، روی دکمه ایجاد کلاس جدید کلیک کنید.</p>
+            </div>
+        {% endfor %}
+
+    </div>
+</div>
+{% endblock %}

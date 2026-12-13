@@ -11,7 +11,7 @@
         <div>
             <span class="grades-eyebrow">GRADE MANAGEMENT</span>
             <h1>مدیریت نمرات دانش‌آموزان</h1>
-            <p>ثبت، مشاهده و ویرایش نمرات دانش‌آموزان درس‌های شما</p>
+            <p>ثبت، مشاهده و ویرایش نمرات دانش‌آموزان کلاس‌های شما</p>
         </div>
 
         <a href="{% url 'teacher_panel' %}" class="grades-back-button">
@@ -34,9 +34,15 @@
             <span>تعداد نمرات ثبت‌شده</span>
             <strong>{{ grades.count }}</strong>
         </div>
+
         <div class="grades-stat-card">
-            <span>تعداد درس‌های شما</span>
+            <span>تعداد درس‌های اختصاص‌یافته</span>
             <strong>{{ subjects.count }}</strong>
+        </div>
+
+        <div class="grades-stat-card">
+            <span>تعداد کلاس‌های شما</span>
+            <strong>{{ classrooms.count }}</strong>
         </div>
     </section>
 
@@ -47,6 +53,7 @@
                 <span class="grades-eyebrow">
                     {% if editing_grade %}EDIT GRADE{% else %}NEW GRADE{% endif %}
                 </span>
+
                 <h2>
                     {% if editing_grade %}
                         ویرایش نمره
@@ -61,41 +68,88 @@
             method="POST"
             action="{% if editing_grade %}{% url 'teacher_edit_grade' editing_grade.id %}{% else %}{% url 'teacher_grades' %}{% endif %}"
             class="grades-form"
+            id="grade-form"
         >
             {% csrf_token %}
 
             <div class="grades-form-group">
-                <label for="grade-student">دانش‌آموز</label>
-                <select name="student_id" id="grade-student" required>
-                    <option value="">انتخاب دانش‌آموز</option>
-                    {% for student in students %}
+                <label for="grade-classroom">کلاس</label>
+
+                <select
+                    name="classroom_id"
+                    id="grade-classroom"
+                    required
+                >
+                    <option value="">انتخاب کلاس</option>
+
+                    {% for classroom in classrooms %}
                         <option
-                            value="{{ student.id }}"
-                            {% if editing_grade and editing_grade.student_id == student.id %}selected{% endif %}
+                            value="{{ classroom.id }}"
+                            {% if editing_grade and editing_grade.classroom_id == classroom.id %}selected{% endif %}
                         >
-                            {{ student.get_full_name|default:student.username }}
+                            {{ classroom.name }} - پایه {{ classroom.get_grade_display }}
                         </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="grades-form-group">
+                <label for="grade-student">دانش‌آموز</label>
+
+                <select
+                    name="student_id"
+                    id="grade-student"
+                    required
+                    disabled
+                >
+                    <option value="">ابتدا کلاس را انتخاب کن</option>
+
+                    {% for classroom in classrooms %}
+                        {% for student in classroom.students.all %}
+                            <option
+                                value="{{ student.id }}"
+                                data-classroom="{{ classroom.id }}"
+                                {% if editing_grade and editing_grade.student_id == student.id %}selected{% endif %}
+                                hidden
+                            >
+                                {{ student.get_full_name|default:student.username }}
+                            </option>
+                        {% endfor %}
                     {% endfor %}
                 </select>
             </div>
 
             <div class="grades-form-group">
                 <label for="grade-subject">درس</label>
-                <select name="subject_id" id="grade-subject" required>
-                    <option value="">انتخاب درس</option>
-                    {% for subject in subjects %}
-                        <option
-                            value="{{ subject.id }}"
-                            {% if editing_grade and editing_grade.subject_id == subject.id %}selected{% endif %}
-                        >
-                            {{ subject.name }}
-                        </option>
+
+                <select
+                    name="subject_id"
+                    id="grade-subject"
+                    required
+                    disabled
+                >
+                    <option value="">ابتدا کلاس را انتخاب کن</option>
+
+                    {% for classroom in classrooms %}
+                        {% for assignment in classroom.class_teachers.all %}
+                            {% if assignment.teacher_id == request.user.id %}
+                                <option
+                                    value="{{ assignment.subject.id }}"
+                                    data-classroom="{{ classroom.id }}"
+                                    {% if editing_grade and editing_grade.subject_id == assignment.subject.id and editing_grade.classroom_id == classroom.id %}selected{% endif %}
+                                    hidden
+                                >
+                                    {{ assignment.subject.name }}
+                                </option>
+                            {% endif %}
+                        {% endfor %}
                     {% endfor %}
                 </select>
             </div>
 
             <div class="grades-form-group">
                 <label for="grade-title">عنوان آزمون یا فعالیت</label>
+
                 <input
                     type="text"
                     name="title"
@@ -109,6 +163,7 @@
 
             <div class="grades-form-group">
                 <label for="grade-score">نمره از ۲۰</label>
+
                 <input
                     type="number"
                     name="score"
@@ -123,7 +178,13 @@
             </div>
 
             <div class="grades-form-actions">
-                <button type="submit" class="grades-submit-button">
+
+                <button
+                    type="submit"
+                    class="grades-submit-button"
+                    id="grade-submit-button"
+                    {% if not classrooms %}disabled{% endif %}
+                >
                     {% if editing_grade %}
                         ذخیره تغییرات
                     {% else %}
@@ -136,7 +197,15 @@
                         انصراف از ویرایش
                     </a>
                 {% endif %}
+
             </div>
+
+            {% if not classrooms %}
+                <div class="grades-warning">
+                    هنوز کلاسی به شما اختصاص داده نشده است. برای ثبت نمره باید مدیر شما را به یک کلاس و درس اختصاص دهد.
+                </div>
+            {% endif %}
+
         </form>
 
     </section>
@@ -151,23 +220,49 @@
         </div>
 
         <form method="GET" action="{% url 'teacher_grades' %}" class="grades-filter">
+
             <div class="grades-form-group">
-                <label for="filter-subject">فیلتر بر اساس درس</label>
-                <select name="subject" id="filter-subject">
-                    <option value="">همه درس‌ها</option>
-                    {% for subject in subjects %}
+                <label for="filter-classroom">فیلتر بر اساس کلاس</label>
+
+                <select name="classroom" id="filter-classroom">
+                    <option value="">همه کلاس‌ها</option>
+
+                    {% for classroom in classrooms %}
                         <option
-                            value="{{ subject.id }}"
-                            {% if selected_subject == subject.id|stringformat:"s" %}selected{% endif %}
+                            value="{{ classroom.id }}"
+                            {% if selected_classroom == classroom.id|stringformat:"s" %}selected{% endif %}
                         >
-                            {{ subject.name }}
+                            {{ classroom.name }} - پایه {{ classroom.get_grade_display }}
                         </option>
                     {% endfor %}
                 </select>
             </div>
 
             <div class="grades-form-group">
+                <label for="filter-subject">فیلتر بر اساس درس</label>
+
+                <select name="subject" id="filter-subject">
+                    <option value="">همه درس‌ها</option>
+
+                    {% for classroom in classrooms %}
+                        {% for assignment in classroom.class_teachers.all %}
+                            {% if assignment.teacher_id == request.user.id %}
+                                <option
+                                    value="{{ assignment.subject.id }}"
+                                    data-classroom="{{ classroom.id }}"
+                                    {% if selected_subject == assignment.subject.id|stringformat:"s" %}selected{% endif %}
+                                >
+                                    {{ assignment.subject.name }} ({{ classroom.name }})
+                                </option>
+                            {% endif %}
+                        {% endfor %}
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="grades-form-group">
                 <label for="grade-search">جست‌وجو</label>
+
                 <input
                     type="text"
                     name="q"
@@ -180,17 +275,21 @@
             <button type="submit" class="grades-filter-button">
                 اعمال فیلتر
             </button>
+
             <a href="{% url 'teacher_grades' %}" class="grades-reset-button">
                 پاک‌کردن فیلتر
             </a>
+
         </form>
 
         <div class="grades-table-scroll">
+
             <table class="grades-table">
                 <thead>
                     <tr>
                         <th>ردیف</th>
                         <th>دانش‌آموز</th>
+                        <th>کلاس</th>
                         <th>درس</th>
                         <th>عنوان آزمون</th>
                         <th>نمره</th>
@@ -203,21 +302,36 @@
                     {% for grade in grades %}
                         <tr>
                             <td>{{ forloop.counter }}</td>
+
                             <td>
                                 <strong>
                                     {{ grade.student.get_full_name|default:grade.student.username }}
                                 </strong>
                             </td>
+
+                            <td>
+                                {% if grade.classroom %}
+                                    {{ grade.classroom.name }}
+                                {% else %}
+                                    <span class="grades-legacy">ثبت قدیمی</span>
+                                {% endif %}
+                            </td>
+
                             <td>{{ grade.subject.name }}</td>
+
                             <td>{{ grade.title }}</td>
+
                             <td>
                                 <span class="grades-score">
                                     {{ grade.score }} از ۲۰
                                 </span>
                             </td>
+
                             <td>{{ grade.date|date:"Y/m/d" }}</td>
+
                             <td>
                                 <div class="grades-row-actions">
+
                                     <a
                                         href="{% url 'teacher_edit_grade' grade.id %}"
                                         class="grades-edit-button"
@@ -231,22 +345,26 @@
                                         onsubmit="return confirm('از حذف این نمره مطمئن هستید؟');"
                                     >
                                         {% csrf_token %}
+
                                         <button type="submit" class="grades-delete-button">
                                             حذف
                                         </button>
                                     </form>
+
                                 </div>
                             </td>
                         </tr>
+
                     {% empty %}
                         <tr>
-                            <td colspan="7" class="grades-empty">
+                            <td colspan="8" class="grades-empty">
                                 هنوز نمره‌ای ثبت نشده است.
                             </td>
                         </tr>
                     {% endfor %}
                 </tbody>
             </table>
+
         </div>
 
     </section>
@@ -309,7 +427,7 @@
 
 .grades-stats {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 15px;
     margin-bottom: 20px;
 }
@@ -385,6 +503,11 @@
     font-size: 12px;
 }
 
+.grades-form-group select:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
 .grades-form-actions {
     display: flex;
     align-items: center;
@@ -411,8 +534,13 @@
     background: #1c6d44;
 }
 
+.grades-submit-button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
 .grades-filter {
-    grid-template-columns: 1fr 1.5fr auto auto;
+    grid-template-columns: 1fr 1fr 1.5fr auto auto;
     margin-bottom: 20px;
 }
 
@@ -427,7 +555,7 @@
 
 .grades-table {
     width: 100%;
-    min-width: 760px;
+    min-width: 900px;
     border-collapse: collapse;
     text-align: right;
 }
@@ -459,6 +587,11 @@
     color: #21834f;
     font-weight: 800;
     white-space: nowrap;
+}
+
+.grades-legacy {
+    color: #8992a1;
+    font-size: 11px;
 }
 
 .grades-row-actions {
@@ -521,7 +654,17 @@
     color: #b52b40;
 }
 
-@media (max-width: 850px) {
+.grades-warning {
+    grid-column: 1 / -1;
+    padding: 13px 15px;
+    border-radius: 9px;
+    background: #fff3f3;
+    color: #b52b40;
+    font-size: 12px;
+    line-height: 2;
+}
+
+@media (max-width: 1050px) {
     .grades-filter {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -549,5 +692,125 @@
     }
 }
 </style>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const classroomSelect = document.getElementById("grade-classroom");
+    const studentSelect = document.getElementById("grade-student");
+    const subjectSelect = document.getElementById("grade-subject");
+    const submitButton = document.getElementById("grade-submit-button");
+
+    const filterClassroom = document.getElementById("filter-classroom");
+    const filterSubject = document.getElementById("filter-subject");
+
+    function updateGradeForm() {
+        if (!classroomSelect || !studentSelect || !subjectSelect) {
+            return;
+        }
+
+        const classroomId = classroomSelect.value;
+
+        const studentOptions = Array.from(
+            studentSelect.querySelectorAll("option[data-classroom]")
+        );
+
+        const subjectOptions = Array.from(
+            subjectSelect.querySelectorAll("option[data-classroom]")
+        );
+
+        studentSelect.value = "";
+        subjectSelect.value = "";
+
+        let studentCount = 0;
+        let subjectCount = 0;
+
+        studentOptions.forEach(function (option) {
+            const matches = option.dataset.classroom === classroomId;
+
+            option.hidden = !matches;
+            option.disabled = !matches;
+
+            if (matches) {
+                studentCount++;
+            }
+        });
+
+        subjectOptions.forEach(function (option) {
+            const matches = option.dataset.classroom === classroomId;
+
+            option.hidden = !matches;
+            option.disabled = !matches;
+
+            if (matches) {
+                subjectCount++;
+            }
+        });
+
+        studentSelect.disabled = !classroomId || studentCount === 0;
+        subjectSelect.disabled = !classroomId || subjectCount === 0;
+
+        studentSelect.options[0].textContent =
+            !classroomId
+                ? "ابتدا کلاس را انتخاب کن"
+                : studentCount === 0
+                    ? "دانش‌آموزی در این کلاس وجود ندارد"
+                    : "انتخاب دانش‌آموز";
+
+        subjectSelect.options[0].textContent =
+            !classroomId
+                ? "ابتدا کلاس را انتخاب کن"
+                : subjectCount === 0
+                    ? "در این کلاس درسی به شما اختصاص داده نشده است"
+                    : "انتخاب درس";
+
+        if (submitButton) {
+            submitButton.disabled =
+                !classroomId || studentCount === 0 || subjectCount === 0;
+        }
+    }
+
+    if (classroomSelect) {
+        classroomSelect.addEventListener("change", updateGradeForm);
+        updateGradeForm();
+    }
+
+    function updateFilterSubjects() {
+        if (!filterClassroom || !filterSubject) {
+            return;
+        }
+
+        const classroomId = filterClassroom.value;
+        const options = Array.from(
+            filterSubject.querySelectorAll("option[data-classroom]")
+        );
+
+        options.forEach(function (option) {
+            const matches = !classroomId ||
+                option.dataset.classroom === classroomId;
+
+            option.hidden = !matches;
+            option.disabled = !matches;
+        });
+
+        const selectedOption = filterSubject.selectedOptions[0];
+
+        if (
+            selectedOption &&
+            selectedOption.dataset.classroom &&
+            classroomId &&
+            selectedOption.dataset.classroom !== classroomId
+        ) {
+            filterSubject.value = "";
+        }
+    }
+
+    if (filterClassroom) {
+        filterClassroom.addEventListener("change", updateFilterSubjects);
+        updateFilterSubjects();
+    }
+
+});
+</script>
 
 {% endblock %}

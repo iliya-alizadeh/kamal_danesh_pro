@@ -12,7 +12,7 @@
             <div class="kd-eyebrow">CREATE ONLINE QUIZ</div>
             <h1>ایجاد آزمون جدید 📝</h1>
             <p>
-                ابتدا اطلاعات آزمون را وارد کن؛ سپس می‌توانی سؤال‌ها و گزینه‌های آن را اضافه کنی.
+                ابتدا کلاس و درس موردنظر را انتخاب کن؛ سپس اطلاعات آزمون را وارد کن.
             </p>
         </div>
 
@@ -23,19 +23,76 @@
 
     <div class="kd-quiz-create-card">
 
-        <div class="kd-quiz-create-icon">
-            📝
-        </div>
+        <div class="kd-quiz-create-icon">📝</div>
 
         <h2>اطلاعات آزمون</h2>
 
         <p class="kd-quiz-create-description">
-            اطلاعات اولیه آزمون را با دقت وارد کن.
+            آزمون فقط برای دانش‌آموزان کلاس انتخاب‌شده نمایش داده خواهد شد.
         </p>
 
-        <form method="POST" class="kd-quiz-create-form">
+        <form method="POST" class="kd-quiz-create-form" id="quiz-create-form">
 
             {% csrf_token %}
+
+            <div class="kd-quiz-form-group">
+                <label for="quiz-classroom">
+                    انتخاب کلاس
+                    <span>*</span>
+                </label>
+
+                <select
+                    id="quiz-classroom"
+                    name="classroom_id"
+                    required
+                >
+                    <option value="">ابتدا یک کلاس انتخاب کن</option>
+
+                    {% for classroom in classrooms %}
+                        <option value="{{ classroom.id }}">
+                            {{ classroom.name }} - پایه {{ classroom.get_grade_display }}
+                        </option>
+                    {% endfor %}
+                </select>
+
+                <small>
+                    فقط کلاس‌هایی در این فهرست قرار دارند که مدیر به شما اختصاص داده است.
+                </small>
+            </div>
+
+            <div class="kd-quiz-form-group">
+                <label for="quiz-subject">
+                    انتخاب درس
+                    <span>*</span>
+                </label>
+
+                <select
+                    id="quiz-subject"
+                    name="subject_id"
+                    required
+                    disabled
+                >
+                    <option value="">ابتدا کلاس را انتخاب کن</option>
+
+                    {% for classroom in classrooms %}
+                        {% for assignment in classroom.class_teachers.all %}
+                            {% if assignment.teacher_id == request.user.id %}
+                                <option
+                                    value="{{ assignment.subject.id }}"
+                                    data-classroom="{{ classroom.id }}"
+                                    hidden
+                                >
+                                    {{ assignment.subject.icon }} {{ assignment.subject.name }}
+                                </option>
+                            {% endif %}
+                        {% endfor %}
+                    {% endfor %}
+                </select>
+
+                <small>
+                    پس از انتخاب کلاس، درس‌های اختصاص‌یافته به شما در همان کلاس نمایش داده می‌شوند.
+                </small>
+            </div>
 
             <div class="kd-quiz-form-group">
                 <label for="quiz-title">
@@ -54,36 +111,6 @@
 
                 <small>
                     یک عنوان کوتاه و مشخص برای آزمون انتخاب کن.
-                </small>
-            </div>
-
-            <div class="kd-quiz-form-group">
-                <label for="quiz-subject">
-                    انتخاب درس
-                    <span>*</span>
-                </label>
-
-                <select
-                    id="quiz-subject"
-                    name="subject_id"
-                    required
-                >
-                    <option value="">یک درس انتخاب کن</option>
-
-                    {% for subject in subjects %}
-                        <option value="{{ subject.id }}">
-                            {{ subject.icon }} {{ subject.name }}
-                        </option>
-                    {% empty %}
-                        <option value="" disabled>
-                            هنوز درسی به شما اختصاص داده نشده است.
-                        </option>
-                    {% endfor %}
-
-                </select>
-
-                <small>
-                    آزمون در صفحه همین درس برای دانش‌آموزان نمایش داده می‌شود.
                 </small>
             </div>
 
@@ -108,7 +135,7 @@
                 <span>💡</span>
                 <p>
                     پس از ایجاد آزمون، وارد صفحه مدیریت آن می‌شوی و می‌توانی سؤال‌های چهارگزینه‌ای را اضافه کنی.
-                    آزمون تا زمانی که منتشرش نکنی برای دانش‌آموزان قابل مشاهده نخواهد بود.
+                    آزمون فقط برای دانش‌آموزان کلاس انتخاب‌شده در دسترس خواهد بود.
                 </p>
             </div>
 
@@ -117,7 +144,8 @@
                 <button
                     type="submit"
                     class="kd-quiz-submit-button"
-                    {% if not subjects %}disabled{% endif %}
+                    id="quiz-submit-button"
+                    {% if not classrooms %}disabled{% endif %}
                 >
                     ایجاد آزمون و ادامه
                     <span>←</span>
@@ -128,6 +156,12 @@
                 </a>
 
             </div>
+
+            {% if not classrooms %}
+                <p class="kd-no-class-message">
+                    هنوز کلاسی به شما اختصاص داده نشده است. برای ایجاد آزمون، ابتدا باید مدیر شما را به یک کلاس و درس اختصاص دهد.
+                </p>
+            {% endif %}
 
         </form>
 
@@ -241,6 +275,11 @@
     min-height: 48px;
 }
 
+.kd-quiz-form-group select:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
 .kd-quiz-form-group textarea {
     resize: vertical;
     line-height: 1.9;
@@ -256,6 +295,7 @@
 .kd-quiz-form-group small {
     color: var(--muted, #7b8496);
     font-size: 11px;
+    line-height: 1.8;
 }
 
 .kd-quiz-create-notice {
@@ -319,6 +359,16 @@
     font-size: 13px;
 }
 
+.kd-no-class-message {
+    margin: 0;
+    padding: 13px 15px;
+    border-radius: 10px;
+    background: #fff3f3;
+    color: #b83232;
+    font-size: 12px;
+    line-height: 2;
+}
+
 @media (max-width: 600px) {
     .kd-quiz-create-header {
         flex-direction: column;
@@ -343,5 +393,53 @@
     }
 }
 </style>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const classroomSelect = document.getElementById("quiz-classroom");
+    const subjectSelect = document.getElementById("quiz-subject");
+    const submitButton = document.getElementById("quiz-submit-button");
+
+    if (!classroomSelect || !subjectSelect) {
+        return;
+    }
+
+    const subjectOptions = Array.from(subjectSelect.querySelectorAll("option[data-classroom]"));
+
+    function updateSubjects() {
+        const selectedClassroom = classroomSelect.value;
+
+        subjectSelect.value = "";
+
+        subjectOptions.forEach(function (option) {
+            const belongsToClass = option.dataset.classroom === selectedClassroom;
+            option.hidden = !belongsToClass;
+            option.disabled = !belongsToClass;
+        });
+
+        const availableSubjects = subjectOptions.filter(function (option) {
+            return option.dataset.classroom === selectedClassroom;
+        });
+
+        subjectSelect.disabled = !selectedClassroom || availableSubjects.length === 0;
+
+        if (!selectedClassroom) {
+            subjectSelect.options[0].textContent = "ابتدا کلاس را انتخاب کن";
+        } else if (availableSubjects.length === 0) {
+            subjectSelect.options[0].textContent = "در این کلاس درسی به شما اختصاص داده نشده است";
+        } else {
+            subjectSelect.options[0].textContent = "یک درس انتخاب کن";
+        }
+
+        if (submitButton) {
+            submitButton.disabled = !selectedClassroom || availableSubjects.length === 0;
+        }
+    }
+
+    classroomSelect.addEventListener("change", updateSubjects);
+
+    updateSubjects();
+});
+</script>
 
 {% endblock %}

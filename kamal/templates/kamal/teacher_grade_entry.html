@@ -1,0 +1,418 @@
+
+{% extends "kamal/base.html" %}
+
+{% block title %}ثبت نمره دانش‌آموز | کمال دانش{% endblock %}
+
+{% block content %}
+<div class="grade-entry-page" dir="rtl">
+
+    <style>
+        .grade-entry-page {
+            padding: 25px;
+            color: #263248;
+            max-width: 1150px;
+            margin: auto;
+        }
+
+        .grade-entry-page * {
+            box-sizing: border-box;
+        }
+
+        .ge-header {
+            background: linear-gradient(120deg, #5555c9, #8171e8);
+            color: white;
+            padding: 28px;
+            border-radius: 20px;
+            margin-bottom: 22px;
+        }
+
+        .ge-header h1 {
+            font-size: 24px;
+            margin: 0 0 9px;
+        }
+
+        .ge-header p {
+            margin: 0;
+            font-size: 13px;
+            opacity: .85;
+        }
+
+        .ge-back {
+            display: inline-block;
+            margin-top: 18px;
+            padding: 9px 15px;
+            border-radius: 10px;
+            color: white;
+            background: rgba(255,255,255,.17);
+            text-decoration: none;
+            font-size: 12px;
+        }
+
+        .ge-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 300px;
+            gap: 20px;
+            align-items: start;
+        }
+
+        .ge-card {
+            background: white;
+            border: 1px solid #e9edf5;
+            border-radius: 17px;
+            padding: 23px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(30,45,80,.04);
+        }
+
+        .ge-card h2 {
+            font-size: 18px;
+            margin: 0 0 22px;
+        }
+
+        .ge-form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 17px;
+        }
+
+        .ge-field {
+            margin-bottom: 17px;
+        }
+
+        .ge-field label {
+            display: block;
+            margin-bottom: 9px;
+            font-size: 13px;
+            font-weight: 700;
+            color: #465269;
+        }
+
+        .ge-field input,
+        .ge-field select {
+            width: 100%;
+            height: 46px;
+            padding: 10px 12px;
+            border: 1px solid #e0e5ef;
+            border-radius: 10px;
+            background: #fbfcff;
+            color: #344158;
+            font-family: inherit;
+            font-size: 13px;
+            outline: none;
+        }
+
+        .ge-field input:focus,
+        .ge-field select:focus {
+            border-color: #7773dc;
+            box-shadow: 0 0 0 3px rgba(99,95,210,.08);
+        }
+
+        .ge-submit {
+            width: 100%;
+            height: 48px;
+            border: none;
+            border-radius: 11px;
+            background: linear-gradient(135deg,#5b59ca,#8271e7);
+            color: white;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+
+        .ge-submit:hover {
+            opacity: .93;
+        }
+
+        .ge-hint {
+            background: #f5f6ff;
+            color: #6565b6;
+            padding: 14px;
+            border-radius: 11px;
+            font-size: 12px;
+            line-height: 2;
+            margin-bottom: 20px;
+        }
+
+        .ge-info-card {
+            background: #fafbff;
+            border: 1px solid #edf0f7;
+            border-radius: 13px;
+            padding: 17px;
+            margin-bottom: 13px;
+        }
+
+        .ge-info-card span {
+            display: block;
+            font-size: 12px;
+            color: #8993a5;
+            margin-bottom: 8px;
+        }
+
+        .ge-info-card strong {
+            font-size: 20px;
+            color: #5755c9;
+        }
+
+        .ge-messages {
+            margin-bottom: 18px;
+        }
+
+        .ge-message {
+            padding: 13px 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            font-size: 13px;
+        }
+
+        .ge-message.success {
+            background: #eaf8f0;
+            color: #238653;
+        }
+
+        .ge-message.error {
+            background: #fff0f0;
+            color: #c74444;
+        }
+
+        .ge-message.warning {
+            background: #fff8e9;
+            color: #a87516;
+        }
+
+        .ge-empty {
+            text-align: center;
+            color: #929bad;
+            padding: 25px 10px;
+            background: #fafbfe;
+            border-radius: 12px;
+            font-size: 13px;
+        }
+
+        @media(max-width:850px) {
+            .ge-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media(max-width:600px) {
+            .grade-entry-page {
+                padding: 14px;
+            }
+
+            .ge-form-grid {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+
+            .ge-card {
+                padding: 17px;
+            }
+
+            .ge-header {
+                padding: 22px;
+            }
+
+            .ge-header h1 {
+                font-size: 21px;
+            }
+        }
+    </style>
+
+    <div class="ge-header">
+        <h1>📝 ثبت نمره دانش‌آموزان</h1>
+        <p>نمرات دانش‌آموزان کلاس‌های اختصاص‌یافته به خودت را ثبت و مدیریت کن.</p>
+
+        <a href="{% url 'teacher_panel' %}" class="ge-back">
+            ← بازگشت به پنل استاد
+        </a>
+    </div>
+
+    {% if messages %}
+        <div class="ge-messages">
+            {% for message in messages %}
+                <div class="ge-message {{ message.tags }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <div class="ge-layout">
+
+        <div class="ge-card">
+            <h2>📋 اطلاعات نمره</h2>
+
+            {% if classrooms %}
+                <div class="ge-hint">
+                    ابتدا کلاس موردنظر را انتخاب کن. سپس دانش‌آموز و درس مربوط به همان کلاس را مشخص کن.
+                </div>
+
+                <form method="POST" action="{% url 'teacher_grade_entry' %}">
+                    {% csrf_token %}
+
+                    <div class="ge-field">
+                        <label for="classroom">انتخاب کلاس</label>
+
+                        <select name="classroom_id"
+                                id="classroom"
+                                required
+                                onchange="window.location.href='?classroom_id='+this.value">
+
+                            <option value="">انتخاب کلاس</option>
+
+                            {% for classroom in classrooms %}
+                                <option value="{{ classroom.id }}"
+                                    {% if selected_classroom and selected_classroom.id == classroom.id %}selected{% endif %}>
+                                    {{ classroom.name }}
+                                </option>
+                            {% endfor %}
+
+                        </select>
+                    </div>
+
+                    {% if selected_classroom %}
+
+                        <div class="ge-form-grid">
+
+                            <div class="ge-field">
+                                <label for="student">انتخاب دانش‌آموز</label>
+
+                                <select name="student_id"
+                                        id="student"
+                                        required>
+
+                                    <option value="">انتخاب دانش‌آموز</option>
+
+                                    {% for student in students %}
+                                        <option value="{{ student.id }}">
+                                            {{ student.get_full_name|default:student.username }}
+                                        </option>
+                                    {% endfor %}
+
+                                </select>
+                            </div>
+
+                            <div class="ge-field">
+                                <label for="subject">انتخاب درس</label>
+
+                                <select name="subject_id"
+                                        id="subject"
+                                        required>
+
+                                    <option value="">انتخاب درس</option>
+
+                                    {% for subject in subjects %}
+                                        <option value="{{ subject.id }}">
+                                            {{ subject.name }}
+                                        </option>
+                                    {% endfor %}
+
+                                </select>
+                            </div>
+
+                            <div class="ge-field">
+                                <label for="title">عنوان نمره</label>
+
+                                <input type="text"
+                                       name="title"
+                                       id="title"
+                                       placeholder="مثلاً امتحان فصل اول"
+                                       required>
+                            </div>
+
+                            <div class="ge-field">
+                                <label for="score">نمره از ۲۰</label>
+
+                                <input type="number"
+                                       name="score"
+                                       id="score"
+                                       min="0"
+                                       max="20"
+                                       step="0.25"
+                                       placeholder="مثلاً 18.5"
+                                       required>
+                            </div>
+
+                        </div>
+
+                        {% if students and subjects %}
+                            <button type="submit" class="ge-submit">
+                                ثبت نمره دانش‌آموز
+                            </button>
+                        {% else %}
+                            <div class="ge-empty">
+                                {% if not students %}
+                                    دانش‌آموزی در این کلاس ثبت نشده است.
+                                {% endif %}
+
+                                {% if not subjects %}
+                                    درسی به شما در این کلاس اختصاص داده نشده است.
+                                {% endif %}
+                            </div>
+                        {% endif %}
+
+                    {% else %}
+                        <div class="ge-empty">
+                            ابتدا یکی از کلاس‌های خود را انتخاب کن.
+                        </div>
+                    {% endif %}
+
+                </form>
+
+            {% else %}
+                <div class="ge-empty">
+                    <div style="font-size:35px;margin-bottom:12px">🏫</div>
+                    هنوز کلاسی به شما اختصاص داده نشده است.
+                </div>
+            {% endif %}
+        </div>
+
+        <div>
+            <div class="ge-card">
+                <h2>📊 وضعیت کلاس</h2>
+
+                {% if selected_classroom %}
+                    <div class="ge-info-card">
+                        <span>کلاس انتخاب‌شده</span>
+                        <strong style="font-size:17px">
+                            {{ selected_classroom.name }}
+                        </strong>
+                    </div>
+
+                    <div class="ge-info-card">
+                        <span>تعداد دانش‌آموزان</span>
+                        <strong>{{ students|length }}</strong>
+                    </div>
+
+                    <div class="ge-info-card">
+                        <span>تعداد درس‌های اختصاص‌یافته</span>
+                        <strong>{{ subjects|length }}</strong>
+                    </div>
+                {% else %}
+                    <div class="ge-empty">
+                        اطلاعات کلاس پس از انتخاب نمایش داده می‌شود.
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="ge-card">
+                <h2>💡 راهنمای ثبت نمره</h2>
+
+                <div style="font-size:12px;line-height:2.2;color:#8791a2">
+                    • هر نمره به یک دانش‌آموز تعلق دارد.
+                    <br>
+                    • نمره باید بین صفر تا ۲۰ باشد.
+                    <br>
+                    • درس باید از درس‌های اختصاص‌یافته به شما باشد.
+                    <br>
+                    • عنوان نمره برای شناسایی امتحان یا فعالیت استفاده می‌شود.
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}

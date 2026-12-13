@@ -106,6 +106,7 @@
         font-size: 12px;
         transition: .2s;
         white-space: nowrap;
+        border: none;
     }
 
     .start-btn:hover {
@@ -116,7 +117,11 @@
     .completed-btn {
         background: #e2f7eb;
         color: #218653;
-        cursor: default;
+    }
+
+    .completed-btn:hover {
+        background: #c9efd9;
+        color: #176b40;
     }
 
     .teacher-contact {
@@ -272,9 +277,10 @@
 
                             <td>
                                 {% if quiz.student_attempt and quiz.student_attempt.is_completed %}
-                                    <span class="start-btn completed-btn">
-                                        آزمون تکمیل شده
-                                    </span>
+                                    <a href="{% url 'quiz_result' quiz.id %}"
+                                       class="start-btn completed-btn">
+                                        مشاهده نتیجه
+                                    </a>
                                 {% else %}
                                     <a href="{% url 'student_quiz_start' quiz.id %}"
                                        class="start-btn">
@@ -305,13 +311,21 @@
             <div class="teacher-contact-icon">👨‍🏫</div>
 
             <div>
-                <h3>ارتباط با استاد</h3>
-                <p>برای ارتباط و دریافت راهنمایی از استاد این درس</p>
+                <h3>ارتباط با استاد {{ subject.name }}</h3>
+
+                {% if teacher %}
+                    <p>
+                        استاد این درس:
+                        {{ teacher.get_full_name|default:teacher.username }}
+                    </p>
+                {% else %}
+                    <p>هنوز استادی برای این درس در کلاس شما تعیین نشده است.</p>
+                {% endif %}
             </div>
         </div>
 
-        {% if subject.teacher %}
-            <a href="{% url 'student_chat' subject.teacher.id %}"
+        {% if teacher %}
+            <a href="{% url 'student_chat' teacher.id %}"
                class="teacher-chat-btn">
                 💬 چت با استاد
             </a>

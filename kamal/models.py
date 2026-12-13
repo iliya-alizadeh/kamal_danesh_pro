@@ -33,12 +33,78 @@ class User(AbstractUser):
     study_field = models.CharField(max_length=100, blank=True, verbose_name='رشته تحصیلی')
     phone = models.CharField(max_length=15, blank=True, verbose_name='شماره تلفن')
 
+    # درس‌های اختصاص‌یافته به استاد
+    subjects = models.ManyToManyField(
+        'Subject',
+        blank=True,
+        related_name='assigned_teachers',
+        verbose_name='درس‌های استاد'
+    )
+
+    classroom = models.ForeignKey(
+        'ClassRoom',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='students',
+        limit_choices_to={'is_active': True},
+        verbose_name='کلاس دانش‌آموز'
+    )
+
     def __str__(self):
         return self.get_full_name() or self.username
 
     class Meta:
         verbose_name = 'کاربر'
         verbose_name_plural = 'کاربران'
+
+
+# ==================================================
+# کلاس‌های آموزشی
+# ==================================================
+
+class ClassRoom(models.Model):
+
+    GRADE_CHOICES = [
+        ('10', 'دهم'),
+        ('11', 'یازدهم'),
+        ('12', 'دوازدهم'),
+    ]
+
+    name = models.CharField(
+        max_length=100,
+        verbose_name='نام کلاس'
+    )
+
+    grade = models.CharField(
+        max_length=2,
+        choices=GRADE_CHOICES,
+        verbose_name='پایه تحصیلی'
+    )
+
+    is_active = models.BooleanField(
+        default=True,
+        verbose_name='فعال'
+    )
+
+    created_at = models.DateTimeField(
+        auto_now_add=True,
+        verbose_name='تاریخ ایجاد'
+    )
+
+    def __str__(self):
+        return f'{self.name} - {self.get_grade_display()}'
+
+    class Meta:
+        verbose_name = 'کلاس آموزشی'
+        verbose_name_plural = 'کلاس‌های آموزشی'
+        ordering = ['grade', 'name']
+        constraints = [
+            models.UniqueConstraint(
+                fields=['name', 'grade'],
+                name='unique_classroom_name_grade'
+            )
+        ]
 
 
 # ==================================================
@@ -56,7 +122,7 @@ class Subject(models.Model):
         blank=True,
         related_name='teaching_subjects',
         limit_choices_to={'role': 'teacher'},
-        verbose_name='دبیر درس'
+        verbose_name='دبیر پیش‌فرض درس'
     )
 
     description = models.TextField(blank=True, verbose_name='توضیحات')
@@ -69,6 +135,53 @@ class Subject(models.Model):
     class Meta:
         verbose_name = 'درس'
         verbose_name_plural = 'درس‌ها'
+
+
+# ==================================================
+# تخصیص استاد و درس به کلاس
+# ==================================================
+
+class ClassTeacher(models.Model):
+
+    classroom = models.ForeignKey(
+        ClassRoom,
+        on_delete=models.CASCADE,
+        related_name='class_teachers',
+        verbose_name='کلاس'
+    )
+
+    teacher = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='class_assignments',
+        limit_choices_to={'role': 'teacher'},
+        verbose_name='استاد'
+    )
+
+    subject = models.ForeignKey(
+        Subject,
+        on_delete=models.CASCADE,
+        related_name='class_assignments',
+        verbose_name='درس'
+    )
+
+    created_at = models.DateTimeField(
+        auto_now_add=True,
+        verbose_name='تاریخ تخصیص'
+    )
+
+    def __str__(self):
+        return f'{self.classroom} - {self.subject} - {self.teacher}'
+
+    class Meta:
+        verbose_name = 'تخصیص استاد به کلاس'
+        verbose_name_plural = 'استادهای کلاس‌ها'
+        constraints = [
+            models.UniqueConstraint(
+                fields=['classroom', 'subject'],
+                name='unique_subject_teacher_per_class'
+            )
+        ]
 
 
 # ==================================================
@@ -118,6 +231,25 @@ class GradeRecord(models.Model):
         on_delete=models.CASCADE,
         related_name='grades',
         verbose_name='درس'
+    )
+
+    classroom = models.ForeignKey(
+        ClassRoom,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='grades',
+        verbose_name='کلاس'
+    )
+
+    teacher = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='given_grades',
+        limit_choices_to={'role': 'teacher'},
+        verbose_name='استاد ثبت‌کننده'
     )
 
     title = models.CharField(max_length=150, verbose_name='عنوان آزمون')
@@ -291,6 +423,15 @@ class LessonNote(models.Model):
         verbose_name='بخش آموزشی'
     )
 
+    classroom = models.ForeignKey(
+        ClassRoom,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name='lesson_notes',
+        verbose_name='کلاس مقصد'
+    )
+
     title = models.CharField(max_length=150, verbose_name='عنوان جزوه')
 
     file = models.FileField(
@@ -333,6 +474,15 @@ class Quiz(models.Model):
         on_delete=models.CASCADE,
         related_name='quizzes',
         verbose_name='درس'
+    )
+
+    classroom = models.ForeignKey(
+        ClassRoom,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name='quizzes',
+        verbose_name='کلاس مقصد'
     )
 
     created_by = models.ForeignKey(
@@ -544,6 +694,24 @@ class DirectMessage(models.Model):
         verbose_name='گیرنده'
     )
 
+    classroom = models.ForeignKey(
+        ClassRoom,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='messages',
+        verbose_name='کلاس مربوطه'
+    )
+
+    subject = models.ForeignKey(
+        Subject,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='messages',
+        verbose_name='درس مربوطه'
+    )
+
     body = models.TextField(verbose_name='متن پیام')
 
     created_at = models.DateTimeField(
@@ -590,6 +758,15 @@ class Attendance(models.Model):
         on_delete=models.CASCADE,
         related_name='attendances',
         verbose_name='درس'
+    )
+
+    classroom = models.ForeignKey(
+        ClassRoom,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='attendances',
+        verbose_name='کلاس'
     )
 
     teacher = models.ForeignKey(

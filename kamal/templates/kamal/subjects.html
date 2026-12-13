@@ -5,122 +5,179 @@
 {% block title %}درس‌های من | کمال دانش{% endblock %}
 
 {% block content %}
+
 <style>
     .subjects-page {
         direction: rtl;
-        padding: 24px;
+        padding: 18px 0 40px;
         color: #172544;
     }
 
+    /* بنر مشابه صفحه اصلی */
     .subjects-banner {
         width: 100%;
-        height: 260px;
-        border-radius: 20px;
+        height: 230px;
+        position: relative;
         overflow: hidden;
-        margin-bottom: 30px;
-        background: #eee8ff;
+        border-radius: 20px;
+        margin-bottom: 25px;
+        background: #fff;
+        border: 1px solid rgba(139, 121, 209, .2);
+        box-shadow: 0 5px 18px rgba(40, 35, 80, .07);
     }
 
     .subjects-banner img {
+        display: block;
         width: 100%;
         height: 100%;
-        object-fit: cover;
+        object-fit: contain;
+        object-position: center;
+        padding: 15px;
+        box-sizing: border-box;
     }
 
     .page-heading {
-        font-size: 23px;
+        font-size: 21px;
         font-weight: 800;
-        margin-bottom: 20px;
+        margin: 0 0 18px;
+        color: #263650;
     }
 
     .subjects-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-        gap: 20px;
+        grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+        gap: 16px;
     }
 
     .subject-card {
-        display: block;
+        display: flex;
+        flex-direction: column;
         text-decoration: none;
         color: #172544;
         background: #fff;
-        border: 1px solid #eee8ff;
-        border-radius: 18px;
-        padding: 25px 20px;
-        transition: .25s;
-        box-shadow: 0 5px 18px rgba(40, 20, 80, .05);
+        border: 1px solid #e8eaf3;
+        border-radius: 15px;
+        padding: 19px;
+        min-height: 180px;
+        transition: .22s ease;
+        box-shadow: 0 4px 14px rgba(40, 45, 80, .045);
     }
 
     .subject-card:hover {
-        transform: translateY(-5px);
-        border-color: #a78bfa;
-        box-shadow: 0 10px 25px rgba(112, 66, 149, .13);
+        transform: translateY(-4px);
+        border-color: #b6a2e8;
+        box-shadow: 0 9px 22px rgba(90, 65, 140, .10);
     }
 
     .subject-icon {
-        width: 58px;
-        height: 58px;
+        width: 46px;
+        height: 46px;
         display: flex;
         align-items: center;
         justify-content: center;
-        border-radius: 16px;
-        background: #f0eaff;
+        border-radius: 13px;
+        background: #f0edff;
         color: #704295;
-        font-size: 27px;
-        margin-bottom: 17px;
+        font-size: 23px;
+        margin-bottom: 13px;
     }
 
     .subject-card h3 {
-        font-size: 18px;
+        font-size: 16px;
         font-weight: 800;
-        margin-bottom: 9px;
+        margin: 0 0 8px;
     }
 
     .subject-card p {
         color: #7b8194;
-        font-size: 13px;
+        font-size: 12px;
         line-height: 1.9;
         margin: 0;
+        flex: 1;
     }
 
     .subject-arrow {
         display: block;
-        margin-top: 20px;
+        margin-top: 13px;
+        padding-top: 10px;
+        border-top: 1px solid #f0edf7;
         color: #704295;
-        font-size: 13px;
-        font-weight: 700;
+        font-size: 11px;
+        font-weight: 800;
     }
 
     .empty-subjects {
         background: #fff;
-        border-radius: 16px;
-        padding: 35px;
+        border: 1px dashed #ded8ed;
+        border-radius: 15px;
+        padding: 35px 20px;
         text-align: center;
         color: #85899a;
         grid-column: 1 / -1;
     }
 
-    @media(max-width: 600px) {
-        .subjects-page { padding: 14px; }
-        .subjects-banner { height: 170px; }
-        .subjects-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
-        .subject-card { padding: 17px 13px; }
+    .empty-subjects h3 {
+        color: #35415a;
+        font-size: 16px;
+        margin: 8px 0;
+    }
+
+    .empty-subjects p {
+        font-size: 12px;
+        margin: 0;
+    }
+
+    @media (max-width: 650px) {
+        .subjects-banner {
+            height: 180px;
+            border-radius: 14px;
+        }
+
+        .subjects-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+    }
+
+    @media (max-width: 430px) {
+        .subjects-banner {
+            height: 160px;
+        }
+
+        .subject-card {
+            padding: 14px 12px;
+            min-height: 165px;
+        }
+
+        .subject-card h3 {
+            font-size: 14px;
+        }
+
+        .subject-card p {
+            font-size: 11px;
+        }
     }
 </style>
 
 <div class="subjects-page">
 
     <div class="subjects-banner">
-        <img src="{% static 'images/subjects-banner.jpg' %}"
-             alt="بنر درس‌های من">
+        <img
+            src="{% static 'img/download-kamal-lego.jpg' %}"
+            alt="درس‌های کمال دانش"
+        >
     </div>
 
     <h2 class="page-heading">درس‌های من</h2>
 
     <div class="subjects-grid">
+
         {% for subject in subjects %}
-            <a href="{% url 'subject_detail' subject.id %}"
-               class="subject-card">
+
+            <a
+                href="{% url 'subject_detail' subject.id %}"
+                class="subject-card"
+            >
 
                 <div class="subject-icon">
                     {{ subject.icon|default:"📚" }}
@@ -135,15 +192,21 @@
                 <span class="subject-arrow">
                     مشاهده درس ←
                 </span>
+
             </a>
+
         {% empty %}
+
             <div class="empty-subjects">
-                <div style="font-size:35px;margin-bottom:12px;">📚</div>
+                <div style="font-size:35px;">📚</div>
                 <h3>هنوز درسی برای نمایش وجود ندارد</h3>
                 <p>بعداً درس‌های شما در این قسمت نمایش داده می‌شوند.</p>
             </div>
+
         {% endfor %}
+
     </div>
 
 </div>
+
 {% endblock %}

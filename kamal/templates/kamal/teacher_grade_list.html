@@ -1,0 +1,515 @@
+
+{% extends "kamal/base.html" %}
+
+{% block title %}مشاهده نمرات | کمال دانش{% endblock %}
+
+{% block content %}
+<div class="teacher-grade-list" dir="rtl">
+
+    <style>
+        .teacher-grade-list {
+            padding: 25px;
+            color: #263248;
+        }
+
+        .teacher-grade-list * {
+            box-sizing: border-box;
+        }
+
+        .tgl-header {
+            background: linear-gradient(120deg,#5555c9,#8171e8);
+            color: white;
+            padding: 27px;
+            border-radius: 20px;
+            margin-bottom: 22px;
+        }
+
+        .tgl-header h1 {
+            font-size: 24px;
+            margin: 0 0 9px;
+        }
+
+        .tgl-header p {
+            margin: 0;
+            opacity: .85;
+            font-size: 13px;
+        }
+
+        .tgl-back {
+            display: inline-block;
+            margin-top: 17px;
+            color: white;
+            text-decoration: none;
+            background: rgba(255,255,255,.17);
+            padding: 9px 15px;
+            border-radius: 10px;
+            font-size: 12px;
+        }
+
+        .tgl-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit,minmax(170px,1fr));
+            gap: 14px;
+            margin-bottom: 22px;
+        }
+
+        .tgl-stat {
+            background: white;
+            border: 1px solid #e9edf5;
+            border-radius: 15px;
+            padding: 18px;
+        }
+
+        .tgl-stat span {
+            display: block;
+            color: #8791a2;
+            font-size: 12px;
+            margin-bottom: 10px;
+        }
+
+        .tgl-stat strong {
+            font-size: 25px;
+            color: #5755c9;
+        }
+
+        .tgl-card {
+            background: white;
+            border: 1px solid #e9edf5;
+            border-radius: 17px;
+            padding: 22px;
+            margin-bottom: 22px;
+            box-shadow: 0 4px 15px rgba(30,45,80,.04);
+        }
+
+        .tgl-card-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 19px;
+        }
+
+        .tgl-card-title h2 {
+            margin: 0;
+            font-size: 18px;
+        }
+
+        .tgl-filter {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+
+        .tgl-filter select,
+        .tgl-filter input {
+            flex: 1;
+            min-width: 180px;
+            padding: 11px 12px;
+            border: 1px solid #e0e5ef;
+            border-radius: 10px;
+            background: #fbfcff;
+            font-family: inherit;
+            color: #344158;
+        }
+
+        .tgl-filter button {
+            border: none;
+            background: #5b59ca;
+            color: white;
+            padding: 11px 18px;
+            border-radius: 10px;
+            font-family: inherit;
+            cursor: pointer;
+        }
+
+        .tgl-table-wrap {
+            overflow-x: auto;
+        }
+
+        .tgl-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 720px;
+        }
+
+        .tgl-table th {
+            background: #f5f6fb;
+            color: #68748a;
+            font-size: 12px;
+            padding: 14px;
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        .tgl-table td {
+            padding: 14px;
+            border-bottom: 1px solid #eff1f6;
+            font-size: 12px;
+            color: #465269;
+        }
+
+        .tgl-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .tgl-name {
+            color: #344158;
+            font-weight: 700;
+        }
+
+        .tgl-score {
+            display: inline-block;
+            background: #eef9f4;
+            color: #25845d;
+            padding: 7px 11px;
+            border-radius: 8px;
+            font-weight: 700;
+        }
+
+        .tgl-subject {
+            display: inline-block;
+            background: #f0f1ff;
+            color: #5755c9;
+            padding: 6px 9px;
+            border-radius: 7px;
+        }
+
+        .tgl-actions {
+            display: flex;
+            gap: 7px;
+            flex-wrap: wrap;
+        }
+
+        .tgl-action {
+            display: inline-block;
+            padding: 7px 10px;
+            border-radius: 7px;
+            text-decoration: none;
+            border: none;
+            font-family: inherit;
+            font-size: 11px;
+            cursor: pointer;
+        }
+
+        .tgl-edit {
+            background: #eef0ff;
+            color: #5555bd;
+        }
+
+        .tgl-delete {
+            background: #fff0f0;
+            color: #d34b4b;
+        }
+
+        .tgl-detail {
+            background: #eaf8f0;
+            color: #25845d;
+        }
+
+        .tgl-empty {
+            text-align: center;
+            padding: 35px 15px;
+            background: #fafbfe;
+            border-radius: 12px;
+            color: #929bad;
+            font-size: 13px;
+        }
+
+        .tgl-count {
+            background: #eeefff;
+            color: #5755c9;
+            padding: 7px 12px;
+            border-radius: 9px;
+            font-size: 12px;
+        }
+
+        .tgl-pagination {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 18px;
+            flex-wrap: wrap;
+        }
+
+        .tgl-pagination a {
+            text-decoration: none;
+            background: #f0f1ff;
+            color: #5755c9;
+            padding: 8px 13px;
+            border-radius: 8px;
+            font-size: 12px;
+        }
+
+        .tgl-message {
+            padding: 12px 15px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            background: #eaf8f0;
+            color: #238653;
+            font-size: 13px;
+        }
+
+        @media(max-width:600px) {
+            .teacher-grade-list {
+                padding: 14px;
+            }
+
+            .tgl-header {
+                padding: 21px;
+            }
+
+            .tgl-header h1 {
+                font-size: 21px;
+            }
+
+            .tgl-card {
+                padding: 15px;
+            }
+        }
+    </style>
+
+    <div class="tgl-header">
+        <h1>📊 مشاهده نمرات دانش‌آموزان</h1>
+        <p>بررسی نمرات دستی و نتایج آزمون‌های آنلاین کلاس‌های شما</p>
+
+        <a href="{% url 'teacher_panel' %}" class="tgl-back">
+            ← بازگشت به پنل استاد
+        </a>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="tgl-message">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="tgl-stats">
+        <div class="tgl-stat">
+            <span>تعداد نمرات دستی نمایش‌داده‌شده</span>
+            <strong>{{ grades|length }}</strong>
+        </div>
+
+        <div class="tgl-stat">
+            <span>تعداد نتایج آزمون نمایش‌داده‌شده</span>
+            <strong>{{ attempts|length }}</strong>
+        </div>
+
+        <div class="tgl-stat">
+            <span>کلاس انتخاب‌شده</span>
+            <strong style="font-size:17px">
+                {% if selected_classroom %}
+                    {{ selected_classroom.name }}
+                {% else %}
+                    همه کلاس‌ها
+                {% endif %}
+            </strong>
+        </div>
+    </div>
+
+    <!-- فیلتر -->
+    <div class="tgl-card">
+        <div class="tgl-card-title">
+            <h2>🔎 فیلتر نمرات</h2>
+        </div>
+
+        <form method="GET" action="{% url 'teacher_grade_list' %}" class="tgl-filter">
+
+            <select name="classroom">
+                <option value="">همه کلاس‌ها</option>
+
+                {% for classroom in classrooms %}
+                    <option value="{{ classroom.id }}"
+                        {% if selected_classroom and selected_classroom.id == classroom.id %}selected{% endif %}>
+                        {{ classroom.name }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <input type="text"
+                   name="q"
+                   value="{{ search_query }}"
+                   placeholder="جستجوی نام دانش‌آموز یا عنوان نمره">
+
+            <button type="submit">جستجو</button>
+
+        </form>
+    </div>
+
+    <!-- نمرات دستی -->
+    <div class="tgl-card">
+
+        <div class="tgl-card-title">
+            <h2>📝 نمرات ثبت‌شده توسط استاد</h2>
+            <span class="tgl-count">{{ grades|length }} نمره</span>
+        </div>
+
+        {% if grades %}
+            <div class="tgl-table-wrap">
+                <table class="tgl-table">
+                    <thead>
+                        <tr>
+                            <th>ردیف</th>
+                            <th>دانش‌آموز</th>
+                            <th>کلاس</th>
+                            <th>درس</th>
+                            <th>عنوان نمره</th>
+                            <th>نمره</th>
+                            <th>تاریخ</th>
+                            <th>عملیات</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for grade in grades %}
+                            <tr>
+                                <td>{{ forloop.counter }}</td>
+
+                                <td class="tgl-name">
+                                    {{ grade.student.get_full_name|default:grade.student.username }}
+                                </td>
+
+                                <td>
+                                    {% if grade.classroom %}
+                                        {{ grade.classroom.name }}
+                                    {% else %}
+                                        نامشخص
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    <span class="tgl-subject">
+                                        {{ grade.subject.name }}
+                                    </span>
+                                </td>
+
+                                <td>{{ grade.title }}</td>
+
+                                <td>
+                                    <span class="tgl-score">
+                                        {{ grade.score }} از ۲۰
+                                    </span>
+                                </td>
+
+                                <td>{{ grade.date|date:"Y/m/d" }}</td>
+
+                                <td>
+                                    <div class="tgl-actions">
+
+                                        <a href="{% url 'teacher_edit_grade' grade.id %}"
+                                           class="tgl-action tgl-edit">
+                                            ویرایش
+                                        </a>
+
+                                        <form method="POST"
+                                              action="{% url 'teacher_delete_grade' grade.id %}"
+                                              onsubmit="return confirm('از حذف این نمره مطمئنی؟');">
+
+                                            {% csrf_token %}
+
+                                            <button type="submit"
+                                                    class="tgl-action tgl-delete">
+                                                حذف
+                                            </button>
+                                        </form>
+
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="tgl-empty">
+                هنوز نمره دستی برای این فیلتر ثبت نشده است.
+            </div>
+        {% endif %}
+
+    </div>
+
+    <!-- نتایج آزمون آنلاین -->
+    <div class="tgl-card">
+
+        <div class="tgl-card-title">
+            <h2>🧠 نتایج آزمون‌های آنلاین</h2>
+            <span class="tgl-count">{{ attempts|length }} نتیجه</span>
+        </div>
+
+        {% if attempts %}
+            <div class="tgl-table-wrap">
+                <table class="tgl-table">
+                    <thead>
+                        <tr>
+                            <th>ردیف</th>
+                            <th>دانش‌آموز</th>
+                            <th>نام آزمون</th>
+                            <th>کلاس</th>
+                            <th>نمره</th>
+                            <th>وضعیت بررسی</th>
+                            <th>جزئیات</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for attempt in attempts %}
+                            <tr>
+                                <td>{{ forloop.counter }}</td>
+
+                                <td class="tgl-name">
+                                    {{ attempt.student.get_full_name|default:attempt.student.username }}
+                                </td>
+
+                                <td>{{ attempt.quiz.title }}</td>
+
+                                <td>
+                                    {% if attempt.quiz.classroom %}
+                                        {{ attempt.quiz.classroom.name }}
+                                    {% else %}
+                                        نامشخص
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    <span class="tgl-score">
+                                        {{ attempt.score }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    {% if attempt.teacher_reviewed_at %}
+                                        <span class="tgl-subject">بررسی‌شده</span>
+                                    {% else %}
+                                        <span style="color:#c18a25">در انتظار بررسی</span>
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    <a href="{% url 'teacher_attempt_detail' attempt.id %}"
+                                       class="tgl-action tgl-detail">
+                                        مشاهده پاسخ‌ها
+                                    </a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="tgl-empty">
+                هنوز نتیجه آزمونی برای نمایش وجود ندارد.
+            </div>
+        {% endif %}
+
+    </div>
+
+    <div style="text-align:center;margin:25px 0">
+        <a href="{% url 'teacher_grade_entry' %}"
+           style="display:inline-block;text-decoration:none;background:#5b59ca;color:white;padding:12px 22px;border-radius:11px;font-size:13px;font-weight:700">
+            + ثبت نمره جدید
+        </a>
+    </div>
+
+</div>
+{% endblock %}
